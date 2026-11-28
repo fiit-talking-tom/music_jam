@@ -1,4 +1,4 @@
-using MusicJam.Studio.Models.Packs;
+using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Models;
 
@@ -16,6 +16,8 @@ public sealed class Game
     public Guid HostSessionId { get; set; }
     public Pack Pack { get; set; }
     public GameState State { get; set; } = GameState.Pending;
+
+    public List<string> Logs { get; set; } = new();
     public GameInvite Invite { get; set; }
     public object Lock { get; } = new();
 

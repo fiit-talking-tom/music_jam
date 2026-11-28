@@ -2,6 +2,7 @@ using MusicJam.Runtime.Clients.StudioClient;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.GameStorage;
 using Shared;
+using Shared.CommonModels.Packs;
 using Game = MusicJam.Runtime.Models.Game;
 
 namespace MusicJam.Runtime.Services.GameService;
@@ -46,5 +47,17 @@ public class GameService(
         }
         
         return game;
+    }
+
+    public async Task<Result<bool, IGameService.GameError>> GetRoundState(Guid gameId, int roundId)
+    {
+        var game = await gameStorage.Get(gameId);
+
+        if (game is null)
+        {
+            return IGameService.GameError.GameNotFound;
+        }
+
+        return game.Pack.Rounds[roundId].State == State.NotPlayed;
     }
 }

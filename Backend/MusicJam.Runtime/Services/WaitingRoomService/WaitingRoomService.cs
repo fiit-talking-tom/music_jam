@@ -32,7 +32,8 @@ public sealed class WaitingRoomService(
         {
             return WaitingRoomError.GameNotFound;
         }
-
+        game.Logs.Add($"Команда {binding.TeamName} присоединилась к игре");
+        
         var existingBinding = await bindingsStorage.GetBinding(binding.SessionId);
         if (IsAlreadyInRoom(binding, existingBinding))
         {
@@ -184,7 +185,7 @@ public sealed class WaitingRoomService(
             {
                 return WaitingRoomError.NotYourTeam;
             }
-
+            game.Logs.Add($"Команда {binding.TeamName} ушла из игре");
             game.Teams.Remove(teamId);
             logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }

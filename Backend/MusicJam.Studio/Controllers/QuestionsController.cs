@@ -8,6 +8,7 @@ using MusicJam.Studio.Requests.Questions;
 using MusicJam.Studio.Responses.Questions;
 using MusicJam.Studio.Services.QuestionsService;
 using Shared.Auth;
+using Shared.CommonModels.Packs;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Controllers;

@@ -8,4 +8,11 @@ public interface IGameClient
     Task TeamJoined(Team team);
     Task TeamLeft(Guid teamId);
     Task TeamUpdated(Team team);
+
+    Task Reject(Guid teamId);
+
+    Task Accept(int cost, string category, string requested, string correctAnswer);
+
+    Task EditScorePlayer(int score);
+
 }

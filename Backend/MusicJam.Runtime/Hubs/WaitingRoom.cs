@@ -12,7 +12,7 @@ public sealed partial class GameHub
     {
         var sessionId = GetSessionId();
         Guid? userId = Context.User?.Identity?.IsAuthenticated == true ? Context.User.GetUserId() : null;
-
+        
         var binding = new Binding
         {
             SessionId = sessionId,
