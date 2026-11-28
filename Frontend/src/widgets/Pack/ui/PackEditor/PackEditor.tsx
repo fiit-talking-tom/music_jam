@@ -12,9 +12,11 @@ import { Button } from "@/shared/ui/Button/Button.tsx";
 import { usePack } from "@/entities/pack/api/pack.queries.ts";
 import { packSchema } from "@/features/pack/model/schema.ts";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 const PackEditor = ({ packId } : { packId : string }) => {
   const { data, error } = usePack(packId);
+
   if (axios.isAxiosError(error) && error.response?.status != 404) return <div>Не удалось загрузить пак</div>;
   return <PackEditorForm key={data?.packId ?? 'new_pack'} packId={packId} initial={data} />;
 };
@@ -23,16 +25,12 @@ export const PackEditorForm = ({ packId, initial }: { packId: string; initial?: 
   const draft = usePackDraft(packId, initial);
   const [activeTab, setActiveTab] = useState<Tab>('questions');
 
-  const [error, setError] = useState('');
-
   const upsert = useUpsertPack();
-  console.log(error);
 
   const onSave = () => {
     const parsed = packSchema.safeParse(draft.pack);
-    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (!parsed.success) return toast.error("Введите название пака");
 
-    setError('');
     upsert.mutate({ id: draft.packId, ...parsed.data });
   };
 

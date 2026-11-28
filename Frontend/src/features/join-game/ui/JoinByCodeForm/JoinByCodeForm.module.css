@@ -87,5 +87,5 @@
 
 .gameNotFound {
     margin: 0;
-    color: red;
+    color: var(--color-wrong-text);
 }

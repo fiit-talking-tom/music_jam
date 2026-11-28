@@ -4,12 +4,13 @@ import { type FormEvent, useEffect, useState } from "react";
 import styles from "./JoinByCodeForm.module.css"
 import Input from "@/shared/ui/Input/Input.tsx";
 import { useNavigate } from "react-router";
+import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 const JoinByCodeForm = () => {
   const [code, setCode] = useState("");
   const navigate = useNavigate();
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
-  const { data : url, isError, isFetching } = useGameByCode(submittedCode ?? "");
+  const { data : url, error, isError, isFetching } = useGameByCode(submittedCode ?? "");
 
   const handleChange = (value: string) => {
     const sanitized = value
@@ -62,7 +63,9 @@ const JoinByCodeForm = () => {
         />
       </div>
 
-      {isError && submittedCode && ( <p className={styles.gameNotFound}>Не удалось найти комнату</p>)}
+      {isError && submittedCode && (
+        <p className={styles.gameNotFound}>{getErrorMessage(error)}</p>
+      )}
 
       <button
         className={styles.joinGameFormButton}

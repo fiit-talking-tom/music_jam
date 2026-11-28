@@ -18,3 +18,9 @@
     width: 30%;
     margin-right: 80px;
 }
+
+.packError {
+    display: flex;
+    justify-content: center;
+    color: var(--color-wrong-text);
+}
