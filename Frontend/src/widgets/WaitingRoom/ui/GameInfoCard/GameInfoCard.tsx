@@ -1,17 +1,17 @@
 import styles from "./GameInfoCard.module.css";
 import { useParams } from "react-router-dom";
 import { useInviteInfoGame } from "@/entities/game";
+import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const GameInfoCard = () => {
   const { gameId } = useParams<{ gameId: string }>();
-  const { data : inviteInfo, isLoading, isError } = useInviteInfoGame(gameId ?? "");
-  console.log("inviteInfo", inviteInfo);
+  const { data : inviteInfo, error, isLoading, isError } = useInviteInfoGame(gameId ?? "");
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text);
   };
 
   if (isLoading) return <section className={styles.card}>Загрузка…</section>;
-  if (isError || !inviteInfo) return <section className={styles.card}>Не удалось загрузить данные игры</section>;
+  if (isError || !inviteInfo) return <section className={styles.errorInfoGame}><h2>{getErrorMessage(error)}</h2></section>;
 
   return (
     <section className={styles.card}>
