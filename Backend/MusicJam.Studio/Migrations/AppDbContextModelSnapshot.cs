@@ -17,7 +17,7 @@ namespace MusicJam.Studio.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.31")
+                .HasAnnotation("ProductVersion", "8.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -287,6 +287,83 @@ namespace MusicJam.Studio.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("MusicJam.Studio.Models.Agreements.Agreement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<long>("Hash")
+                        .HasColumnType("bigint")
+                        .HasColumnName("hash");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agreements");
+
+                    b.HasIndex("Type", "Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_agreements_type_hash");
+
+                    b.HasIndex("Type", "IsActive")
+                        .HasDatabaseName("ix_agreements_type_is_active");
+
+                    b.ToTable("agreements", (string)null);
+                });
+
+            modelBuilder.Entity("MusicJam.Studio.Models.Agreements.UserAgreementAcceptance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<Guid>("AgreementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agreement_id");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_agreement_acceptances");
+
+                    b.HasIndex("AgreementId")
+                        .HasDatabaseName("ix_user_agreement_acceptances_agreement_id");
+
+                    b.HasIndex("UserId", "AgreementId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_agreement_acceptances_user_id_agreement_id");
+
+                    b.ToTable("user_agreement_acceptances", (string)null);
+                });
+
             modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.HistoryPack", b =>
                 {
                     b.HasOne("MusicJam.Studio.Infrastructure.Entities.Pack", null)
@@ -405,6 +482,18 @@ namespace MusicJam.Studio.Migrations
                     b.Navigation("Question");
 
                     b.Navigation("Round");
+                });
+
+            modelBuilder.Entity("MusicJam.Studio.Models.Agreements.UserAgreementAcceptance", b =>
+                {
+                    b.HasOne("MusicJam.Studio.Models.Agreements.Agreement", "Agreement")
+                        .WithMany()
+                        .HasForeignKey("AgreementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_agreement_acceptances_agreements_agreement_id");
+
+                    b.Navigation("Agreement");
                 });
 
             modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.Pack", b =>
