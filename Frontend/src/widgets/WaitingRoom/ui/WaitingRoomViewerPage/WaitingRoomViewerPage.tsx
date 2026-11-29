@@ -1,4 +1,4 @@
-import styles from "./ViewerPage.module.css";
+import styles from "./WaitingRoomViewerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
 import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
@@ -6,7 +6,7 @@ import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 
-const ViewerPage = () => {
+const WaitingRoomViewerPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const { teams } = useRoomTeams();
   useJoinRoom(gameId!, 'viewer', null);
@@ -36,4 +36,4 @@ const ViewerPage = () => {
   );
 };
 
-export default ViewerPage;
+export default WaitingRoomViewerPage;

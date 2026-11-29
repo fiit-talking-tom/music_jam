@@ -1,0 +1,124 @@
+.card {
+    --bg: #29292c;
+    --border-soft: #282828;
+    --accent: #32c76a;
+    --accent-rgb: 57, 227, 122;
+    --text-muted: #aaa8b1;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 54.5rem;
+    padding: 3.5rem 3.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    background: var(--bg);
+    border-radius: 1.25rem;
+    color: #fff;
+    font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+.card *,
+.card *::before,
+.card *::after {
+    box-sizing: border-box;
+}
+
+.header {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 1.25rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.category {
+    min-width: 0;
+    padding: 0.625rem 1.25rem 0.625rem 0;
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+    font-size: 1.5rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.cost {
+    width: 5.375rem;
+    display: flex;
+    align-items: center;
+    font-size: 2rem;
+    font-weight: 400;
+}
+
+.body {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5rem 5.625rem;
+}
+
+.info {
+    flex: 1 1 18rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3.125rem;
+}
+
+.toName {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3125rem;
+    font-size: 1.5rem;
+    line-height: 1.26;
+    letter-spacing: 0.008rem;
+}
+
+.toNameLabel {
+    font-weight: 300;
+}
+
+.toNameValue {
+    font-weight: 400;
+}
+
+.panel {
+    padding: 0.83rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3125rem;
+    text-align: center;
+    overflow: hidden;
+    border-radius: 1.162rem;
+    outline: 1px solid rgba(var(--accent-rgb), 0.65);
+    outline-offset: -1px;
+    background: radial-gradient(
+            ellipse 90.86% 91.15% at 50% 50%,
+            rgba(var(--accent-rgb), 0.1) 0%,
+            rgba(141, 141, 150, 0) 100%
+    );
+    box-shadow: 0 0 1.4rem -2.3rem rgba(var(--accent-rgb), 0.46) inset;
+}
+
+.panelLabel {
+    font-size: 0.875rem;
+    font-weight: 300;
+    line-height: 1.8;
+    letter-spacing: 0.008rem;
+    color: var(--text-muted);
+}
+
+.panelStatus {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}

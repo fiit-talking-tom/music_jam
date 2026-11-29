@@ -7,12 +7,14 @@ import LoginPage from "@/pages/LoginPage/LoginPage.tsx";
 import AccountPage from "@/pages/AccountPage/AccountPage.tsx";
 import WaitingRoomPage from "@/pages/WaitingRoomPage/WaitingRoomPage.tsx";
 import ProtectedRoute from "@/shared/ui/ProtectedRoute/ProtectedRoute.tsx";
+import PlayingGamePage from "@/pages/PlayingGamePage/PlayingGamePage.tsx";
 
 export const routes = createBrowserRouter([
   { path: '/', element : <StartPage />},
   { path: '/register', element : <RegistrationPage />},
   { path: '/login', element : <LoginPage />},
   { path : '/games/:gameId/waiting-room', element : <WaitingRoomPage />},
+  { path : '/games/:gameId/playing', element: <PlayingGamePage />},
 
   {
     element: <ProtectedRoute />,

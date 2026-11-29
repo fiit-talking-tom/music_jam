@@ -1,18 +1,13 @@
 import type { PackDto } from "@/entities/pack";
 import { usePackDraft } from "@/widgets/Pack/model/usePackDraft.ts";
-import { useUpsertPack } from "@/features/pack/api/useUpsertPack.ts";
 import { useState } from "react";
 import type { Tab } from "@/widgets/Pack/model/types.ts";
 import { PackDraftProvider } from "@/widgets/Pack/model/PackDraftContext.tsx";
-import Input from "@/shared/ui/Input/Input.tsx";
 import TabsNav from "@/widgets/Pack/ui/Tabs/TabsNav.tsx";
 import TabContent from "@/widgets/Pack/ui/Tabs/TabContent.tsx";
 import styles from "./PackEditor.module.css"
-import { Button } from "@/shared/ui/Button/Button.tsx";
 import { usePack } from "@/entities/pack/api/pack.queries.ts";
-import { packSchema } from "@/features/pack/model/schema.ts";
 import axios from "axios";
-import toast from "react-hot-toast";
 
 const PackEditor = ({ packId } : { packId : string }) => {
     const { data, error } = usePack(packId);
@@ -22,40 +17,30 @@ const PackEditor = ({ packId } : { packId : string }) => {
 };
 
 export const PackEditorForm = ({ packId, initial }: { packId: string; initial?: PackDto }) => {
-    const draft = usePackDraft(packId, initial);
-    const [activeTab, setActiveTab] = useState<Tab>('questions');
+  const draft = usePackDraft(packId, initial);
+  const [activeTab, setActiveTab] = useState<Tab>('field');
 
-    const upsert = useUpsertPack();
-
-    const onSave = () => {
-        const parsed = packSchema.safeParse(draft.pack);
-        if (!parsed.success) return toast.error("Введите название пака");
-
-        upsert.mutate({ id: draft.packId, ...parsed.data });
-    };
-
-    const isNew = !initial;
-    return (
-        <PackDraftProvider draft={draft}>
-            <div className={styles.page}>
-                <div className={styles.options}>
-                    <TabsNav active={activeTab} onChange={setActiveTab} />
-                    <div className={styles.title}>
-                        <Input
-                            value={draft.pack.name}
-                            onChange={(e) => {
-                                draft.setName(e.target.value);
-                            }}
-                        />
-                    </div>
-                    <div className={styles.packSave}>
-                        <Button text={isNew ? 'Создать' : 'Сохранить'} onClick={onSave} disabled={upsert.isPending} />
-                    </div>
-                </div>
-                <TabContent active={activeTab} />
-            </div>
-        </PackDraftProvider>
-    );
+  return (
+    <PackDraftProvider draft={draft}>
+      <div className={styles.page}>
+        <div className={styles.options}>
+          <div className={styles.packName}>
+            {/*Я не придумал ниче лучше*/}
+            <input
+              value={draft.pack.name}
+              className={styles.title}
+              onChange={(e) => {
+                draft.setName(e.target.value);
+              }}
+              placeholder={"Название пака"}
+            />
+          </div>
+          <TabsNav active={activeTab} onChange={setActiveTab} />
+        </div>
+        <TabContent active={activeTab} />
+      </div>
+    </PackDraftProvider>
+  );
 };
 
 export default PackEditor;

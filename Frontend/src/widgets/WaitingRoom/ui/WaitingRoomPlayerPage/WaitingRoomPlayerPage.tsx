@@ -1,4 +1,4 @@
-import styles from "./PlayerPage.module.css";
+import styles from "./WaitingRoomPlayerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
 import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
@@ -13,7 +13,7 @@ type Props = {
   teamName : string;
 }
 
-const PlayerPage = ({ teamName } : Props) => {
+const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
   const { teams } = useRoomTeams();
@@ -58,4 +58,4 @@ const PlayerPage = ({ teamName } : Props) => {
   );
 };
 
-export default PlayerPage;
+export default WaitingRoomPlayerPage;
