@@ -11,4 +11,9 @@ public class RegisterRequest
 
     [Required]
     public string Password { get; set; }
+
+    /// <summary>
+    /// Пользователь согласен с политикой обработки персональных данных (самостоятельно поставил галочку)
+    /// </summary>
+    public bool IsPrivacyPolicyAccepted { get; set; }
 }

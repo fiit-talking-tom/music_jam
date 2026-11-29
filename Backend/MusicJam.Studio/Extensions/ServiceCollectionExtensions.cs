@@ -1,6 +1,7 @@
 ﻿using Amazon.S3;
 using Microsoft.Extensions.Options;
 using MusicJam.Studio.Configurations;
+using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.QuestionsService;
@@ -27,7 +28,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITokenService, JwtTokenService>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .AddScoped<IPacksService, PacksService>()
-            .AddScoped<ITracksService, TracksService>();
+            .AddScoped<ITracksService, TracksService>()
+            .AddScoped<IAgreementsService, AgreementsService>();
 
         return services;
     }
