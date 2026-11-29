@@ -8,6 +8,8 @@ public interface IAgreementsService
     public enum AgreementError
     {
         AgreementNotFound,
+        SomeAgreementsNotAccepted,
+        ActiveUserAgreementAcceptanceNotFound
     }
 
     public Task<Result<Agreement, AgreementError>> GetLatestByType(AgreementType type);
@@ -20,9 +22,9 @@ public interface IAgreementsService
         Guid userId,
         AgreementType[] types);
 
-    public Task<Result<UserAgreementAcceptance, AgreementError>> GetUserAgreementAcceptance(
+    public Task<Result<UserAgreementAcceptance, AgreementError>> GetActiveUserAgreementAcceptance(
         Guid userId,
         AgreementType type);
 
-    public Task<Result<UserAgreementAcceptance[], AgreementError>> GetUserAgreementAcceptances(Guid userId);
+    public Task<Result<UserAgreementAcceptance[], AgreementError>> GetActiveUserAgreementAcceptances(Guid userId);
 }

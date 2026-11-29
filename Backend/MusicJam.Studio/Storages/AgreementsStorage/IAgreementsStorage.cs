@@ -4,7 +4,7 @@ namespace MusicJam.Studio.Storages.AgreementsStorage;
 
 public interface IAgreementsStorage
 {
-    public Task<Agreement[]> GetVersionsByType(AgreementType type);
+    public Task<Agreement?> GetLatestByType(AgreementType type);
 
     public Task<UserAgreementAcceptance> SaveUserAgreementAcceptance(UserAgreementAcceptance acceptance);
 

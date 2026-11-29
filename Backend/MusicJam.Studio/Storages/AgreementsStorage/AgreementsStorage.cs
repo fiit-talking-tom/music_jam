@@ -6,11 +6,12 @@ namespace MusicJam.Studio.Storages.AgreementsStorage;
 
 internal class AgreementsStorage(AppDbContext db) : IAgreementsStorage
 {
-    public async Task<Agreement[]> GetVersionsByType(AgreementType type)
+    public async Task<Agreement?> GetLatestByType(AgreementType type)
     {
         return await db.Agreements
             .Where(a => a.Type == type)
-            .ToArrayAsync();
+            .OrderByDescending(a => a.PublishedAt)
+            .FirstOrDefaultAsync();
     }
 
     public async Task<UserAgreementAcceptance> SaveUserAgreementAcceptance(UserAgreementAcceptance acceptance)

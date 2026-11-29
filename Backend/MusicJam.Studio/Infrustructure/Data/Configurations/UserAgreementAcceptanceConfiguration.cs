@@ -6,21 +6,27 @@ namespace MusicJam.Studio.Infrustructure.Data.Configurations;
 
 internal sealed class UserAgreementAcceptanceConfiguration : IEntityTypeConfiguration<UserAgreementAcceptance>
 {
+    private const string AgreementIdPropertyName = "AgreementId";
+
     public void Configure(EntityTypeBuilder<UserAgreementAcceptance> builder)
     {
         builder.ToTable("user_agreement_acceptances");
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.UserId).IsRequired();
-        builder.Property(x => x.AgreementId).IsRequired();
+        builder.Property<Guid>(AgreementIdPropertyName).IsRequired();
         builder.Property(x => x.AcceptedAt).IsRequired();
         builder.Property(x => x.RevokedAt);
 
-        builder.HasIndex(x => new { x.UserId, x.AgreementId }).IsUnique();
+        builder
+            .HasIndex(nameof(UserAgreementAcceptance.UserId), AgreementIdPropertyName)
+            .IsUnique();
 
         builder.HasOne(x => x.Agreement)
             .WithMany()
-            .HasForeignKey(x => x.AgreementId)
+            .HasForeignKey(AgreementIdPropertyName)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Navigation(x => x.Agreement).AutoInclude();
     }
 }
