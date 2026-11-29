@@ -5,7 +5,7 @@ public class Agreement
     /// <summary>
     /// Guid текущей версии соглашения
     /// </summary>
-    public Guid Id { get; set; }
+    public Guid Id { get; init; } = Guid.NewGuid();
 
     /// <summary>
     /// Тип соглашения: пользовательское, о персональных данных и пр.
