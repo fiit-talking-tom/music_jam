@@ -5,7 +5,7 @@ using Shared;
 
 namespace MusicJam.Runtime.Services.InvitesService;
 
-internal class InvitesServiceLoggerDecorator(
+internal class InvitesServiceLoggingDecorator(
     ILogger<InvitesService> logger,
     InvitesService invitesService)
     : IInvitesService

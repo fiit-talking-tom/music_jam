@@ -30,7 +30,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IUsersService, UsersService>()
             .Decorate<IUsersService, UsersServiceLoggingDecorator>()
             .AddScoped<IInvitesService, InvitesService>()
-            .Decorate<IInvitesService, InvitesServiceLoggerDecorator>();
+            .Decorate<IInvitesService, InvitesServiceLoggingDecorator>();
         return services;
     }
 
