@@ -56,7 +56,9 @@ internal class AuthService(
         user = new User(request.Email, passwordHash, request.Username);
         var savedUser = await userStorage.SaveUser(user);
 
-        await agreementsService.CreateUserAgreementAcceptances(savedUser.Id, RequiredAgreementTypes);
+        var acceptanceResult = await agreementsService
+            .CreateUserAgreementAcceptances(savedUser.Id, RequiredAgreementTypes);
+        acceptanceResult.EnsureSuccess();
 
         return tokenService.GenerateToken(savedUser);
     }
