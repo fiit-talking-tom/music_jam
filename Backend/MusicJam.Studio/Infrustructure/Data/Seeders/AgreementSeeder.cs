@@ -20,8 +20,9 @@ public static class AgreementSeeder
 
         foreach (var type in Enum.GetValues<AgreementType>())
         {
-            var fileName = $"{type}.txt";
-            var resourceName = resourceNames.FirstOrDefault(r => r == fileName);
+            var suffix = $"{type}.txt";
+            var resourceName = resourceNames
+                .FirstOrDefault(r => r.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
 
             if (resourceName is null)
             {
