@@ -40,6 +40,22 @@ public class RegistrationTests(TestApplicationFixture fixture) : AuthServiceTest
         result.GetFaultOrThrow().ShouldBe(IAuthService.AuthError.SameEmailAlreadyExists);
     }
 
+    [Fact]
+    public async Task Register_WhenPrivacyPolicyNotAccepted_ReturnsPrivacyPolicyNotAccepted()
+    {
+        var request = new RegisterRequest
+        {
+            Username = TestUserName,
+            Email = TestUserEmail,
+            Password = TestUserPassword
+        };
+
+        var result = await AuthService.Register(request);
+
+        result.IsSuccess.ShouldBeFalse();
+        result.GetFaultOrThrow().ShouldBe(IAuthService.AuthError.PrivacyPolicyNotAccepted);
+    }
+
     [Theory]
     [InlineData("123", false)]
     [InlineData("qwerty", false)]
