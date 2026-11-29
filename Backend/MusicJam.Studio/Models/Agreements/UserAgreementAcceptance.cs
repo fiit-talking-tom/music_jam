@@ -3,9 +3,19 @@
 public class UserAgreementAcceptance
 {
     /// <summary>
+    /// Guid записи о принятии соглашения
+    /// </summary>
+    public Guid Id { get; set; }
+
+    /// <summary>
     /// Guid пользователя, принявшего соглашение
     /// </summary>
     public Guid UserId { get; set; }
+
+    /// <summary>
+    /// Guid соглашения
+    /// </summary>
+    public Guid AgreementId { get; set; }
 
     /// <summary>
     /// Соглашение

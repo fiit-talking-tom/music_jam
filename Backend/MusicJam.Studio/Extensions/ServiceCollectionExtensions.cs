@@ -8,6 +8,7 @@ using MusicJam.Studio.Services.QuestionsService;
 using MusicJam.Studio.Services.TokenService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
+using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
@@ -41,7 +42,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITrackStorage, TrackStorage>()
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
-            .AddScoped<IPackStorage, PackStorage>();
+            .AddScoped<IPackStorage, PackStorage>()
+            .AddScoped<IAgreementsStorage, AgreementsStorage>();
         return services;
     }
 
