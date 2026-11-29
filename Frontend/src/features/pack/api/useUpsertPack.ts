@@ -4,6 +4,8 @@ import { packMutations } from "@/features/pack/api/pack.mutations.ts";
 import { packCache } from "@/entities/pack/api/pack.cache.ts";
 import { useNavigate } from "react-router";
 import { packKeys } from "@/entities/pack/api/pack.queries.ts";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const useUpsertPack = () => {
   const navigate = useNavigate();
@@ -15,5 +17,6 @@ export const useUpsertPack = () => {
       packCache.invalidateAll(queryClient);
       navigate('/packs');
     },
+    onError: (e) => toast.error(getErrorMessage(e)),
   })
 }

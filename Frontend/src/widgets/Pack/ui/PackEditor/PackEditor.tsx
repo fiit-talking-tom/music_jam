@@ -11,6 +11,7 @@ import axios from "axios";
 
 const PackEditor = ({ packId } : { packId : string }) => {
   const { data, error } = usePack(packId);
+
   if (axios.isAxiosError(error) && error.response?.status != 404) return <div>Не удалось загрузить пак</div>;
   return <PackEditorForm key={data?.packId ?? 'new_pack'} packId={packId} initial={data} />;
 };
@@ -18,7 +19,6 @@ const PackEditor = ({ packId } : { packId : string }) => {
 export const PackEditorForm = ({ packId, initial }: { packId: string; initial?: PackDto }) => {
   const draft = usePackDraft(packId, initial);
   const [activeTab, setActiveTab] = useState<Tab>('field');
-
 
   return (
     <PackDraftProvider draft={draft}>
