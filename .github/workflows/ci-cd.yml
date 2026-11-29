@@ -112,6 +112,5 @@ jobs:
             docker network inspect musicjam-shared >/dev/null 2>&1 || docker network create musicjam-shared
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml pull
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml up -d
-            docker compose -f docker-compose.yaml -f docker-compose.staging.yml --profile setup run --rm setup
             docker compose exec nginx nginx -s reload
             docker image prune -f
