@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MusicJam.Studio.Infrastructure.Data;
+using MusicJam.Studio.Infrustructure.Data.Seeders;
 
 namespace MusicJam.Studio;
 
@@ -12,8 +13,8 @@ public static class Program
         await using (var scope = host.Services.CreateAsyncScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
             await dbContext.Database.MigrateAsync();
+            await AgreementSeeder.SeedAsync(dbContext); // пока не умеем в администраторы сайта
         }
 
         await host.RunAsync();
