@@ -57,6 +57,29 @@ public class GameServiceLoggerDecorator(
         return game;
     }
 
+    public async Task<Result<List<string>, IGameService.GameError>> GetRounds(Guid gameId)
+    {
+        logger.LogInformation(
+            "Getting rounds names. GameId: {gameId}",
+            gameId);
+        
+        var result = await gameService.GetRounds(gameId);
+        if (result.TryGetFault(out var error, out var state))
+        {
+            logger.LogWarning(
+                "Failed to get rounds names. GameId: {gameId} with Error: {Error}",
+                gameId,
+                error);
+            return error;
+        }
+
+        logger.LogInformation(
+            "Round names got successfully. GameId: {gameId}",
+            gameId);
+
+        return state;
+    }
+
     public async Task<Result<bool, IGameService.GameError>> GetRoundState(Guid gameId, int roundId)
     {
         logger.LogInformation(

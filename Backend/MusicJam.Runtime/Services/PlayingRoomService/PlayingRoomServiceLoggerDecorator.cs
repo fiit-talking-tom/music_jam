@@ -57,12 +57,12 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer)
+    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
     {
         logger.LogInformation(
             "Start accept. GameId: {gameId}",
             gameId);
-        var result = await roomService.Accept(gameId, cost, category, requested, correctAnswer);
+        var result = await roomService.Accept(gameId, teamId, cost, category, requested, correctAnswer);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(
@@ -96,6 +96,30 @@ public class PlayingRoomServiceLoggerDecorator(
         logger.LogInformation(
             "Successfully rejected. GameId: {gameId}",
             gameId);
+        return response;
+    }
+
+    public async Task<Result<StartRoundResponse, IPlayingRoomService.PlayingRoomError>> StartRound(Guid gameId, int roundIdx)
+    {
+        logger.LogInformation(
+            "Start round. GameId: {gameId}, roundIdx: {roundIdx}",
+            gameId,
+            roundIdx);
+        var result = await roomService.StartRound(gameId, roundIdx);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to start round. GameId: {gameId} , roundIdx: {roundIdx} with error = {StatusCode}",
+                gameId,
+                roundIdx,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully started round. GameId: {gameId}, roundIdx: {roundIdx}",
+            gameId,
+            roundIdx);
         return response;
     }
 }

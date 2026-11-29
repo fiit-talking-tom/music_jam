@@ -2,6 +2,8 @@
 
 public class AnswerResponse
 {
+    public string TeamName { get; set; }
+    
     public Guid TeamId { get; set; }
     
     public int Cost { get; set; }

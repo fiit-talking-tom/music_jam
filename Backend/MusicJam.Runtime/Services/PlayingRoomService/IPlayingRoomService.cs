@@ -15,7 +15,9 @@ public interface IPlayingRoomService
 
     public Task<Result<AnswerResponse, PlayingRoomError>> Answer(Guid gameId, Guid teamId, int cost, string category, string requested);
     
-    public Task<Result<AcceptResponse, PlayingRoomError>> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer);
+    public Task<Result<AcceptResponse, PlayingRoomError>> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer);
 
     public Task<Result<RejectResponse, PlayingRoomError>> Reject(Guid gameId, Guid teamId);
+    
+    public Task<Result<StartRoundResponse, PlayingRoomError>> StartRound(Guid gameId, int roundIdx);
 }

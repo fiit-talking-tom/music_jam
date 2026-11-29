@@ -4,6 +4,18 @@ namespace MusicJam.Runtime.Hubs;
 
 public sealed partial class GameHub
 {
+    public async Task<StartRoundResponse> StartRound(Guid gameId, int roundIdx)
+    {
+        var result = await roomService.StartRound(gameId, roundIdx);
+        if (result.TryGetFault(out var error, out var editScoreResponse))
+        {
+            throw hubErrorFactoryPlaying.Create(error);
+        }
+        var group = GroupName(gameId);
+        await Clients.OthersInGroup(group).StartRound(gameId, roundIdx);
+        return editScoreResponse;
+    }
+    
     public async Task<EditScoreResponse> EditScore(Guid gameId, Guid teamId, int score)
     {
         var result = await roomService.EditScore(score, gameId, teamId);
@@ -28,9 +40,9 @@ public sealed partial class GameHub
         return answerResponse;
     }
     
-    public async Task<AcceptResponse> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer)
+    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
     {
-        var result = await roomService.Accept(gameId, cost, category, requested, correctAnswer);
+        var result = await roomService.Accept(gameId, teamId, cost, category, requested, correctAnswer);
         if (result.TryGetFault(out var error, out var answerResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);

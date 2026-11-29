@@ -123,6 +123,28 @@ public class GamesController(
         return response;
     }
     
+    [HttpGet("{gameId:guid}/rounds")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<List<string>>> GetRounds([FromRoute] Guid gameId)
+    {
+        var binding = HttpContext.GetBinding();
+        if (binding is null || binding.GameId != gameId)
+        {
+            return ErrorResponse(IGameService.GameError.GameNotFound);
+        }
+
+        var result = await gameService.GetRounds(gameId);
+        if (result.TryGetFault(out var error, out var state))
+        {
+            return ErrorResponse(error);
+        }
+        return state;
+    }
+    
     [HttpGet("{gameId:guid}/teams")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

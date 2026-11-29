@@ -9,4 +9,8 @@ public class AcceptResponse
     public string Requested { get; set; }
     
     public string CorrectAnswer { get; set; }
+    
+    public string TeamName { get; set; }
+    
+    public Guid TeamId { get; set; }
 }

@@ -11,6 +11,8 @@ public interface IGameClient
 
     Task Reject(Guid teamId);
 
+    Task StartRound(Guid gameId, int roundIdx = 0);
+
     Task Accept(int cost, string category, string requested, string correctAnswer);
     
     Task Answer(Guid teamId, int cost, string category, string requested);

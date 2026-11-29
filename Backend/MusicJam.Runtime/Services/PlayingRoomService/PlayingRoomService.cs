@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Localization;
-using MusicJam.Runtime.Responses;
+﻿using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Services.GameService;
 using Shared;
+using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
@@ -21,6 +21,8 @@ public class PlayingRoomService(
             team.Score += score;
             return new EditScoreResponse()
             {
+                TeamId = teamId,
+                TeamName = team.TeamName,
                 Score = score
             };
         }
@@ -41,24 +43,27 @@ public class PlayingRoomService(
             Category = category,
             Cost = cost,
             TeamId = teamId,
+            TeamName = game.Teams[teamId].TeamName,
             Requested = requested
         };
     }
 
-    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer)
+    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return IPlayingRoomService.PlayingRoomError.TeamNotFound;
-        }
-
+        }   
+        
         return new AcceptResponse()
         {
             Category = category,
             Cost = cost,
             CorrectAnswer = correctAnswer,
-            Requested = requested
+            Requested = requested,
+            TeamName = game.Teams[teamId].TeamName,
+            TeamId = teamId
         };
     }
 
@@ -72,7 +77,24 @@ public class PlayingRoomService(
 
         return new RejectResponse()
         {
-            TeamId = teamId
+            TeamId = teamId,
+            TeamName = game.Teams[teamId].TeamName
+        };
+    }
+
+    public async Task<Result<StartRoundResponse, IPlayingRoomService.PlayingRoomError>> StartRound(Guid gameId, int nextRound)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IPlayingRoomService.PlayingRoomError.TeamNotFound;
+        }
+
+        game.Pack.Rounds[nextRound].State = State.Played;
+        return new StartRoundResponse()
+        {
+            GameId = gameId,
+            RoundIdx = nextRound
         };
     }
 }
