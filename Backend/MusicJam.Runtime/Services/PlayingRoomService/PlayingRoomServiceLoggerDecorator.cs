@@ -1,11 +1,101 @@
 ﻿using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Services.GameService;
+using Shared;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
-public class PlayingRoomServiceLoggerDecorator: IPlayingRoomService
+public class PlayingRoomServiceLoggerDecorator(
+    IPlayingRoomService roomService,
+    IGameService gameService,
+    ILogger<PlayingRoomServiceLoggerDecorator> logger): IPlayingRoomService
 {
-    public Task<EditScoreResponse> EditScore(int score, Guid gameId, Guid teamId)
+    public async Task<Result<EditScoreResponse, IPlayingRoomService.PlayingRoomError>> EditScore(int score, Guid gameId, Guid teamId)
     {
-        throw new NotImplementedException();
+        logger.LogInformation(
+            "Start editing score. GameId: {gameId}, TeamId: {teamId}",
+            gameId,
+            teamId);
+        var result = await roomService.EditScore(score, gameId, teamId);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to edit score. GameId: {gameId}, TeamId: {teamId} with error = {StatusCode}",
+                gameId,
+                teamId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully edited score. GameId: {gameId}, TeamId: {teamId}",
+            gameId,
+            teamId);
+        return response;
+    }
+
+    public async Task<Result<AnswerResponse, IPlayingRoomService.PlayingRoomError>> Answer(Guid gameId, Guid teamId, int cost, string category, string requested)
+    {
+        logger.LogInformation(
+            "Start answer score. GameId: {gameId}, TeamId: {teamId}",
+            gameId,
+            teamId);
+        var result = await roomService.Answer(gameId, teamId, cost, category, requested);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to answer. GameId: {gameId}, TeamId: {teamId} with error = {StatusCode}",
+                gameId,
+                teamId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully answered. GameId: {gameId}, TeamId: {teamId}",
+            gameId,
+            teamId);
+        return response;
+    }
+
+    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer)
+    {
+        logger.LogInformation(
+            "Start accept. GameId: {gameId}",
+            gameId);
+        var result = await roomService.Accept(gameId, cost, category, requested, correctAnswer);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to accept. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully accepted. GameId: {gameId}",
+            gameId);
+        return response;
+    }
+
+    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId)
+    {
+        logger.LogInformation(
+            "Start reject. GameId: {gameId}",
+            gameId);
+        var result = await roomService.Reject(gameId, teamId);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to reject. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully rejected. GameId: {gameId}",
+            gameId);
+        return response;
     }
 }

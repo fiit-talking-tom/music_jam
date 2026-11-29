@@ -1,5 +1,6 @@
 ﻿
 using MusicJam.Runtime.Responses;
+using Shared;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
@@ -7,7 +8,14 @@ public interface IPlayingRoomService
 {
     enum PlayingRoomError
     {
-        PlayerNotFound
+        PlayerNotFound,
+        TeamNotFound
     }
-    public Task<EditScoreResponse> EditScore(int score, Guid gameId, Guid teamId);
+    public Task<Result<EditScoreResponse, PlayingRoomError>> EditScore(int score, Guid gameId, Guid teamId);
+
+    public Task<Result<AnswerResponse, PlayingRoomError>> Answer(Guid gameId, Guid teamId, int cost, string category, string requested);
+    
+    public Task<Result<AcceptResponse, PlayingRoomError>> Accept(Guid gameId, int cost, string category, string requested, string correctAnswer);
+
+    public Task<Result<RejectResponse, PlayingRoomError>> Reject(Guid gameId, Guid teamId);
 }

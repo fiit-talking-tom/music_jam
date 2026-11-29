@@ -12,7 +12,8 @@ public interface IGameClient
     Task Reject(Guid teamId);
 
     Task Accept(int cost, string category, string requested, string correctAnswer);
-
+    
+    Task Answer(Guid teamId, int cost, string category, string requested);
     Task EditScorePlayer(int score);
 
 }
