@@ -14,6 +14,7 @@ public class RegistrationTests(TestApplicationFixture fixture) : AuthServiceTest
         Username = TestUserName,
         Email = TestUserEmail,
         Password = TestUserPassword,
+        IsPrivacyPolicyAccepted = true,
     };
 
     [Fact]
@@ -52,7 +53,8 @@ public class RegistrationTests(TestApplicationFixture fixture) : AuthServiceTest
         {
             Username = TestUserName,
             Password = testPassword,
-            Email = $"TestUserEmail_{testPassword}"
+            Email = $"TestUserEmail_{testPassword}",
+            IsPrivacyPolicyAccepted = true
         };
 
         var result = await AuthService.Register(request);
