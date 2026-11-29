@@ -12,6 +12,7 @@ using MusicJam.Studio.Services.QuestionsService;
 using MusicJam.Studio.Services.TokenService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
+using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
 using MusicJam.Studio.Storages.TrackStorage;
@@ -26,6 +27,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Shared.Auth;
+using Shared.Errors;
 
 namespace MusicJam.Studio.Extensions;
 
@@ -54,6 +56,13 @@ public static class ServiceCollectionExtensions
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
             .AddScoped<IPackStorage, PackStorage>();
+        return services;
+    }
+
+    public static IServiceCollection AddFactories(this IServiceCollection services)
+    {
+        services
+            .AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
         return services;
     }
 

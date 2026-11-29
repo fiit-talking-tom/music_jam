@@ -26,12 +26,14 @@ public class Startup(
     public void ConfigureServices(IServiceCollection services)
     {
         services
+            .AddHttpContextAccessor()
             .ConfigureSettings(configuration)
             .AddServices()
             .AddStorages()
             .AddTelemetry(configuration)
             .AddControllerOptions()
-            .AddHubOptions();
+            .AddHubOptions()
+            .AddFactories();
         
         services.AddOptions<EnvironmentSettings>().BindConfiguration(EnvironmentSettings.SectionName);
         ConfigureAuthentication(services);

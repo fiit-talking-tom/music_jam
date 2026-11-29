@@ -159,3 +159,9 @@
     border-color: #32c76a;
     color: #282828;
 }
+
+.errorInfoGame > h2 {
+    color: var(--color-wrong-text);
+    display: flex;
+    justify-content: center;
+}

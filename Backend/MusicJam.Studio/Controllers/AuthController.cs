@@ -2,15 +2,18 @@
 using Microsoft.AspNetCore.Mvc;
 using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
-using MusicJam.Studio.Requests;
 using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Services.AuthService;
+using Shared.Errors;
 
 namespace MusicJam.Studio.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(IAuthService authService) : ControllerBase
+public class AuthController(
+    IAuthService authService,
+    IApiErrorFactory<IAuthService.AuthError> apiErrorFactory)
+    : ControllerBase
 {
     [HttpPost("login")]
     [AllowAnonymous]
@@ -50,6 +53,17 @@ public class AuthController(IAuthService authService) : ControllerBase
         return Created();
     }
 
+    [HttpPost("logout")]
+    [Authorize(AuthenticationSchemes = AuthConstants.DefaultAuthorizationScheme)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public ActionResult Logout()
+    {
+        Response.RemoveAccessTokenCookie();
+
+        return Ok();
+    }
+
     [HttpGet("me")]
     [Authorize(AuthenticationSchemes = AuthConstants.DefaultAuthorizationScheme)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -63,10 +77,11 @@ public class AuthController(IAuthService authService) : ControllerBase
     {
         return error switch
         {
-            IAuthService.AuthError.UserNotFound => NotFound(),
-            IAuthService.AuthError.InvalidCredentials => BadRequest(),
-            IAuthService.AuthError.SameEmailAlreadyExists => Conflict(),
-            _ => throw new ArgumentOutOfRangeException(error.ToString()),
+            IAuthService.AuthError.UserNotFound => apiErrorFactory.NotFound(error),
+            IAuthService.AuthError.InvalidPassword => apiErrorFactory.BadRequest(error),
+            IAuthService.AuthError.WeakPassword => apiErrorFactory.BadRequest(error),
+            IAuthService.AuthError.SameEmailAlreadyExists => apiErrorFactory.Conflict(error),
+            _ => apiErrorFactory.ServerError(error)
         };
     }
 }

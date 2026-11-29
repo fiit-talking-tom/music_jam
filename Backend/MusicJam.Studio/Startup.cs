@@ -22,12 +22,14 @@ public class Startup(
     public void ConfigureServices(IServiceCollection services)
     {
         services
+            .AddHttpContextAccessor()
             .ConfigureSettings(configuration)
             .AddObjectStorage()
             .AddServices()
             .AddStorages()
             .AddTelemetry(configuration)
-            .AddControllerOptions();
+            .AddControllerOptions()
+            .AddFactories();
         
         services.AddAuthorization();
         ConfigureAuthentication(services);

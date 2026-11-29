@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
+using MusicJam.Runtime.Factories.HubErrorFactory;
 using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
@@ -16,6 +17,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Shared.Auth;
+using Shared.Errors;
 
 namespace MusicJam.Runtime.Extensions;
 
@@ -88,6 +90,14 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)));
+        return services;
+    }
+
+    public static IServiceCollection AddFactories(this IServiceCollection services)
+    {
+        services
+            .AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>))
+            .AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
         return services;
     }
 }

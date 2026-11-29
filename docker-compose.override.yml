@@ -6,7 +6,7 @@ services:
   musicjam-gateway:
     ports:
       - "5000:8080"
-      
+
   musicjam-runtime:
     environment:
       Environment__SslEnabled: false

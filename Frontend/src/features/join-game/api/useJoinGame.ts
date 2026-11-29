@@ -2,8 +2,8 @@ import type { Team } from "@/entities/team/model/types";
 import { useEffect, useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import type { Role } from "@/features/auth";
+import toast from "react-hot-toast";
 
-// Поменять местами teamName и role
 export const useJoinRoom = (
   gameId: string,
   role : Role,
@@ -19,7 +19,7 @@ export const useJoinRoom = (
     connection
       .invoke<Team>('JoinGame', gameId, role, teamName)
       .then((team) => setCurrentTeam(team))
-      .catch(console.error);
+      .catch(toast.error);
 
     return () => {
       if (currentTeam) {
