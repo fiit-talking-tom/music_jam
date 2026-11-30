@@ -32,7 +32,6 @@ public class GamesController(
         {
             return ErrorResponse(error);
         }
-
         return new CreateGameResponse { GameId = game.GameId };
     }
 
@@ -44,12 +43,6 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId)
     {
-        var binding = HttpContext.GetBinding();
-        if (binding is null || binding.GameId != gameId)
-        {
-            return ErrorResponse(IGameService.GameError.GameNotFound);
-        }
-
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {

@@ -7,13 +7,13 @@ public sealed partial class GameHub
     public async Task<StartRoundResponse> StartRound(Guid gameId, int roundIdx)
     {
         var result = await roomService.StartRound(gameId, roundIdx);
-        if (result.TryGetFault(out var error, out var editScoreResponse))
+        if (result.TryGetFault(out var error, out var startRoundResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
         var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).StartRound(gameId, roundIdx);
-        return editScoreResponse;
+        await Clients.OthersInGroup(group).StartRound(startRoundResponse);
+        return startRoundResponse;
     }
     
     public async Task<EditScoreResponse> EditScore(Guid gameId, Guid teamId, int score)
@@ -24,7 +24,7 @@ public sealed partial class GameHub
             throw hubErrorFactoryPlaying.Create(error);
         }
         var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).EditScorePlayer(score);
+        await Clients.OthersInGroup(group).EditScorePlayer(editScoreResponse);
         return editScoreResponse;
     }
     
@@ -36,20 +36,25 @@ public sealed partial class GameHub
             throw hubErrorFactoryPlaying.Create(error);
         }
         var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Answer(teamId, cost, category, requested);
+        await Clients.OthersInGroup(group).Answer(answerResponse);
         return answerResponse;
     }
     
-    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
+    public async Task<AcceptResponse> Accept(Guid gameId, 
+        Guid teamId, 
+        int cost, 
+        string category, 
+        string requested, 
+        string correctAnswer)
     {
         var result = await roomService.Accept(gameId, teamId, cost, category, requested, correctAnswer);
-        if (result.TryGetFault(out var error, out var answerResponse))
+        if (result.TryGetFault(out var error, out var acceptResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
         var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Accept(cost, category, requested, correctAnswer);
-        return answerResponse;
+        await Clients.OthersInGroup(group).Accept(acceptResponse);
+        return acceptResponse;
     }
     
     public async Task<RejectResponse> Reject(Guid gameId, Guid teamId)
@@ -60,7 +65,7 @@ public sealed partial class GameHub
             throw hubErrorFactoryPlaying.Create(error);
         }
         var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Reject(teamId);
+        await Clients.OthersInGroup(group).Reject(rejectResponse);
         return rejectResponse;
     }
 }

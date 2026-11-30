@@ -72,6 +72,6 @@ public class GameService(
             return IGameService.GameError.GameNotFound;
         }
 
-        return game.Pack.Rounds[roundId].State == State.NotPlayed;
+        return game.Pack.Rounds[roundId].State;
     }
 }

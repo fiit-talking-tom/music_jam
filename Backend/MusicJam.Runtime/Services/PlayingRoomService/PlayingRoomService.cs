@@ -1,7 +1,6 @@
 ﻿using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Services.GameService;
 using Shared;
-using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
@@ -90,7 +89,7 @@ public class PlayingRoomService(
             return IPlayingRoomService.PlayingRoomError.TeamNotFound;
         }
 
-        game.Pack.Rounds[nextRound].State = State.Played;
+        game.Pack.Rounds[nextRound].State = true;
         return new StartRoundResponse()
         {
             GameId = gameId,

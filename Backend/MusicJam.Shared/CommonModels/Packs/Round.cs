@@ -1,10 +1,5 @@
 ﻿namespace Shared.CommonModels.Packs;
 
-public enum State
-{
-    Played,
-    NotPlayed
-}
 public class Round
 {
     
@@ -14,6 +9,6 @@ public class Round
     
     public Dictionary<string, Dictionary<int, Question?>> Field { get; set; }
 
-    public State State { get; set; } = State.NotPlayed;
+    public bool State { get; set; } = false;
 
 }
