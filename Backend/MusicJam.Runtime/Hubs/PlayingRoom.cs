@@ -40,12 +40,7 @@ public sealed partial class GameHub
         return answerResponse;
     }
     
-    public async Task<AcceptResponse> Accept(Guid gameId, 
-        Guid teamId, 
-        int cost, 
-        string category, 
-        string requested, 
-        string correctAnswer)
+    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
     {
         var result = await roomService.Accept(gameId, teamId, cost, category, requested, correctAnswer);
         if (result.TryGetFault(out var error, out var acceptResponse))
@@ -67,5 +62,17 @@ public sealed partial class GameHub
         var group = GroupName(gameId);
         await Clients.OthersInGroup(group).Reject(rejectResponse);
         return rejectResponse;
+    }
+    
+    public async Task<CloseResponse> CloseResponse(Guid gameId, int cost, string category, string correctAnswer)
+    {
+        var result = await roomService.CloseResponse(gameId, cost, category, correctAnswer);
+        if (result.TryGetFault(out var error, out var closeResponse))
+        {
+            throw hubErrorFactoryPlaying.Create(error);
+        }
+        var group = GroupName(gameId);
+        await Clients.OthersInGroup(group).CloseResponse(closeResponse);
+        return closeResponse;
     }
 }

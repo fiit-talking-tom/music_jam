@@ -37,14 +37,22 @@ public class PlayingRoomService(
             return IPlayingRoomService.PlayingRoomError.TeamNotFound;
         }
 
-        return new AnswerResponse()
+        await game.SyncLock.WaitAsync();
+        try
         {
-            Category = category,
-            Cost = cost,
-            TeamId = teamId,
-            TeamName = game.Teams[teamId].TeamName,
-            Requested = requested
-        };
+            return new AnswerResponse()
+            {
+                Category = category,
+                Cost = cost,
+                TeamId = teamId,
+                TeamName = game.Teams[teamId].TeamName,
+                Requested = requested
+            };
+        }
+        finally
+        {
+            game.SyncLock.Release();
+        }
     }
 
     public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
@@ -94,6 +102,23 @@ public class PlayingRoomService(
         {
             GameId = gameId,
             RoundIdx = nextRound
+        };
+    }
+
+    public async Task<Result<CloseResponse, IPlayingRoomService.PlayingRoomError>> CloseResponse(Guid gameId, int cost, string category, string correctAnswer)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IPlayingRoomService.PlayingRoomError.TeamNotFound;
+        }
+
+        return new CloseResponse()
+        {
+            GameId = gameId,
+            Category = category,
+            CorrectAnswer = correctAnswer,
+            Cost = cost
         };
     }
 }

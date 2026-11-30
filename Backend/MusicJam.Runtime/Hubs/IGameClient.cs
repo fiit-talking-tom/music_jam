@@ -19,4 +19,5 @@ public interface IGameClient
     Task Answer(AnswerResponse answerResponse);
     Task EditScorePlayer(EditScoreResponse editScoreResponse);
 
+    Task CloseResponse(CloseResponse closeResponse);
 }

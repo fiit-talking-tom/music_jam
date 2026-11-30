@@ -122,4 +122,25 @@ public class PlayingRoomServiceLoggerDecorator(
             roundIdx);
         return response;
     }
+
+    public async Task<Result<CloseResponse, IPlayingRoomService.PlayingRoomError>> CloseResponse(Guid gameId, int cost, string category, string correctAnswer)
+    {
+        logger.LogInformation(
+            "Close question. GameId: {gameId}",
+            gameId);
+        var result = await roomService.CloseResponse(gameId, cost, category, correctAnswer);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to close question. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully closed question. GameId: {gameId}",
+            gameId);
+        return response;
+    }
 }
