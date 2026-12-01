@@ -10,6 +10,7 @@ using MusicJam.Studio.Services.PacksService;
 using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.Errors;
+using Shared.Responses;
 
 namespace MusicJam.Studio.Controllers;
 

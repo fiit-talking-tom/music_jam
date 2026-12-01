@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Responses.Packs;
+﻿namespace Shared.Responses;
 
 public class EditPackResponse
 {

@@ -1,6 +1,4 @@
-﻿using MusicJam.Studio.Responses.Questions;
-
-namespace MusicJam.Studio.Responses;
+﻿namespace Shared.Responses;
 
 public class RoundResponse
 {

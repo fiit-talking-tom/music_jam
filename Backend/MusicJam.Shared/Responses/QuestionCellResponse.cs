@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Responses.Questions;
+﻿namespace Shared.Responses;
 
 public class QuestionCellResponse
 {
