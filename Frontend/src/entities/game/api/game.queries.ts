@@ -52,3 +52,10 @@ export const useRoundsByGameId = (gameId?: string) => {
   })
 }
 
+export const useRoundState = (gameId?: string, roundIdx?: number) => {
+  return useQuery({
+    queryKey: ['roundState', gameId, roundIdx],
+    queryFn: () => gameApi.getRoundState(gameId!, roundIdx!),
+    enabled: !!gameId,
+  })
+}

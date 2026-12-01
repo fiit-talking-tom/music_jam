@@ -2,12 +2,17 @@ import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewCo
 import styles from "./Table.module.css"
 import CellViewTable from "@/widgets/ProcessGame/Table/ui/CellViewTable/CellViewTable.tsx";
 import clsx from "clsx";
+import type { SelectedCell } from "@/widgets/ProcessGame/Host/HostGamePage/HostGamePage.tsx";
 
-const Table = () => {
-  const { round, rounds, roundIndex, selectRound } = usePackViewContext();
+type TableProps = {
+  onCellSelect?: (cell: SelectedCell) => void;
+};
+
+const Table = ({ onCellSelect } : TableProps) => {
+  const { round, rounds, roundIndex, selectRound, isRoundLocked } = usePackViewContext();
 
   return (
-    <>
+    <div>
       <div className={styles.roundSwitcher} role="tablist">
         {rounds.map((r, i) => (
           <button
@@ -16,6 +21,7 @@ const Table = () => {
             type="button"
             role="tab"
             aria-selected={i === roundIndex}
+            disabled={isRoundLocked(i)}
             onClick={() => selectRound(i)}
           >
             {r.name}
@@ -26,7 +32,9 @@ const Table = () => {
       <table className={styles.gameTable}>
         <thead>
           <tr>
-            <th className={styles.cornerCell}>Категория / Цена</th>
+            <th className={styles.cornerCell}>
+              Категория / Цена
+            </th>
             {round.costs.map((cost, cIdx) => (
               <th key={cIdx} className={styles.costTh}>
                 <div className={styles.thContent}>
@@ -61,6 +69,11 @@ const Table = () => {
                       correctAnswer: cell.correctAnswer ?? null,
                       status: cell.status,
                     }}
+                    onSelect={
+                      onCellSelect && cell.questionId
+                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost })
+                        : undefined
+                    }
                   />
                 </td>
               );
@@ -69,7 +82,7 @@ const Table = () => {
         ))}
         </tbody>
       </table>
-    </>
+    </div>
   );
 };
 

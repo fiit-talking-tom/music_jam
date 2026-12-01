@@ -8,7 +8,6 @@ export type PackCardDto = PackShort & {
   updatedAtUtc : string;
   roundCount : number;
   totalQuestionCount : number;
-  // usages : PackShort[]
 }
 
 export type PackDto = PackShort & {

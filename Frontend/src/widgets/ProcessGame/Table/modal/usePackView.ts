@@ -9,16 +9,31 @@ import type { CellPatch, PackRole, PackViewState, RoundInfo } from "@/widgets/Pr
 import { useSignalR } from "@/features/signalr-connection";
 import { toRoundView, toView } from "@/widgets/ProcessGame/Table/modal/mappers.ts";
 import type { PackDto } from "@/entities/pack";
+import { useCheckHost } from "@/features/auth/api/useCheckHost.ts";
 
 export const usePackView = (gameId: string, initial: PackDto, role: PackRole, initialRounds: RoundInfo[]) => {
   const { connection, state } = useSignalR();
-
   const [pack, setPack] = useState<PackViewState>(() => toView(initial));
   const [rounds, setRounds] = useState(initialRounds);
   const [liveRound, setLiveRound] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [answeringTeam, setAnsweringTeam] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
+  const { data : isHost } = useCheckHost(gameId);
+
+  const isRoundLocked = (i: number) => !isHost && !rounds[i]?.started;
+
+  const lockedRounds = rounds
+    .map((_, i) => i)
+    .filter(isRoundLocked);
+
+  const selectRound = (i: number) => {
+    if (i < 0 || i >= rounds.length) return;
+    if (isRoundLocked(i)) return;
+    setRoundIndex(i);
+  };
+
+  const isLiveRoundView = roundIndex === liveRound;
 
   const patchCell = (cost: number, category: string, patch: CellPatch) =>
     setPack((p) => ({
@@ -87,11 +102,11 @@ export const usePackView = (gameId: string, initial: PackDto, role: PackRole, in
     };
   });
 
-  const selectRound = (i: number) => rounds[i]?.started && setRoundIndex(i);
-
   return {
     gameId, role, pack, rounds, roundIndex, round: pack.rounds[roundIndex],
     answeringTeam, blocked,
+    liveRound, isLiveRoundView,
+    isRoundLocked, lockedRounds,
     selectRound,
     // для отправителя: сервер ему событие не шлёт, он применяет результат invoke
     onAnswer, onAccept, onReject, onClose, onStartRound,

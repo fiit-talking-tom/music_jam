@@ -1,0 +1,75 @@
+.page {
+    margin: 0 var(--page-padding) 1.25rem;
+}
+
+.questionTable {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+}
+
+.packName {
+    display: flex;
+    cursor: pointer;
+    margin: 2rem 0 2rem 0;
+}
+
+.title {
+    align-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
+
+    background: transparent;
+    border: 1px solid transparent;
+    outline: none;
+    border-radius: 8px;
+
+    color: #F8F8F8;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    caret-color: #F8F8F8;
+}
+
+.replyBtn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.625rem;                    /* 10px */
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 105.5rem;              /* 1688px */
+    height: 4.75rem;                  /* 76px */
+    padding: 0.8125rem 6.9375rem;     /* 13px 111px */
+
+    background: rgba(50, 199, 106, 0.6);
+    border: none;
+    outline: 1px solid #bab9d6;
+    outline-offset: -1px;
+    border-radius: 1.0725rem;         /* 17.16px */
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.label {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: #f8f8f8;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.5rem;                /* 40px */
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.game {
+    display: flex;
+    flex-direction: column;
+    gap: 4.375rem;
+}
+
+.questionSlot {
+    margin-left: 1rem;
+    min-height: 35rem;
+    min-width: 29.75rem;
+}
