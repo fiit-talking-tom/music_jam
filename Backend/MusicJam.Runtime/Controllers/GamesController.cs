@@ -67,12 +67,6 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<Pack>> GetPack([FromRoute] Guid gameId)
     {
-        var binding = HttpContext.GetBinding();
-        if (binding is null || binding.GameId != gameId)
-        {
-            return ErrorResponse(IGameService.GameError.GameNotFound);
-        }
-
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
@@ -124,12 +118,6 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<List<string>>> GetRounds([FromRoute] Guid gameId)
     {
-        var binding = HttpContext.GetBinding();
-        if (binding is null || binding.GameId != gameId)
-        {
-            return ErrorResponse(IGameService.GameError.GameNotFound);
-        }
-
         var result = await gameService.GetRounds(gameId);
         if (result.TryGetFault(out var error, out var state))
         {
