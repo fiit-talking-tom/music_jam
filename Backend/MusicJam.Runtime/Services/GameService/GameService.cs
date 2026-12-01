@@ -62,16 +62,4 @@ public class GameService(
             .Select( x => x.Name)
             .ToList();
     }
-
-    public async Task<Result<bool, IGameService.GameError>> GetRoundState(Guid gameId, int roundId)
-    {
-        var game = await gameStorage.Get(gameId);
-
-        if (game is null)
-        {
-            return IGameService.GameError.GameNotFound;
-        }
-
-        return game.Pack.Rounds[roundId].State;
-    }
 }

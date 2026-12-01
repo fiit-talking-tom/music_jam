@@ -1,8 +1,9 @@
 ﻿using Shared.CommonModels.Packs;
+using Shared.Responses;
 
 namespace MusicJam.Runtime.Responses.Games;
 
 public class CheckRoundResponse
 {
-    public Round? Round { get; set; }
+    public RoundResponse? Round { get; set; }
 }

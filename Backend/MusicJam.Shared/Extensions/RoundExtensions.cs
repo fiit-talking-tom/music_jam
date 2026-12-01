@@ -1,7 +1,7 @@
 using Shared.CommonModels.Packs;
 using Shared.Responses;
 
-namespace MusicJam.Studio.Extensions;
+namespace Shared.Extensions;
 
 public static class RoundExtensions
 {

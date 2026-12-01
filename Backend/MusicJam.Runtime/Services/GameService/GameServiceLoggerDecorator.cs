@@ -79,29 +79,4 @@ public class GameServiceLoggerDecorator(
 
         return state;
     }
-
-    public async Task<Result<bool, IGameService.GameError>> GetRoundState(Guid gameId, int roundId)
-    {
-        logger.LogInformation(
-            "Getting round state. GameId: {gameId}, roundId : {roundId}",
-            gameId,
-            roundId);
-        var result = await gameService.GetRoundState(gameId, roundId);
-        if (result.TryGetFault(out var error, out var state))
-        {
-            logger.LogWarning(
-                "Failed to get round state. GameId: {gameId}, roundId : {roundId} Error: {Error}",
-                gameId,
-                roundId,
-                error);
-            return error;
-        }
-
-        logger.LogInformation(
-            "Round state got successfully. GameId: {gameId}, roundId : {roundId}",
-            gameId,
-            roundId);
-
-        return state;
-    }
 }

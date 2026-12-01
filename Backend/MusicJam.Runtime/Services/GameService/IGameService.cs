@@ -17,7 +17,4 @@ public interface IGameService
     public Task<Result<Game, GameError>> Get(Guid gameId);
     
     public Task<Result<List<string>, GameError>> GetRounds(Guid gameId);
-
-
-    public Task<Result<bool, GameError>> GetRoundState(Guid gameId, int roundId);
 }

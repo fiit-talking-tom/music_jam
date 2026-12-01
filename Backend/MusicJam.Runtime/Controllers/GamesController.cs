@@ -9,6 +9,7 @@ using MusicJam.Studio.Extensions;
 using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.Errors;
+using Shared.Extensions;
 using Shared.Responses;
 
 namespace MusicJam.Runtime.Controllers;
@@ -74,36 +75,7 @@ public class GamesController(
         {
             return ErrorResponse(error);
         }
-        return game.Pack.ToEditResponse();
-    }
-    
-    [HttpGet("{gameId:guid}/rounds/{roundId:int}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<CheckRoundResponse>> GetRoundState([FromRoute] Guid gameId, [FromRoute] int roundId)
-    {
-        var result = await gameService.GetRoundState(gameId, roundId);
-        if (result.TryGetFault(out var error, out var state))
-        {
-            return ErrorResponse(error);
-        }
-
-        var response = new CheckRoundResponse();
-        if (!state)
-        {
-            return response;
-        }
-
-        var resultGame = await gameService.Get(gameId);
-        if (resultGame.TryGetFault(out error, out var game))
-        {
-            return ErrorResponse(error);
-        }
-        response.Round = game.Pack.Rounds[roundId];
-        return response;
+        return game.Pack.ToEditResponseWithoutAnswers();
     }
     
     [HttpGet("{gameId:guid}/rounds")]
