@@ -1,6 +1,5 @@
-// widgets/Pack/model/mappers.ts
-import type { CellDto, PackDto } from "@/entities/pack";
-import type { CellView, PackViewState } from "@/widgets/ProcessGame/Table/modal/types.ts";
+import type { CellDto, PackDto, RoundDto } from "@/entities/pack";
+import type { CellView, PackViewState, RoundView } from "@/widgets/ProcessGame/Table/modal/types.ts";
 
 export const toCellView = (cell: CellDto): CellView => ({
   cost: cell.cost,
@@ -10,12 +9,14 @@ export const toCellView = (cell: CellDto): CellView => ({
   status: 'hidden',
 });
 
+export const toRoundView = (r: RoundDto): RoundView => ({
+  name: r.name,
+  categories: r.categories,
+  costs: r.costs,
+  questions: r.questions.map((line) => line.map(toCellView)),
+});
+
 export const toView = (pack: PackDto): PackViewState => ({
   name: pack.name,
-  rounds: pack.rounds.map((r) => ({
-    name: r.name,
-    categories: r.categories,
-    costs: r.costs,
-    questions: r.questions.map((line) => line.map(toCellView)),
-  })),
+  rounds: pack.rounds.map(toRoundView),
 });

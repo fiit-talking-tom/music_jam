@@ -1,38 +1,14 @@
-
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useSignalR } from "@/features/signalr-connection";
 import toast from "react-hot-toast";
+import type { StartRoundResponse } from "@/features/game-process/model/types.ts";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useSignalR } from "@/features/signalr-connection";
 
 export const useStartRound = (gameId: string) => {
   const { connection, state } = useSignalR();
   const navigate = useNavigate();
-
   const [currentRoundIdx, setCurrentRoundIdx] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  const handleRoundStarted = (nextRoundIdx: number) => {
-    if (nextRoundIdx === 0) {
-      navigate("/playing");
-      return;
-    }
-
-    setCurrentRoundIdx(nextRoundIdx);
-  };
-
-  useEffect(() => {
-    if (state !== "connected" || !connection) return;
-
-    const handleStartRound = (nextRoundIdx: number) => {
-      handleRoundStarted(nextRoundIdx);
-    };
-
-    connection.on("StartRound", handleStartRound);
-
-    return () => {
-      connection.off("StartRound", handleStartRound);
-    };
-  }, [connection, state]);
 
   const startRound = async (nextRoundIdx: number) => {
     if (state !== "connected" || !connection) {
@@ -41,17 +17,21 @@ export const useStartRound = (gameId: string) => {
     }
 
     setIsLoading(true);
-
     try {
-      await connection.invoke(
+      const response = await connection.invoke<StartRoundResponse>(
         "StartRound",
         gameId,
         nextRoundIdx,
       );
 
-      handleRoundStarted(nextRoundIdx);
+      if (response.roundIdx === 0) {
+        navigate(`/games/${gameId}/playing`);
+        return;
+      }
 
-    } catch {
+      setCurrentRoundIdx(response.roundIdx);
+    } catch (e) {
+      console.error("StartRound failed", e);
       toast.error("Не удалось начать новый тур");
     } finally {
       setIsLoading(false);

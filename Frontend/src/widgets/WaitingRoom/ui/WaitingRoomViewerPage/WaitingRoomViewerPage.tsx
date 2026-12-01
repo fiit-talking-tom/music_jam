@@ -5,10 +5,13 @@ import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
+import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
 
 const WaitingRoomViewerPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const { teams } = useRoomTeams();
+
+  useRoundStartedListener(gameId!);
   useJoinRoom(gameId!, 'viewer', null);
 
   if (!teams) {

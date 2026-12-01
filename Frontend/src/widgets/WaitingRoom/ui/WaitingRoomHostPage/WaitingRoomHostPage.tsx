@@ -7,15 +7,17 @@ import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 import Header from "@/widgets/Header/ui/Header.tsx";
-import { useNavigate } from "react-router";
+// import { useNavigate } from "react-router";
 import { useStartRound } from "@/features/game-process/api/useStartRound.ts";
+import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
 
 
 const WaitingRoomHostPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const { teams } = useRoomTeams();
   const { startRound } = useStartRound(gameId!);
-  const navigate = useNavigate();
+  useRoundStartedListener(gameId!);
+  // const navigate = useNavigate();
 
   useJoinRoom(gameId!, 'host', null);
 
@@ -37,7 +39,7 @@ const WaitingRoomHostPage = () => {
           text={"Начать игру"}
           onClick={async () => {
             await startRound(0);
-            navigate(`/games/${gameId!}/playing`)
+
           }}
         />
       </main>

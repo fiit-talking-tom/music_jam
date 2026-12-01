@@ -1,4 +1,3 @@
-// widgets/Pack/model/view.ts
 export type CellStatus = 'hidden' | 'active' | 'played';
 
 export type CellView = {
@@ -16,12 +15,17 @@ export type RoundView = {
   questions: CellView[][];
 };
 
+export type RoundInfo = {
+  name: string;
+  started: boolean;
+};
+
 export type PackViewState = {
   name: string;
   rounds: RoundView[];
 };
 
-export type PackRole = 'host' | 'player';
+export type PackRole = 'host' | 'player' | 'viewer';
 
 export type CellCoords = { round: number; row: number; col: number };
 

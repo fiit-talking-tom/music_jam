@@ -8,7 +8,7 @@ const PlayerGamePage = () => {
 
   return (
     <div>
-      ПРИВЕТ
+      Смотрите какой пиздюк это Максимка
     </div>
   );
 };

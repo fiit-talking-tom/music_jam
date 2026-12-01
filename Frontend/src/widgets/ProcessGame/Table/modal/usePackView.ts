@@ -1,49 +1,100 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type {
+  AcceptResponse,
+  AnswerResponse,
+  CloseQuestionResponse,
+  RejectResponse, StartRoundResponse
+} from "@/features/game-process/model/types.ts";
+import type { CellPatch, PackRole, PackViewState, RoundInfo } from "@/widgets/ProcessGame/Table/modal/types.ts";
+import { useSignalR } from "@/features/signalr-connection";
+import { toRoundView, toView } from "@/widgets/ProcessGame/Table/modal/mappers.ts";
 import type { PackDto } from "@/entities/pack";
-import type { CellCoords, CellPatch, PackRole, PackViewState } from "@/widgets/ProcessGame/Table/modal/types.ts";
-import { toView } from "@/widgets/ProcessGame/Table/modal/mappers.ts";
 
+export const usePackView = (gameId: string, initial: PackDto, role: PackRole, initialRounds: RoundInfo[]) => {
+  const { connection, state } = useSignalR();
 
-export const usePackView = (packId: string, initial: PackDto, role: PackRole) => {
   const [pack, setPack] = useState<PackViewState>(() => toView(initial));
+  const [rounds, setRounds] = useState(initialRounds);
+  const [liveRound, setLiveRound] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
+  const [answeringTeam, setAnsweringTeam] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<string[]>([]);
 
-  const updateCell = ({ round, row, col }: CellCoords, patch: CellPatch) =>
+  const patchCell = (cost: number, category: string, patch: CellPatch) =>
     setPack((p) => ({
       ...p,
-      rounds: p.rounds.map((r, i) =>
-        i !== round ? r : {
+      rounds: p.rounds.map((r, i) => {
+        if (i !== liveRound) return r;
+        const col = r.categories.indexOf(category);
+        const row = r.costs.indexOf(cost);
+        return {
           ...r,
           questions: r.questions.map((line, y) =>
-            y !== row ? line : line.map((c, x) => (x === col ? { ...c, ...patch } : c))
+            line.map((c, x) => (y === row && x === col ? { ...c, ...patch } : c))
           ),
-        }
-      ),
+        };
+      }),
     }));
 
-  const openCell = (at: CellCoords, data?: Pick<CellPatch, 'questionId' | 'correctAnswer'>) =>
-    updateCell(at, { ...data, status: 'active' });
+  const onAnswer = (res: AnswerResponse) => {
+    patchCell(res.cost, res.category, { status: "active" });
+    setAnsweringTeam(res.teamId);
+  };
 
-  const revealAnswer = (at: CellCoords, correctAnswer: string) =>
-    updateCell(at, { correctAnswer });
+  const onAccept = (res: AcceptResponse) => {
+    patchCell(res.cost, res.category, { status: "played", correctAnswer: res.correctAnswer });
+    setAnsweringTeam(null);
+    setBlocked([]);
+  };
 
-  const markPlayed = (at: CellCoords, correctAnswer: string) =>
-    updateCell(at, { status: 'played', correctAnswer });
+  const onReject = (res: RejectResponse) => {
+    setAnsweringTeam(null);
+    setBlocked((b) => [...b, res.teamId]);
+  };
 
-  const closeCell = (at: CellCoords) =>
-    updateCell(at, { status: 'played' });
+  const onClose = (res: CloseQuestionResponse) => {
+    patchCell(res.cost, res.category, { status: "played", correctAnswer: res.correctAnswer });
+    setAnsweringTeam(null);
+    setBlocked([]);
+  };
+
+  const onStartRound = (res: StartRoundResponse) => {
+    setPack((p) => ({
+      ...p,
+      rounds: p.rounds.map((r, i) => (i === res.roundIdx ? toRoundView(res.round) : r))
+    }));
+    setRounds((rs) => rs.map((r, i) => (i === res.roundIdx ? { ...r, started: true } : r)));
+    setLiveRound(res.roundIdx);
+    setRoundIndex(res.roundIdx);
+    setAnsweringTeam(null);
+    setBlocked([]);
+  };
+
+  // события от сервера (для тех, кому они приходят)
+  useEffect(() => {
+    if (state !== "connected" || !connection) return;
+    connection.on("Answer", onAnswer);
+    connection.on("Accept", onAccept);
+    connection.on("Reject", onReject);
+    connection.on("CloseQuestion", onClose);
+    connection.on("StartRound", onStartRound);
+    return () => {
+      connection.off("Answer", onAnswer);
+      connection.off("Accept", onAccept);
+      connection.off("Reject", onReject);
+      connection.off("CloseQuestion", onClose);
+      connection.off("StartRound", onStartRound);
+    };
+  });
+
+  const selectRound = (i: number) => rounds[i]?.started && setRoundIndex(i);
 
   return {
-    packId,
-    role,
-    pack,
-    round: pack.rounds[roundIndex],
-    roundIndex,
-    setRoundIndex,
-    openCell,
-    revealAnswer,
-    markPlayed,
-    closeCell,
+    gameId, role, pack, rounds, roundIndex, round: pack.rounds[roundIndex],
+    answeringTeam, blocked,
+    selectRound,
+    // для отправителя: сервер ему событие не шлёт, он применяет результат invoke
+    onAnswer, onAccept, onReject, onClose, onStartRound,
   };
 };
 

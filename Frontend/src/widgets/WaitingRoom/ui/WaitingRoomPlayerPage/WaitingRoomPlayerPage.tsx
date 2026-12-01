@@ -8,6 +8,7 @@ import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import Header from "@/widgets/Header/ui/Header.tsx";
 import { useNavigate } from "react-router";
 import { useLeaveGame } from "@/features/join-game/api/useLeaveGame.ts";
+import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
 
 type Props = {
   teamName : string;
@@ -19,6 +20,7 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const { teams } = useRoomTeams();
   const { currentTeam } = useJoinRoom(gameId!, 'player', teamName);
   const { leaveGame, isLeaving } = useLeaveGame(gameId!, currentTeam?.teamId);
+  useRoundStartedListener(gameId!);
 
   const handleLeave = async () => {
     const ok = await leaveGame();
