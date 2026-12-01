@@ -61,7 +61,7 @@ public class PlayingRoomService(
         if (result.TryGetFault(out var error, out var game))
         {
             return IPlayingRoomService.PlayingRoomError.TeamNotFound;
-        }   
+        }
         
         return new AcceptResponse()
         {

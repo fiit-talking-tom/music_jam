@@ -11,8 +11,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).StartRound(startRoundResponse);
+        await Clients.All.StartRound(startRoundResponse);
         return startRoundResponse;
     }
     
@@ -23,8 +22,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).AskAnswer(askAnswerResponse);
+        await Clients.All.AskAnswer(askAnswerResponse);
         return askAnswerResponse;
     }
     
@@ -35,8 +33,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).EditScorePlayer(editScoreResponse);
+        await Clients.All.EditScorePlayer(editScoreResponse);
         return editScoreResponse;
     }
     
@@ -47,8 +44,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Answer(answerResponse);
+        await Clients.All.Answer(answerResponse);
         return answerResponse;
     }
     
@@ -59,8 +55,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Accept(acceptResponse);
+        await Clients.All.Accept(acceptResponse);
         return acceptResponse;
     }
     
@@ -71,8 +66,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).Reject(rejectResponse);
+        await Clients.All.Reject(rejectResponse);
         return rejectResponse;
     }
     
@@ -83,8 +77,7 @@ public sealed partial class GameHub
         {
             throw hubErrorFactoryPlaying.Create(error);
         }
-        var group = GroupName(gameId);
-        await Clients.OthersInGroup(group).CloseResponse(closeResponse);
+        await Clients.All.CloseResponse(closeResponse);
         return closeResponse;
     }
 }
