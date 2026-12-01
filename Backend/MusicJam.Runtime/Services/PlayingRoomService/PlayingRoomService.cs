@@ -89,6 +89,22 @@ public class PlayingRoomService(
         };
     }
 
+    public async Task<Result<AskAnswerResponse, IPlayingRoomService.PlayingRoomError>> AskAnswer(Guid gameId, int cost, string category)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IPlayingRoomService.PlayingRoomError.TeamNotFound;
+        }
+
+        return new AskAnswerResponse()
+        {
+            GameId = gameId,
+            Cost = cost,
+            Category = category
+        };
+    }
+
     public async Task<Result<StartRoundResponse, IPlayingRoomService.PlayingRoomError>> StartRound(Guid gameId, int nextRound)
     {
         var result = await gameService.Get(gameId);

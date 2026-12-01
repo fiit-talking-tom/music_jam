@@ -16,6 +16,18 @@ public sealed partial class GameHub
         return startRoundResponse;
     }
     
+    public async Task<AskAnswerResponse> AskAnswerResponse(Guid gameId, int cost, string category)
+    {
+        var result = await roomService.AskAnswer(gameId, cost, category);
+        if (result.TryGetFault(out var error, out var askAnswerResponse))
+        {
+            throw hubErrorFactoryPlaying.Create(error);
+        }
+        var group = GroupName(gameId);
+        await Clients.OthersInGroup(group).AskAnswer(askAnswerResponse);
+        return askAnswerResponse;
+    }
+    
     public async Task<EditScoreResponse> EditScore(Guid gameId, Guid teamId, int score)
     {
         var result = await roomService.EditScore(score, gameId, teamId);

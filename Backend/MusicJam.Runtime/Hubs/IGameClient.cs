@@ -16,6 +16,9 @@ public interface IGameClient
 
     Task Accept(AcceptResponse acceptResponse);
     
+    Task AskAnswer(AskAnswerResponse askAnswerResponse);
+
+    
     Task Answer(AnswerResponse answerResponse);
     Task EditScorePlayer(EditScoreResponse editScoreResponse);
 

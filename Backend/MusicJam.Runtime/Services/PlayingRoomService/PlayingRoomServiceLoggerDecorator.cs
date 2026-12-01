@@ -99,6 +99,27 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
+    public async Task<Result<AskAnswerResponse, IPlayingRoomService.PlayingRoomError>> AskAnswer(Guid gameId, int cost, string category)
+    {
+        logger.LogInformation(
+            "Ask Answer round. GameId: {gameId}",
+            gameId);
+        var result = await roomService.AskAnswer(gameId, cost, category);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to ask answer. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully askedAnswer round. GameId: {gameId}",
+            gameId);
+        return response;
+    }
+
     public async Task<Result<StartRoundResponse, IPlayingRoomService.PlayingRoomError>> StartRound(Guid gameId, int roundIdx)
     {
         logger.LogInformation(
