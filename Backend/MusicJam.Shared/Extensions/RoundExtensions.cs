@@ -1,4 +1,3 @@
-using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Responses;
 using MusicJam.Studio.Responses.Questions;
 using Shared.CommonModels.Packs;

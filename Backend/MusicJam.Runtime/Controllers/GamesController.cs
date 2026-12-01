@@ -5,6 +5,8 @@ using MusicJam.Runtime.Requests;
 using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Studio.Constants;
+using MusicJam.Studio.Extensions;
+using MusicJam.Studio.Responses;
 using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.Errors;
@@ -65,14 +67,16 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<Pack>> GetPack([FromRoute] Guid gameId)
+    public async Task<ActionResult<List<RoundResponse>>> GetPack([FromRoute] Guid gameId)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return ErrorResponse(error);
         }
-        return game.Pack;
+        return game.Pack.Rounds
+            .Select(x => x.ToResponse())
+            .ToList();
     }
     
     [HttpGet("{gameId:guid}/rounds/{roundId:int}")]
