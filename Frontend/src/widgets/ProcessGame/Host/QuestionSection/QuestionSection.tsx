@@ -54,6 +54,12 @@ const QuestionSection = ({ questionId, category, cost} : QuestionSectionProps) =
       >
         Запустить
       </button>
+      <button
+        className={styles.launch}
+        onClick={handleStart}
+      >
+        Пропустить вопрос
+      </button>
     </section>
   );
 };

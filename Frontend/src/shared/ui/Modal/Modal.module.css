@@ -1,7 +1,7 @@
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -12,9 +12,9 @@
     justify-content: center;
     align-items: center;
 
-    background: black;
-    border: 1px solid green;
-    padding: 24px;
+    /*background: black;*/
+    border: 1px solid #29292c;
+    /*padding: 24px;*/
     border-radius: 12px;
     max-height: 90vh;
     overflow-y: auto;

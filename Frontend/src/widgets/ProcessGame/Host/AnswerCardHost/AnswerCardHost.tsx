@@ -6,12 +6,15 @@ import { useAcceptAnswer } from "@/features/game-process/api/useAcceptAnswer.ts"
 import { useWrongAnswer } from "@/features/game-process/api/useWrongAnswer.ts";
 
 type AnswerCardProps = {
+  roundIdx : number;
   teamId : string;
   teamName : string;
   category : string;
   cost : number;
   requested : string;
   correctAnswer : string;
+  onAccepted: () => void;
+  onRejected: () => void;
 }
 
 type ScoreCard = {
@@ -19,13 +22,17 @@ type ScoreCard = {
   highlighted? : boolean;
 }
 
-const AnswerCardHost = ({teamId, teamName, category, cost, requested, correctAnswer} : AnswerCardProps) => {
+const AnswerCardHost = ({
+  roundIdx,
+  teamId, teamName, category, cost, requested, correctAnswer,
+  onAccepted, onRejected,
+}: AnswerCardProps) => {
   const { gameId } = useParams<string>();
   const [score, setScore] = useState(0);
-  const [customScore, setCustomScore] = useState(0);
+  const [customScore, setCustomScore] = useState<number | null>(null);
   const { editScore } = useEditScore(gameId!);
-  const { acceptAnswer } = useAcceptAnswer(gameId!);
-  const { wrongAnswer } = useWrongAnswer(gameId!);
+  const { acceptAnswer, isLoading: isAccepting } = useAcceptAnswer(gameId!);
+  const { wrongAnswer, isLoading: isRejecting } = useWrongAnswer(gameId!);
 
   const SCORE_OPTIONS: ScoreCard[] = [
     { offerScore: cost / 2 },
@@ -35,9 +42,9 @@ const AnswerCardHost = ({teamId, teamName, category, cost, requested, correctAns
 
   const submitCustom = () => {
     const value = customScore;
-    if (Number.isNaN(value)) return;
+    if (value === null || Number.isNaN(value)) return;
     setScore(value);
-    setCustomScore(0);
+    setCustomScore(null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -45,33 +52,27 @@ const AnswerCardHost = ({teamId, teamName, category, cost, requested, correctAns
   };
 
   const handleSuccessAnswer = async () => {
-    editScore(teamId, score);
-    await acceptAnswer(
-      cost,
-      category,
-      requested,
-      correctAnswer,
-      teamId,
-    );
-  }
+    const result = await acceptAnswer(teamId, roundIdx, cost, category, score);
+    if (!result) return;
+
+    await editScore(teamId, score);
+
+    onAccepted();
+  };
 
   const handleWrongAnswer = async () => {
-    editScore(teamId, -cost);
-    await wrongAnswer(
-      cost,
-      category,
-      requested,
-      correctAnswer,
-      teamId,
-    );
-  }
+    const result = await wrongAnswer(teamId, roundIdx, cost, category, score);
+    if (!result) return;
+    await editScore(teamId, -cost);
+    onRejected();
+  };
 
   const handleReset = () => {
     setScore(0);
   }
 
   return (
-    <section className={styles.answerCard}>
+    <section className={styles.card}>
       <div className={styles.content}>
         <header className={styles.header}>
           <div className={styles.category}>{category}</div>
@@ -111,18 +112,22 @@ const AnswerCardHost = ({teamId, teamName, category, cost, requested, correctAns
                   </button>
                 ))}
               </div>
-
-              <input
-                className={styles.customInput}
-                type="number"
-                inputMode="numeric"
-                placeholder="Введите кастомный балл"
-                aria-label="Кастомный балл"
-                value={customScore}
-                onChange={(e) => setCustomScore(Number(e.target.value))}
-                onKeyDown={handleKeyDown}
-                onBlur={submitCustom}
-              />
+              <div className={styles.custom}>
+                <input
+                  className={styles.customInput}
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="Введите кастомный балл"
+                  aria-label="Кастомный балл"
+                  value={customScore ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setCustomScore(value === "" ? null : Number(value));
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onBlur={submitCustom}
+                />
+              </div>
             </div>
 
             <div className={styles.actions}>
@@ -130,6 +135,7 @@ const AnswerCardHost = ({teamId, teamName, category, cost, requested, correctAns
                 type="button"
                 className={`${styles.button} ${styles.buttonRaised}`}
                 onClick={handleSuccessAnswer}
+                disabled={isAccepting || isRejecting}
               >
                 Правильный ответ
               </button>

@@ -7,7 +7,7 @@
 
     box-sizing: border-box;
     width: 100%;
-    max-width: 54.5rem;
+    min-width: 54.5rem;
     padding: 3.5rem 3.25rem 1.5rem;
     display: flex;
     flex-direction: column;
@@ -27,19 +27,27 @@
 .header {
     display: flex;
     justify-content: center;
-    align-items: stretch;
     gap: 1.25rem;
-    padding-bottom: 0.625rem;
-    border-bottom: 1px solid var(--border-soft);
+
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+
+    padding: 0 1rem 0.625rem;
+    border-bottom: 1px solid var(--text-muted);
+    box-sizing: border-box;
 }
 
 .category {
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 0.625rem 1.25rem 0.625rem 0;
-    border-right: 1px solid var(--border-soft);
+    padding: 0.625rem 1.25rem 0.625rem 1.25rem;
+    border-right: 1px solid var(--text-muted);
+
     display: flex;
     align-items: center;
     justify-content: flex-end;
+
     text-align: right;
     font-size: 1.5rem;
     font-weight: 400;
@@ -47,7 +55,7 @@
 }
 
 .cost {
-    width: 5.375rem;
+    flex: 0 0 5.375rem;
     display: flex;
     align-items: center;
     font-size: 2rem;
@@ -109,9 +117,9 @@
 }
 
 .panelLabel {
-    font-size: 0.875rem;
+    font-size: 1.25rem;       /* было 0.875rem */
     font-weight: 300;
-    line-height: 1.8;
+    line-height: 1.26;        /* было 1.8 */
     letter-spacing: 0.008rem;
     color: var(--text-muted);
 }
@@ -121,4 +129,5 @@
     font-weight: 700;
     color: var(--accent);
     overflow-wrap: anywhere;
+    text-transform: uppercase;
 }
