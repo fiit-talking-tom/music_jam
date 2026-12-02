@@ -57,12 +57,12 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
     {
         logger.LogInformation(
             "Start accept. GameId: {gameId}",
             gameId);
-        var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category);
+        var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(
@@ -78,12 +78,12 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
     {
         logger.LogInformation(
             "Start reject. GameId: {gameId}",
             gameId);
-        var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category);
+        var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(

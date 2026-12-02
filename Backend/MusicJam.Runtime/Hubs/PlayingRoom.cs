@@ -48,9 +48,9 @@ public sealed partial class GameHub
         return answerResponse;
     }
     
-    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category, int score)
     {
-        var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category);
+        var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var acceptResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
@@ -59,9 +59,9 @@ public sealed partial class GameHub
         return acceptResponse;
     }
     
-    public async Task<RejectResponse> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<RejectResponse> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category, int score)
     {
-        var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category);
+        var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var rejectResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);

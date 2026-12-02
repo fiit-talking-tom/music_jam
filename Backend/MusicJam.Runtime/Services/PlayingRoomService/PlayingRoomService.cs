@@ -56,7 +56,7 @@ public class PlayingRoomService(
         }
     }
 
-    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category, int score)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
@@ -71,22 +71,25 @@ public class PlayingRoomService(
             CorrectAnswer = question.CorrectAnswer,
             Requested = question.Requested,
             TeamName = game.Teams[teamId].TeamName,
-            TeamId = teamId
+            TeamId = teamId,
+            Score = score
         };
     }
 
-    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return IPlayingRoomService.PlayingRoomError.TeamNotFound;
         }
-
         return new RejectResponse()
         {
             TeamId = teamId,
-            TeamName = game.Teams[teamId].TeamName
+            TeamName = game.Teams[teamId].TeamName,
+            Category = category,
+            Cost = cost,
+            Score = score
         };
     }
 

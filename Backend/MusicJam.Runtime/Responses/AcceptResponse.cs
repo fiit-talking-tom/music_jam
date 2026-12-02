@@ -13,4 +13,6 @@ public class AcceptResponse
     public string TeamName { get; set; }
     
     public Guid TeamId { get; set; }
+    
+    public int Score { get; set; }
 }
