@@ -37,9 +37,9 @@ public sealed partial class GameHub
         return editScoreResponse;
     }
     
-    public async Task<AnswerResponse> Answer(Guid gameId, Guid teamId, int cost, string category, string requested)
+    public async Task<AnswerResponse> Answer(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.Answer(gameId, teamId, cost, category, requested);
+        var result = await roomService.Answer(gameId, teamId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var answerResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
@@ -48,9 +48,9 @@ public sealed partial class GameHub
         return answerResponse;
     }
     
-    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int cost, string category, string requested, string correctAnswer)
+    public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.Accept(gameId, teamId, cost, category, requested, correctAnswer);
+        var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var acceptResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
@@ -59,9 +59,9 @@ public sealed partial class GameHub
         return acceptResponse;
     }
     
-    public async Task<RejectResponse> Reject(Guid gameId, Guid teamId)
+    public async Task<RejectResponse> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.Reject(gameId, teamId);
+        var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var rejectResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
@@ -70,9 +70,9 @@ public sealed partial class GameHub
         return rejectResponse;
     }
     
-    public async Task<CloseResponse> CloseResponse(Guid gameId, int cost, string category, string correctAnswer)
+    public async Task<CloseResponse> CloseResponse(Guid gameId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.CloseResponse(gameId, cost, category, correctAnswer);
+        var result = await roomService.CloseResponse(gameId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var closeResponse))
         {
             throw hubErrorFactoryPlaying.Create(error);
