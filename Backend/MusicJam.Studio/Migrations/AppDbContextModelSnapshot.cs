@@ -17,7 +17,7 @@ namespace MusicJam.Studio.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.31")
+                .HasAnnotation("ProductVersion", "8.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -240,6 +240,30 @@ namespace MusicJam.Studio.Migrations
                         .HasDatabaseName("ix_round_question_question_id");
 
                     b.ToTable("round_question", (string)null);
+                });
+
+            modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.Token", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text")
+                        .HasColumnName("hash");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Hash")
+                        .HasName("pk_tokens");
+
+                    b.ToTable("tokens", (string)null);
                 });
 
             modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.Track", b =>
