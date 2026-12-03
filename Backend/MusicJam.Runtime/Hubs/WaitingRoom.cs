@@ -2,6 +2,7 @@
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.AddToGame;
 using Shared.Auth;
 
 namespace MusicJam.Runtime.Hubs;

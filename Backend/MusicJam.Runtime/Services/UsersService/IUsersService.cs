@@ -1,4 +1,5 @@
 ﻿using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.AddToGame;
 using Shared;
 
 namespace MusicJam.Runtime.Services.UsersService;

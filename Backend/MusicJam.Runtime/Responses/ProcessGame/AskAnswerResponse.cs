@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Runtime.Responses;
+﻿namespace MusicJam.Runtime.Responses.ProcessGame;
 
 public class AskAnswerResponse
 {

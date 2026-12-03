@@ -1,6 +1,6 @@
 ﻿using MusicJam.Runtime.Models;
 
-namespace MusicJam.Runtime.Responses;
+namespace MusicJam.Runtime.Responses.AddToGame;
 
 public class CheckRoleResponse
 {

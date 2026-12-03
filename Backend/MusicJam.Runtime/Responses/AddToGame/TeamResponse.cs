@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Runtime.Responses.Games;
+﻿namespace MusicJam.Runtime.Responses.AddToGame;
 
 public class TeamResponse
 {

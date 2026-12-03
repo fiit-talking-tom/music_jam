@@ -1,5 +1,6 @@
 ﻿
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
 

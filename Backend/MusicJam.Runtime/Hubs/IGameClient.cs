@@ -1,5 +1,6 @@
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.ProcessGame;
 
 namespace MusicJam.Runtime.Hubs;
 
