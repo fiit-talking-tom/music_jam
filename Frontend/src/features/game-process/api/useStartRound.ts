@@ -13,7 +13,7 @@ export const useStartRound = (gameId: string) => {
   const startRound = async (nextRoundIdx: number) => {
     if (state !== "connected" || !connection) {
       toast.error("Нет подключения к серверу");
-      return;
+      return null;
     }
 
     setIsLoading(true);
@@ -26,13 +26,14 @@ export const useStartRound = (gameId: string) => {
 
       if (response.roundIdx === 0) {
         navigate(`/games/${gameId}/playing`);
-        return;
+      } else {
+        setCurrentRoundIdx(response.roundIdx);
       }
 
-      setCurrentRoundIdx(response.roundIdx);
+      return response;
     } catch (e) {
-      console.error("StartRound failed", e);
       toast.error("Не удалось начать новый тур");
+      return null;
     } finally {
       setIsLoading(false);
     }

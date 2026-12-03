@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   AcceptResponse,
   AnswerResponse,
@@ -7,7 +7,7 @@ import type {
 } from "@/features/game-process/model/types.ts";
 import type { CellPatch, PackRole, PackViewState, RoundInfo } from "@/widgets/ProcessGame/Table/modal/types.ts";
 import { useSignalR } from "@/features/signalr-connection";
-import { toRoundView, toView } from "@/widgets/ProcessGame/Table/modal/mappers.ts";
+import { toView } from "@/widgets/ProcessGame/Table/modal/mappers.ts";
 import type { PackDto } from "@/entities/pack";
 import { useCheckHost } from "@/features/auth/api/useCheckHost.ts";
 
@@ -19,7 +19,10 @@ export const usePackView = (gameId: string, initial: PackDto, role: PackRole, in
   const [roundIndex, setRoundIndex] = useState(0);
   const [answeringTeam, setAnsweringTeam] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string[]>([]);
+  const [countPlayedQuestions, setCountPlayedQuestions] = useState<number>(0);
   const { data : isHost } = useCheckHost(gameId);
+
+  const liveRoundRef = useRef(0);
 
   const isRoundLocked = (i: number) => !isHost && !rounds[i]?.started;
 
@@ -39,9 +42,9 @@ export const usePackView = (gameId: string, initial: PackDto, role: PackRole, in
     setPack((p) => ({
       ...p,
       rounds: p.rounds.map((r, i) => {
-        if (i !== liveRound) return r;
-        const col = r.categories.indexOf(category);
-        const row = r.costs.indexOf(cost);
+        if (i !== liveRoundRef.current) return r;
+        const col = r.costs.indexOf(cost);
+        const row = r.categories.indexOf(category);
         return {
           ...r,
           questions: r.questions.map((line, y) =>
@@ -60,6 +63,7 @@ export const usePackView = (gameId: string, initial: PackDto, role: PackRole, in
     patchCell(res.cost, res.category, { status: "played", correctAnswer: res.correctAnswer });
     setAnsweringTeam(null);
     setBlocked([]);
+    setCountPlayedQuestions(prev => prev + 1);
   };
 
   const onReject = (res: RejectResponse) => {
@@ -74,41 +78,41 @@ export const usePackView = (gameId: string, initial: PackDto, role: PackRole, in
   };
 
   const onStartRound = (res: StartRoundResponse) => {
-    setPack((p) => ({
-      ...p,
-      rounds: p.rounds.map((r, i) => (i === res.roundIdx ? toRoundView(res.round) : r))
-    }));
+    liveRoundRef.current = res.roundIdx;
     setRounds((rs) => rs.map((r, i) => (i === res.roundIdx ? { ...r, started: true } : r)));
     setLiveRound(res.roundIdx);
     setRoundIndex(res.roundIdx);
     setAnsweringTeam(null);
     setBlocked([]);
+    setCountPlayedQuestions(0);
   };
 
-  // события от сервера (для тех, кому они приходят)
+  let canStartNextRound = countPlayedQuestions === pack.rounds[liveRound].categories.length * pack.rounds[liveRound].costs.length;
+
   useEffect(() => {
     if (state !== "connected" || !connection) return;
     connection.on("Answer", onAnswer);
     connection.on("Accept", onAccept);
     connection.on("Reject", onReject);
-    connection.on("CloseQuestion", onClose);
+    connection.on("CloseResponse", onClose);
     connection.on("StartRound", onStartRound);
     return () => {
       connection.off("Answer", onAnswer);
       connection.off("Accept", onAccept);
       connection.off("Reject", onReject);
-      connection.off("CloseQuestion", onClose);
+      connection.off("CloseResponse", onClose);
       connection.off("StartRound", onStartRound);
     };
-  });
+  }, [connection, state]);
 
   return {
     gameId, role, pack, rounds, roundIndex, round: pack.rounds[roundIndex],
     answeringTeam, blocked,
     liveRound, isLiveRoundView,
+    canStartNextRound,
     isRoundLocked, lockedRounds,
     selectRound,
-    // для отправителя: сервер ему событие не шлёт, он применяет результат invoke
+
     onAnswer, onAccept, onReject, onClose, onStartRound,
   };
 };

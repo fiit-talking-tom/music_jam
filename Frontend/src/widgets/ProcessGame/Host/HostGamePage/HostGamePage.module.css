@@ -35,19 +35,19 @@
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    gap: 0.625rem;                    /* 10px */
+    gap: 0.625rem;
 
     box-sizing: border-box;
     width: 100%;
-    max-width: 105.5rem;              /* 1688px */
-    height: 4.75rem;                  /* 76px */
-    padding: 0.8125rem 6.9375rem;     /* 13px 111px */
+    max-width: 105.5rem;
+    height: 4.75rem;
+    padding: 0.8125rem 6.9375rem;
 
     background: rgba(50, 199, 106, 0.6);
     border: none;
     outline: 1px solid #bab9d6;
     outline-offset: -1px;
-    border-radius: 1.0725rem;         /* 17.16px */
+    border-radius: 1.0725rem;
     overflow: hidden;
     cursor: pointer;
 }
@@ -57,7 +57,7 @@
     white-space: nowrap;
     color: #f8f8f8;
     font-family: 'Montserrat', sans-serif;
-    font-size: 2.5rem;                /* 40px */
+    font-size: 2.5rem;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -72,4 +72,67 @@
     margin-left: 1rem;
     min-height: 35rem;
     min-width: 29.75rem;
+}
+
+.tableAndNextRound {
+    display: flex;
+    flex-direction: column;
+}
+
+.wrapper {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 0.625rem;
+    padding: 1.25rem var(--page-padding);
+}
+
+.nextRound {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.223rem);
+    font-family: 'Montserrat', sans-serif;
+
+    width: 100%;
+    max-width: 16.35em;
+    min-height: 2.5em;
+
+    box-sizing: border-box;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.374em;
+
+    background: rgba(50, 199, 106, 0.6);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.button:hover:not(:disabled) {
+    background: rgba(50, 199, 106, 0.8);
+}
+
+.button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.button:focus-visible {
+    outline: 2px solid #F8F8F8;
+    outline-offset: 2px;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.content {
+    color: #F8F8F8;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: 1.2;
 }

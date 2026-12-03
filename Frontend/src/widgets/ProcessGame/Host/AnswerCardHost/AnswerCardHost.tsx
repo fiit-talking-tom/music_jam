@@ -4,6 +4,7 @@ import { useEditScore } from "@/features/game-process/api/useEditScore.ts";
 import { useParams } from "react-router-dom";
 import { useAcceptAnswer } from "@/features/game-process/api/useAcceptAnswer.ts";
 import { useWrongAnswer } from "@/features/game-process/api/useWrongAnswer.ts";
+import clsx from "clsx";
 
 type AnswerCardProps = {
   roundIdx : number;
@@ -19,7 +20,6 @@ type AnswerCardProps = {
 
 type ScoreCard = {
   offerScore : number;
-  highlighted? : boolean;
 }
 
 const AnswerCardHost = ({
@@ -28,7 +28,7 @@ const AnswerCardHost = ({
   onAccepted, onRejected,
 }: AnswerCardProps) => {
   const { gameId } = useParams<string>();
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(cost);
   const [customScore, setCustomScore] = useState<number | null>(null);
   const { editScore } = useEditScore(gameId!);
   const { acceptAnswer, isLoading: isAccepting } = useAcceptAnswer(gameId!);
@@ -36,7 +36,7 @@ const AnswerCardHost = ({
 
   const SCORE_OPTIONS: ScoreCard[] = [
     { offerScore: cost / 2 },
-    { offerScore: cost, highlighted: true },
+    { offerScore: cost },
     { offerScore: cost + cost / 2 }
   ];
 
@@ -44,7 +44,6 @@ const AnswerCardHost = ({
     const value = customScore;
     if (value === null || Number.isNaN(value)) return;
     setScore(value);
-    setCustomScore(null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -54,7 +53,7 @@ const AnswerCardHost = ({
   const handleSuccessAnswer = async () => {
     const result = await acceptAnswer(teamId, roundIdx, cost, category, score);
     if (!result) return;
-
+    console.log(score);
     await editScore(teamId, score);
 
     onAccepted();
@@ -99,13 +98,13 @@ const AnswerCardHost = ({
 
             <div className={styles.scoring}>
               <div className={styles.chips}>
-                {SCORE_OPTIONS.map(({offerScore, highlighted}) => (
+                {SCORE_OPTIONS.map(({offerScore}) => (
                   <button
                     key={offerScore}
                     type="button"
-                    className={[styles.chip, highlighted && styles.chipHighlighted]
-                      .filter(Boolean)
-                      .join(' ')}
+                    className={clsx(styles.chip, {
+                      [styles.chipHighlighted]: score === offerScore
+                    })}
                     onClick={() => setScore(offerScore)}
                   >
                     {offerScore}

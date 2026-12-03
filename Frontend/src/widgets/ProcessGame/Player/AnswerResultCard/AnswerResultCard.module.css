@@ -2,7 +2,8 @@
     --accent: 57, 227, 122;
     --accent-text: #32C76A;
 
-    width: min(36.5625rem, 100%);
+    width: 100%;
+    min-width: 54.5rem;
     box-sizing: border-box;
     padding: 2.5rem 3.25rem;
     border-radius: 1.25rem;
@@ -20,25 +21,40 @@
 
 .header {
     display: flex;
-    align-items: center;
+    justify-content: center;
     gap: 1.25rem;
-    padding-bottom: 1rem;
+
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+
+    padding: 0 1rem 0.625rem;
     border-bottom: 1px solid #404044;
+    box-sizing: border-box;
 }
 
 .category {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
-    padding-right: 1.25rem;
+    padding: 0.625rem 1.25rem 0.625rem 1.25rem;
+    border-right: 1px solid #404044;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
     text-align: right;
-    overflow-wrap: anywhere;
     font-size: 1.5rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
 }
 
 .cost {
-    width: 5.375rem;
-    flex-shrink: 0;
+    flex: 0 0 5.375rem;
+    display: flex;
+    align-items: center;
     font-size: 2rem;
+    font-weight: 400;
 }
 
 .question {

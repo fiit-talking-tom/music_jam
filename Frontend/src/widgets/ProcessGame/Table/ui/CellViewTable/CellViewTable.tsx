@@ -16,7 +16,7 @@ const CellViewTable = ({ cell, onSelect } : CellViewProps) => {
       className={clsx(
         style.cell,
         isFilled && style.filled,
-        onSelect && style.interactive
+        (onSelect && answer === null) && style.interactive
       )}
       title={answer ?? "Ячейка"}
       onClick={onSelect}

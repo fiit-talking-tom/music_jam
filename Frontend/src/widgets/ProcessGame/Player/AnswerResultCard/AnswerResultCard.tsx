@@ -6,7 +6,8 @@ type AnswerResultCardProps = {
   cost: number;
   requested?: string;
   correctAnswer?: string;
-  teamName: string;
+  teamName: string | null;
+  score?: number;
 };
 
 const AnswerResultCard = ({
@@ -16,8 +17,9 @@ const AnswerResultCard = ({
   requested,
   correctAnswer,
   teamName,
+  score,
 }: AnswerResultCardProps) => (
-  <div className={`${styles.result} ${isCorrect ? "" : styles.wrong}`}>
+  <div className={`${styles.result} ${!isCorrect || teamName === null ? styles.wrong : ""}`}>
     <header className={styles.header}>
       <div className={styles.category}>{category}</div>
       <div className={styles.cost}>{cost}</div>
@@ -39,14 +41,19 @@ const AnswerResultCard = ({
       <div className={styles.outcomeText}>
         <span>
           {isCorrect
-            ? "Правильный ответ дала команда:"
+            ?
+              teamName === null
+                ? "Никто не дал правильный ответ"
+                : "Правильный ответ дала команда:"
             : "Неправильный ответ дала команда:"}
         </span>
-        <strong>{teamName}</strong>
+        {teamName !== null && <strong>{teamName}</strong>}
       </div>
-      <div className={styles.score}>
-        {isCorrect ? "+" : "−"}{cost}
-      </div>
+      {(teamName !== null && score) && (
+        <div className={styles.score}>
+          {isCorrect ? "+" : "-"}{Math.max(score, -score)}
+        </div>
+      )}
     </section>
   </div>
 );

@@ -71,4 +71,6 @@
 .score {
     font-size: 2rem;
     color: var(--color-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }

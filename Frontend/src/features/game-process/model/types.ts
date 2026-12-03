@@ -1,6 +1,7 @@
-import type { RoundDto } from "@/entities/pack";
-
-export type StartRoundResponse = { roundIdx: number; round: RoundDto };          // категории, цены, пустые клетки
+export type StartRoundResponse = {
+  gameId: string;
+  roundIdx : number;
+};
 export type AnswerResponse = {
   teamName: string;
   teamId: string;
@@ -13,9 +14,9 @@ export type AcceptResponse = {
   category: string;
   requested: string;
   correctAnswer: string;
-  score: number
   teamName : string;
   teamId: string;
+  score: number
 };
 export type RejectResponse = {
   cost: number;
@@ -25,4 +26,9 @@ export type RejectResponse = {
   score : number;
 };
 export type EditScoreResponse = { teamId: string; score: number };
-export type CloseQuestionResponse = { cost: number; category: string; correctAnswer: string };
+export type CloseQuestionResponse = {
+  gameId: string;
+  cost: number;
+  category: string;
+  correctAnswer: string;
+};

@@ -25,12 +25,14 @@ const PlayingGamePage = () => {
   }
 
   return (
-    <PlayingGameContent
-      gameId={gameId}
-      pack={pack}
-      rounds={rounds}
-      role={roleResponse.role}
-    />
+    <SignalRProvider>
+      <PlayingGameContent
+        gameId={gameId}
+        pack={pack}
+        rounds={rounds}
+        role={roleResponse.role}
+      />
+    </SignalRProvider>
   );
 };
 
@@ -51,13 +53,11 @@ const PlayingGameContent = ({ gameId, pack, rounds, role }: ContentProps) => {
   const view = usePackView(gameId, pack, role, rounds);
 
   return (
-    <SignalRProvider>
-      <PackViewProvider view={view}>
-        {role === "host" && <HostGamePage />}
-        {role === "player" && <PlayerGamePage />}
-        {role === "viewer" && <ViewerGamePage />}
-      </PackViewProvider>
-    </SignalRProvider>
+    <PackViewProvider view={view}>
+      {role === "host" && <HostGamePage />}
+      {role === "player" && <PlayerGamePage />}
+      {role === "viewer" && <ViewerGamePage />}
+    </PackViewProvider>
   );
 };
 

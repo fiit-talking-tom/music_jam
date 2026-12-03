@@ -1,24 +1,18 @@
 import { useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import toast from "react-hot-toast";
-
-export type CloseResponse = {
-  gameId: string;
-  cost: number;
-  category: string;
-  correctAnswer: string;
-}
+import type { CloseQuestionResponse } from "@/features/game-process/model/types.ts";
 
 export const useCloseQuestion = (gameId: string) => {
   const { connection, state } = useSignalR();
   const [currentResponse, setCurrentResponse] =
-    useState<CloseResponse | null>(null);
+    useState<CloseQuestionResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const closeQuestion = async (
+    roundIdx : number,
     cost: number,
     category: string,
-    correctAnswer: string,
   ) => {
     if (state !== "connected" || !connection) {
       toast.error("Нет подключения к серверу");
@@ -28,12 +22,12 @@ export const useCloseQuestion = (gameId: string) => {
     setIsLoading(true);
 
     try {
-      const response = await connection.invoke<CloseResponse>(
+      const response = await connection.invoke<CloseQuestionResponse>(
         "CloseResponse",
         gameId,
+        roundIdx,
         cost,
-        category,
-        correctAnswer,
+        category
       );
 
       setCurrentResponse(response);

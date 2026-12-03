@@ -7,7 +7,11 @@ import type { AskAnswerResponse } from "@/features/game-process/api/useAskQuesti
 import { useParams } from "react-router-dom";
 import { useAnswer } from "@/features/game-process/api/useAnswer.ts";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
-import type { AcceptResponse, AnswerResponse, RejectResponse } from "@/features/game-process/model/types.ts";
+import type {
+  AcceptResponse,
+  AnswerResponse,
+  CloseQuestionResponse, RejectResponse,
+} from "@/features/game-process/model/types.ts";
 import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
 import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
@@ -16,13 +20,14 @@ type ResultState = {
   isCorrect: boolean;
   category: string;
   cost: number;
-  teamName: string;
+  teamName: string | null;
   correctAnswer?: string;
+  score? : number;
 };
 
 const PlayerGamePage = () => {
   const { gameId } = useParams();
-  const { pack, roundIndex } = usePackViewContext();
+  const { pack, roundIndex, blocked } = usePackViewContext();
   const { connection } = useSignalR();
   const { data : role } = useCheckRole(gameId!);
   const { answer } = useAnswer(gameId!);
@@ -45,36 +50,53 @@ const PlayerGamePage = () => {
     };
 
     const handleAccept = (response: AcceptResponse) => {
-      if (response.teamId === role?.teamId) setMyScore(prev => prev + response.cost)
+      if (response.teamId === role?.teamId) setMyScore(prev => prev + response.score)
+
       setResultQuestion({
         isCorrect: true,
         category: response.category,
         cost: response.cost,
         teamName: response.teamName,
         correctAnswer: response.correctAnswer,
+        score: response.score,
       });
     }
 
     const handleReject = (response : RejectResponse) => {
-      if (response.teamId === role?.teamId) setMyScore(prev => prev - response.cost)
+      if (response.teamId === role?.teamId) setMyScore(prev => prev + Math.min(response.score, -response.score))
       setResultQuestion({
         isCorrect: false,
         category: response.category,
         cost: response.cost,
         teamName: response.teamName,
+        score: response.score,
       });
+      setQuestion({ gameId : gameId!, cost: response.cost, category: response.category });
+    }
+
+    const handleSkipQuestion = (response: CloseQuestionResponse) => {
+      setResultQuestion({
+        isCorrect: true,
+        category: response.category,
+        cost: response.cost,
+        correctAnswer: response.correctAnswer,
+        teamName : null,
+      });
+      setQuestion(null);
     }
 
     connection.on("AskAnswer", handleAskAnswer);
     connection.on("Answer", handleAnswer);
     connection.on("Accept", handleAccept);
     connection.on("Reject", handleReject);
+    connection.on("CloseResponse", handleSkipQuestion);
 
     return () => {
       connection.off("AskAnswer", handleAskAnswer);
       connection.off("Answer", handleAnswer);
       connection.off("Accept", handleAccept);
       connection.off("Reject", handleReject);
+      connection.off("CloseResponse", handleSkipQuestion);
     };
   }, [connection]);
 
@@ -85,8 +107,10 @@ const PlayerGamePage = () => {
     setAnswering(null);
   };
 
+  const isBlocked = !!role?.teamId && blocked.includes(role.teamId);
+
   const handleReply = async () => {
-    if (!question) return;
+    if (!question || isBlocked) return;
     await answer(role!.teamId!, roundIndex, question.cost, question.category);
     setQuestion(null);
   };
@@ -105,7 +129,7 @@ const PlayerGamePage = () => {
         <button
           className={styles.replyBtn}
           onClick={handleReply}
-          disabled={question === null}
+          disabled={question === null || isBlocked}
         >
           {Array.from({ length: 8 }, (_, i) => (
             <span key={i} className={styles.label}>ОТВЕТИТЬ</span>
@@ -141,6 +165,7 @@ const PlayerGamePage = () => {
             requested={answering?.requested}
             correctAnswer={resultQuestion.correctAnswer}
             teamName={resultQuestion.teamName}
+            score={resultQuestion.score}
           />
         )}
       </Modal>

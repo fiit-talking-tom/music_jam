@@ -4,21 +4,35 @@ import { SongPlayer } from "@/features/song/ui/SongPlayer.tsx";
 import { getAnswerSongUrl, getQuestionSongUrl } from "@/entities/song/model/getSongUrl.ts";
 import { useAskQuestion } from "@/features/game-process/api/useAskQuestion.ts";
 import { useParams } from "react-router-dom";
+import { useCloseQuestion } from "@/features/game-process/api/useCloseQuestion.ts";
+import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
+
+export type Phase = "idle" | "question" | "paused" | "answer";
 
 export type QuestionSectionProps = {
   questionId: string;
-  category : string;
-  cost : number;
-}
+  category: string;
+  cost: number;
+  phase: Phase;
+  onStart: () => void;
+  onSkip: () => void;
+};
 
-const QuestionSection = ({ questionId, category, cost} : QuestionSectionProps) => {
+const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }: QuestionSectionProps) => {
   const { gameId } = useParams();
+  const { roundIndex } = usePackViewContext();
   const { data : question, isLoading, isError } = useQuestion(questionId);
   const { askQuestion } = useAskQuestion(gameId!);
+  const { closeQuestion } = useCloseQuestion(gameId!)
 
   const handleStart = async () => {
-    console.log("handleStart");
     await askQuestion(cost, category)
+    onStart();
+  }
+
+  const handleEnd = async () => {
+    await closeQuestion(roundIndex, cost, category)
+    onSkip();
   }
 
   if (isLoading) return <div className={styles.root}>Загрузка…</div>;
@@ -44,8 +58,8 @@ const QuestionSection = ({ questionId, category, cost} : QuestionSectionProps) =
       </div>
 
       <div className={styles.tracks}>
-        <SongPlayer title="Трек вопроса" songUrl={getQuestionSongUrl(questionId)} />
-        <SongPlayer title="Трек ответа" songUrl={getAnswerSongUrl(questionId)} />
+        <SongPlayer title="Трек вопроса" songUrl={getQuestionSongUrl(questionId)} playing={phase === "question"}/>
+        <SongPlayer title="Трек ответа" songUrl={getAnswerSongUrl(questionId)} playing={phase === "answer"} />
       </div>
 
       <button
@@ -56,7 +70,7 @@ const QuestionSection = ({ questionId, category, cost} : QuestionSectionProps) =
       </button>
       <button
         className={styles.launch}
-        onClick={handleStart}
+        onClick={handleEnd}
       >
         Пропустить вопрос
       </button>
