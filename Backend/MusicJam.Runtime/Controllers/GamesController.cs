@@ -8,6 +8,7 @@ using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using Shared.Auth;
 using Shared.Errors;
+using Shared.Extensions;
 using Shared.Responses;
 
 namespace MusicJam.Runtime.Controllers;
@@ -141,5 +142,35 @@ public class GamesController(
             IHubService.HubError.GameNotFound => apiErrorFactory.NotFound(error),
             _ => apiErrorFactory.ServerError(error),
         };
+    }
+    
+    [HttpGet("{gameId:guid}/state")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<CheckStateResponse>> GetState([FromRoute] Guid gameId)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return ErrorResponse(error);
+        }
+
+        var response = new CheckStateResponse()
+        {
+            Blocked = game.Blocked,
+            PlayedRounds = game.Pack.Rounds
+                .Select((x, i) => new {Round = x, Index = i})
+                .Where(x => x.Round.State)
+                .Select(x => x.Index)
+                .ToList(),
+            Rounds = game.Pack.Rounds
+                .Select((x, i) => new {Round = x, RoundIdx = i})
+                .Select(x => x.Round.ToState(game.FieldState, x.RoundIdx))
+                .ToList()
+        };
+        return response;
     }
 }

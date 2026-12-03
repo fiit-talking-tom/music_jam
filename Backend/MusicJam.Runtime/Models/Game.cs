@@ -27,6 +27,8 @@ public sealed class Game
 
     public List<Dictionary<string, Dictionary<int, bool>>> FieldState { get; set; } = new();
 
+    public List<Guid> Blocked = new();
+
     public Team? FindTeamBySession(Guid sessionId)
     {
         lock (Lock)

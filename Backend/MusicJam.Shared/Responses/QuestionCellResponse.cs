@@ -9,4 +9,6 @@ public class QuestionCellResponse
     public int Cost { get; set; }
 
     public string? CorrectAnswer { get; set; }
+
+    public bool State { get; set; } = false;
 }

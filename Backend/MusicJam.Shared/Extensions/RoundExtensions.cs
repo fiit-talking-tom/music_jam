@@ -82,4 +82,43 @@ public static class RoundExtensions
                 .ToList()
         };
     }
+    
+    public static RoundResponse ToState(this Round round, List<Dictionary<string, Dictionary<int, bool>>> fieldState, int roundIdx)
+    {
+        var field = round.Field ?? [];
+        var categories = (round.Categories ?? [])
+            .Concat(field.Keys)
+            .Distinct()
+            .ToList();
+        
+        var costs = field.Values
+            .SelectMany(row => row.Keys)
+            .Distinct()
+            .Order()
+            .ToList();
+
+        
+        return new RoundResponse
+        {
+            Categories = categories,
+            Costs = costs,
+            Questions = categories
+                .Select(category => costs
+                    .Select(cost =>
+                    {
+                        Question? question = null;
+                        if (field.TryGetValue(category, out var row))
+                            row.TryGetValue(cost, out question);
+                        return new QuestionCellResponse
+                        {
+                            QuestionId = question?.Id,
+                            Category = category,
+                            Cost = cost,
+                            State = fieldState[roundIdx][category][cost]
+                        };
+                    })
+                    .ToList())
+                .ToList()
+        };
+    }
 }

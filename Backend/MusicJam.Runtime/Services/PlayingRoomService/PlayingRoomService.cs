@@ -91,6 +91,7 @@ public class PlayingRoomService(
         await game.SyncLock.WaitAsync();
         try
         {
+            game.Blocked = new();
             game.FieldState[roundIdx][category][cost] = true;
             return new AcceptResponse()
             {
@@ -117,14 +118,24 @@ public class PlayingRoomService(
         {
             return error;
         }
-        return new RejectResponse()
+
+        await game.SyncLock.WaitAsync();
+        try
         {
-            TeamId = teamId,
-            TeamName = game.Teams[teamId].TeamName,
-            Category = category,
-            Cost = cost,
-            Score = score
-        };
+            game.Blocked = new();
+            return new RejectResponse()
+            {
+                TeamId = teamId,
+                TeamName = game.Teams[teamId].TeamName,
+                Category = category,
+                Cost = cost,
+                Score = score
+            };
+        }
+        finally
+        {
+            game.SyncLock.Release();
+        }
     }
 
     public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, int roundIdx, int cost, string category)
@@ -203,6 +214,7 @@ public class PlayingRoomService(
         await game.SyncLock.WaitAsync();
         try
         {
+            game.Blocked = new();
             game.FieldState[roundIdx][category][cost] = true;
             return new CloseResponse()
             {
