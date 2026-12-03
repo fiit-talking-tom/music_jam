@@ -1,5 +1,6 @@
 ﻿using MusicJam.Studio.Helpers;
 using MusicJam.Studio.Infrastructure.Entities;
+using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Services.AuthService;
 using Tests.FunctionalTests.Fixtures;
 
@@ -12,6 +13,12 @@ public abstract class AuthServiceTestBase(TestApplicationFixture fixture) : Func
     protected const string TestUserName = "John Doe";
     protected const string TestUserEmail = "test@example.com";
     protected const string TestUserPassword = "d764%%GVH@vq";
+    
+    protected readonly LoginRequest TestLoginRequest = new()
+    {
+        Email = TestUserEmail,
+        Password = TestUserPassword,
+    };
 
     protected async Task<User> CreateUserAsync(string email, string password)
     {

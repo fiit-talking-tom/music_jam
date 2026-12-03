@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;

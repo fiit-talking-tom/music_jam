@@ -14,7 +14,6 @@ using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Runtime.Storages.InvitesStorage;
-using MusicJam.Studio.Constants;
 using Shared;
 using Shared.Auth;
 using Shared.Errors;
