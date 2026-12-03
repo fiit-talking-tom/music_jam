@@ -60,7 +60,7 @@ public class AuthController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> Refresh()
     {
-        if (Request.TryGetRefreshToken(out var refreshToken))
+        if (!Request.TryGetRefreshToken(out var refreshToken))
         {
             Response.RemoveAuthTokenCookies();
             return Unauthorized();
