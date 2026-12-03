@@ -26,7 +26,7 @@ public sealed partial class GameHub
         var result = await waitingRoomService.Join(binding);
         if (result.TryGetFault(out var error, out var joinResponse))
         {
-            throw hubErrorFactoryWaiting.Create(error);
+            throw hubErrorFactory.Create(error);
         }
 
         var group = GroupName(gameId);
@@ -48,7 +48,7 @@ public sealed partial class GameHub
         var result = await waitingRoomService.Leave(sessionId, gameId, teamId);
         if (result.TryGetFault(out var error))
         {
-            throw hubErrorFactoryWaiting.Create(error);
+            throw hubErrorFactory.Create(error);
         }
 
         var group = GroupName(gameId);

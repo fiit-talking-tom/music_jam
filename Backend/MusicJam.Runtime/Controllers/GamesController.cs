@@ -1,15 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Requests;
 using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.GameService;
+using MusicJam.Runtime.Services.HubService;
 using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using Shared.Auth;
-using Shared.CommonModels.Packs;
 using Shared.Errors;
-using Shared.Extensions;
 using Shared.Responses;
 
 namespace MusicJam.Runtime.Controllers;
@@ -18,7 +16,7 @@ namespace MusicJam.Runtime.Controllers;
 [Route("/api/runtime/games")]
 public class GamesController(
     IGameService gameService,
-    IApiErrorFactory<IGameService.GameError> apiErrorFactory)
+    IApiErrorFactory<IHubService.HubError> apiErrorFactory)
     : ControllerBase
 {
     [HttpPost]
@@ -136,11 +134,11 @@ public class GamesController(
         return game.Logs;
     }
 
-    private ActionResult ErrorResponse(IGameService.GameError error)
+    private ActionResult ErrorResponse(IHubService.HubError error)
     {
         return error switch
         {
-            IGameService.GameError.GameNotFound => apiErrorFactory.NotFound(error),
+            IHubService.HubError.GameNotFound => apiErrorFactory.NotFound(error),
             _ => apiErrorFactory.ServerError(error),
         };
     }

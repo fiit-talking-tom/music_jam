@@ -1,4 +1,5 @@
 ﻿using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Services.HubService;
 using Shared;
 
 namespace MusicJam.Runtime.Services.GameService;
@@ -8,7 +9,7 @@ public class GameServiceLoggerDecorator(
     ILogger<GameService> logger)
     : IGameService
 {
-    public async Task<Result<Game, IGameService.GameError>> Create(Guid hostId, Guid packId)
+    public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId)
     {
         logger.LogInformation(
             "Starting new game creation. HostId: {HostId}, PackId: {PackId}",
@@ -35,7 +36,7 @@ public class GameServiceLoggerDecorator(
         return game;
     }
 
-    public async Task<Result<Game, IGameService.GameError>> Get(Guid gameId)
+    public async Task<Result<Game, IHubService.HubError>> Get(Guid gameId)
     {
         logger.LogInformation(
             "Getting game. GameId: {gameId}",
@@ -57,7 +58,7 @@ public class GameServiceLoggerDecorator(
         return game;
     }
 
-    public async Task<Result<List<string>, IGameService.GameError>> GetRounds(Guid gameId)
+    public async Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId)
     {
         logger.LogInformation(
             "Getting rounds names. GameId: {gameId}",

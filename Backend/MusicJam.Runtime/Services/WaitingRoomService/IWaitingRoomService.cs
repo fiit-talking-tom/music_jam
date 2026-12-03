@@ -1,5 +1,6 @@
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Services.HubService;
 using Shared;
 
 namespace MusicJam.Runtime.Services.WaitingRoomService;
@@ -21,9 +22,9 @@ public interface IWaitingRoomService
         NotHost
     }
 
-    Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding);
+    Task<Result<JoinResponse, IHubService.HubError>> Join(Binding binding);
 
-    Task<Result<WaitingRoomError>> Leave(Guid sessionId, Guid gameId, Guid teamId);
+    Task<Result<IHubService.HubError>> Leave(Guid sessionId, Guid gameId, Guid teamId);
 
     Task<DisconnectedTeam?> Disconnect(string connectionId);
 }

@@ -1,5 +1,6 @@
 ﻿using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Services.GameService;
+using MusicJam.Runtime.Services.HubService;
 using Shared;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
@@ -9,7 +10,7 @@ public class PlayingRoomServiceLoggerDecorator(
     IGameService gameService,
     ILogger<PlayingRoomServiceLoggerDecorator> logger): IPlayingRoomService
 {
-    public async Task<Result<EditScoreResponse, IPlayingRoomService.PlayingRoomError>> EditScore(int score, Guid gameId, Guid teamId)
+    public async Task<Result<EditScoreResponse, IHubService.HubError>> EditScore(int score, Guid gameId, Guid teamId)
     {
         logger.LogInformation(
             "Start editing score. GameId: {gameId}, TeamId: {teamId}",
@@ -33,7 +34,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AnswerResponse, IPlayingRoomService.PlayingRoomError>> Answer(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<AnswerResponse, IHubService.HubError>> Answer(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
     {
         logger.LogInformation(
             "Start answer score. GameId: {gameId}, TeamId: {teamId}",
@@ -57,7 +58,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AcceptResponse, IPlayingRoomService.PlayingRoomError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
+    public async Task<Result<AcceptResponse, IHubService.HubError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
     {
         logger.LogInformation(
             "Start accept. GameId: {gameId}",
@@ -78,7 +79,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<RejectResponse, IPlayingRoomService.PlayingRoomError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
+    public async Task<Result<RejectResponse, IHubService.HubError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
     {
         logger.LogInformation(
             "Start reject. GameId: {gameId}",
@@ -99,12 +100,12 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AskAnswerResponse, IPlayingRoomService.PlayingRoomError>> AskAnswer(Guid gameId, int cost, string category)
+    public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, int roundIdx, int cost, string category)
     {
         logger.LogInformation(
             "Ask Answer round. GameId: {gameId}",
             gameId);
-        var result = await roomService.AskAnswer(gameId, cost, category);
+        var result = await roomService.AskAnswer(gameId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(
@@ -120,7 +121,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<StartRoundResponse, IPlayingRoomService.PlayingRoomError>> StartRound(Guid gameId, int roundIdx)
+    public async Task<Result<StartRoundResponse, IHubService.HubError>> StartRound(Guid gameId, int roundIdx)
     {
         logger.LogInformation(
             "Start round. GameId: {gameId}, roundIdx: {roundIdx}",
@@ -144,12 +145,33 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<CloseResponse, IPlayingRoomService.PlayingRoomError>> CloseResponse(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
         logger.LogInformation(
             "Close question. GameId: {gameId}",
             gameId);
-        var result = await roomService.CloseResponse(gameId, roundIdx, cost, category);
+        var result = await roomService.CloseQuestion(gameId, roundIdx, cost, category);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to close question. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully closed question. GameId: {gameId}",
+            gameId);
+        return response;
+    }
+    
+    public async Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
+    {
+        logger.LogInformation(
+            "Close question. GameId: {gameId}",
+            gameId);
+        var result = await roomService.CloseGame(gameId);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(

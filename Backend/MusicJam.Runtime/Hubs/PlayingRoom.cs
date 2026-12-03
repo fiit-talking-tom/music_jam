@@ -9,18 +9,18 @@ public sealed partial class GameHub
         var result = await roomService.StartRound(gameId, roundIdx);
         if (result.TryGetFault(out var error, out var startRoundResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.StartRound(startRoundResponse);
         return startRoundResponse;
     }
     
-    public async Task<AskAnswerResponse> AskAnswerResponse(Guid gameId, int cost, string category)
+    public async Task<AskAnswerResponse> AskAnswerResponse(Guid gameId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.AskAnswer(gameId, cost, category);
+        var result = await roomService.AskAnswer(gameId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var askAnswerResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.AskAnswer(askAnswerResponse);
         return askAnswerResponse;
@@ -31,7 +31,7 @@ public sealed partial class GameHub
         var result = await roomService.EditScore(score, gameId, teamId);
         if (result.TryGetFault(out var error, out var editScoreResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.EditScorePlayer(editScoreResponse);
         return editScoreResponse;
@@ -42,7 +42,7 @@ public sealed partial class GameHub
         var result = await roomService.Answer(gameId, teamId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var answerResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.Answer(answerResponse);
         return answerResponse;
@@ -53,7 +53,7 @@ public sealed partial class GameHub
         var result = await roomService.Accept(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var acceptResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.Accept(acceptResponse);
         return acceptResponse;
@@ -64,20 +64,31 @@ public sealed partial class GameHub
         var result = await roomService.Reject(gameId, teamId, roundIdx, cost, category, score);
         if (result.TryGetFault(out var error, out var rejectResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
         await Clients.All.Reject(rejectResponse);
         return rejectResponse;
     }
     
-    public async Task<CloseResponse> CloseResponse(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<CloseResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
-        var result = await roomService.CloseResponse(gameId, roundIdx, cost, category);
+        var result = await roomService.CloseQuestion(gameId, roundIdx, cost, category);
         if (result.TryGetFault(out var error, out var closeResponse))
         {
-            throw hubErrorFactoryPlaying.Create(error);
+            throw hubErrorFactory.Create(error);
         }
-        await Clients.All.CloseResponse(closeResponse);
+        await Clients.All.CloseQuestion(closeResponse);
         return closeResponse;
+    }
+    
+    public async Task<CloseGameResponse> CloseGame(Guid gameId)
+    {
+        var result = await roomService.CloseGame(gameId);
+        if (result.TryGetFault(out var error, out var closeGameResponse))
+        {
+            throw hubErrorFactory.Create(error);
+        }
+        await Clients.All.CloseGame(closeGameResponse);
+        return closeGameResponse;
     }
 }
