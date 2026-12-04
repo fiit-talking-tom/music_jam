@@ -1,3 +1,4 @@
+using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Storages.BindingsStorage;
@@ -164,15 +165,14 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<WaitingRoomError>> Leave(Guid sessionId, Guid gameId, Guid teamId)
+    public async Task<Result<WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
-        var binding = await bindingsStorage.GetBinding(sessionId);
-        if (binding is null || binding.GameId != gameId || binding.Role != Role.Player)
+        if (teamBinding.Role != Role.Player)
         {
             return WaitingRoomError.NotYourTeam;
         }
 
-        var game = await gameStorage.Get(gameId);
+        var game = await gameStorage.Get(teamBinding.GameId);
         if (game is null)
         {
             return WaitingRoomError.GameNotFound;
@@ -180,7 +180,7 @@ public sealed class WaitingRoomService(
 
         lock (game.Lock)
         {
-            if (!game.Teams.TryGetValue(teamId, out var team) || team.SessionId != sessionId)
+            if (!game.Teams.TryGetValue(teamId, out var team) || team.SessionId != teamBinding.SessionId)
             {
                 return WaitingRoomError.NotYourTeam;
             }
@@ -189,7 +189,7 @@ public sealed class WaitingRoomService(
             logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
 
-        await bindingsStorage.DeleteBinding(sessionId);
+        await bindingsStorage.DeleteBinding(teamBinding.SessionId);
 
         return Result<WaitingRoomError>.Success();
     }
@@ -238,6 +238,46 @@ public sealed class WaitingRoomService(
 
             return new DisconnectedTeam(game.GameId, team);
         }
+    }
+
+    public async Task<Result<WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
+    {
+        logger.LogInformation("Start kick team. TeamId: {TeamId}", teamId);
+
+        if (!hostBinding.IsHost())
+        {
+            logger.LogWarning("Forbidden to kick team: you are not host");
+            return WaitingRoomError.Forbidden;
+        }
+
+        var game = await gameStorage.Get(hostBinding.GameId);
+        if (game is null)
+        {
+            return WaitingRoomError.GameNotFound;
+        }
+
+        Team kickedTeam;
+        lock (game.Lock)
+        {
+            if (!game.Teams.TryGetValue(teamId, out var team))
+            {
+                return WaitingRoomError.TeamNotFound;
+            }
+
+            kickedTeam = team;
+        }
+
+        var teamBinding = await bindingsStorage.GetBinding(kickedTeam.SessionId);
+        if (teamBinding is null)
+        {
+            return WaitingRoomError.TeamBindingNotFound;
+        }
+
+        await LeaveTeam(teamBinding, teamId);
+
+        logger.LogInformation("Team has been kicked. TeamId: {TeamId}", kickedTeam.TeamId);
+
+        return Result<WaitingRoomError>.Success();
     }
 
     private static Result<WaitingRoomError> ValidateTeamName(string? name, Game game)

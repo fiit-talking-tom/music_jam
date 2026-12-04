@@ -1,6 +1,7 @@
 ﻿using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Services.WaitingRoomService;
 
 namespace MusicJam.Runtime.Hubs;
 
@@ -39,13 +40,38 @@ public sealed partial class GameHub
 
     public async Task LeaveGame(Guid gameId, Guid teamId)
     {
-        var sessionId = Context.GetSessionIdOrThrow();
-        var result = await waitingRoomService.Leave(sessionId, gameId, teamId);
+        if (!Context.TryGetBindingByGameId(gameId, out var binding))
+        {
+            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+        }
+
+        var result = await waitingRoomService.LeaveTeam(binding, teamId);
         if (result.TryGetFault(out var error))
         {
             throw hubErrorFactory.Create(error);
         }
 
+        await LeaveGameGroupAsync(gameId, teamId);
+    }
+
+    public async Task KickTeam(Guid gameId, Guid teamId)
+    {
+        if (!Context.TryGetBindingByGameId(gameId, out var binding))
+        {
+            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+        }
+
+        var result = await waitingRoomService.KickTeam(binding, teamId);
+        if (result.TryGetFault(out var error))
+        {
+            throw hubErrorFactory.Create(error);
+        }
+
+        await LeaveGameGroupAsync(gameId, teamId);
+    }
+
+    private async Task LeaveGameGroupAsync(Guid gameId, Guid teamId)
+    {
         var group = GroupName(gameId);
 
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
