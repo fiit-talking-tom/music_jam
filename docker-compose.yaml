@@ -27,6 +27,9 @@ services:
         condition: service_started
       musicjam-runtime:
         condition: service_started
+    networks:
+      - shared
+      - default
 
   musicjam-studio:
     build:
@@ -45,6 +48,9 @@ services:
       ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
       ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
       ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+    networks:
+      - shared
+      - default
 
   musicjam-runtime:
     build:
@@ -59,6 +65,14 @@ services:
       JwtSettings__SecretKey: "${JWT_SECRET}"
       JwtSettings__Issuer: "${JWT_ISSUER}"
       JwtSettings__Audience: "${JWT_AUDIENCE}"
+    networks:
+      - shared
+      - default
 
+networks:
+  shared:
+    name: musicjam-shared
+    external: true
+  
 volumes:
   postgres_data:
