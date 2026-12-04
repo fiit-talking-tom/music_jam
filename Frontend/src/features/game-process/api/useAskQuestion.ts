@@ -14,7 +14,7 @@ export const useAskQuestion = (gameId: string) => {
     useState<AskAnswerResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const askQuestion = async (cost: number, category: string) => {
+  const askQuestion = async (roundIdx : number, cost: number, category: string) => {
     if (state !== "connected" || !connection) {
       toast.error("Нет подключения к серверу");
       return;
@@ -26,6 +26,7 @@ export const useAskQuestion = (gameId: string) => {
       const response = await connection.invoke<AskAnswerResponse>(
         "AskAnswerResponse",
         gameId,
+        roundIdx,
         cost,
         category,
       );

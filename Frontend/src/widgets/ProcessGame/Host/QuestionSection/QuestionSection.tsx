@@ -26,7 +26,7 @@ const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }:
   const { closeQuestion } = useCloseQuestion(gameId!)
 
   const handleStart = async () => {
-    await askQuestion(cost, category)
+    await askQuestion(roundIndex, cost, category)
     onStart();
   }
 
