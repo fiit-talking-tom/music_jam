@@ -13,6 +13,32 @@
     box-sizing: border-box;
 }
 
+.kickButton {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 60, 60, 0.15);
+
+    color: #ff3c3c;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+    transform: rotate(45deg);
+    transition: background 0.2s;
+}
+
+.kickButton:hover {
+    background: rgba(255, 60, 60, 0.3);
+}
+
 .teamIcon {
     width: 44px;
     height: 44px;
