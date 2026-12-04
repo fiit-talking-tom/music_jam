@@ -43,3 +43,9 @@
 }
 
 
+
+.packError {
+    display: flex;
+    justify-content: center;
+    color: var(--color-wrong-text);
+}
