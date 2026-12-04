@@ -61,7 +61,7 @@ public class GamesController(
 
         return response;
     }
-    
+
     [HttpGet("{gameId:guid}/pack")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -77,7 +77,7 @@ public class GamesController(
         }
         return game.Pack.ToEditResponseWithoutAnswers();
     }
-    
+
     [HttpGet("{gameId:guid}/rounds")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -93,7 +93,7 @@ public class GamesController(
         }
         return state;
     }
-    
+
     [HttpGet("{gameId:guid}/teams")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -119,7 +119,7 @@ public class GamesController(
             .ToList();
         return response;
     }
-    
+
     [HttpGet("{gameId:guid}/logs")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -144,7 +144,7 @@ public class GamesController(
             _ => apiErrorFactory.ServerError(error),
         };
     }
-    
+
     [HttpGet("{gameId:guid}/state")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

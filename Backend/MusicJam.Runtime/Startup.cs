@@ -87,6 +87,9 @@ public class Startup(IConfiguration configuration)
         services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
         services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
 
+        services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
+        services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
+
         services.AddHttpContextAccessor();
         services.AddTransient<ForwardAccessTokenHandler>();
         services.AddHttpClient<IStudioClient, StudioClient>(client =>
