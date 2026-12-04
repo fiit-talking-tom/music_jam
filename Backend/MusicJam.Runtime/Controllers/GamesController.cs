@@ -25,7 +25,7 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<CreateGameResponse>> CreateGame([FromBody] CreateGameRequest request)
     {
-        var hostId = User.GetUserId();
+        var hostId = User.GetUserIdOrThrow();
         var result = await gameService.Create(hostId, request.PackId);
         if (result.TryGetFault(out var error, out var game))
         {
@@ -43,8 +43,7 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId)
     {
-        var binding = HttpContext.GetBinding();
-        if (binding is null || binding.GameId != gameId)
+        if (!HttpContext.TryGetBindingByGameId(gameId, out _))
         {
             return ErrorResponse(IGameService.GameError.GameNotFound);
         }
