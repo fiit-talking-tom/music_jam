@@ -17,7 +17,7 @@ export const TeamCard = ({ team, isCurrentUser, onKick }: Props) => {
           onClick={() => onKick(team.teamId)}
           title="Удалить команду"
         >
-          +
+          ×
         </button>
       )}
 

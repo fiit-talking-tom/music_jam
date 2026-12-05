@@ -23,20 +23,23 @@
 
     border: none;
     border-radius: 50%;
-    background: rgba(255, 60, 60, 0.15);
+    background: transparent;
 
-    color: #ff3c3c;
-    font-size: 22px;
-    font-weight: 600;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 300;
     line-height: 1;
 
     cursor: pointer;
-    transform: rotate(45deg);
-    transition: background 0.2s;
+    transition: background 0.2s, opacity 0.2s;
 }
 
 .kickButton:hover {
-    background: rgba(255, 60, 60, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.kickButton:active {
+    opacity: 0.6;
 }
 
 .teamIcon {
