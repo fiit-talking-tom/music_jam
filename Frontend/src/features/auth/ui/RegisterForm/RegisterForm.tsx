@@ -4,12 +4,17 @@ import { useForm } from "react-hook-form";
 import { type AuthRequest, authSchema } from "@/features/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRegister } from "@/features/auth";
-import { Button } from "@/shared/ui/Button/Button.tsx";
+import { useState } from "react";
 
 const RegisterForm = () => {
-  const { register, handleSubmit } = useForm<AuthRequest>({
-    resolver : zodResolver(authSchema)
-  })
+  const [agree, setAgree] = useState<boolean>(false);
+
+  const { register, handleSubmit, watch } = useForm<AuthRequest>({
+    resolver: zodResolver(authSchema),
+  });
+
+  const [username, email, password] = watch(["username", "email", "password"]);
+  const isFilled = Boolean(username && email && password);
 
   const { mutate } = useRegister();
 
@@ -49,17 +54,38 @@ const RegisterForm = () => {
               {...register("password")}
             />
           </div>
-
-          <div className={`${styles.btnWrapper} ${styles.mt3}`}>
-            <Button
-              id="reg-btn"
-              text="Создать аккаунт"
-              variant="primary"
-              type="submit"
+          <p className={styles.terms}>
+            Нажимая "Зарегистрироваться", вы принимаете{" "}
+            <a href="/terms" target="_blank" rel="noreferrer">
+              Пользовательское соглашение
+            </a>
+          </p>
+          <label className={styles.privacyPolicy} htmlFor="privacyPolicy">
+            <input
+              type="checkbox"
+              id="privacyPolicy"
+              className={styles.checkboxInput}
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
             />
+            <span className={styles.checkboxBox} aria-hidden="true" />
+            <span>
+              Даю согласие на обработку персональных данных в соответствии с{" "}
+              <a href="/privacy-policy" target="_blank" rel="noreferrer">
+                Согласием на обработку персональных данных
+              </a>
+            </span>
+          </label>
+          <div className={`${styles.btnWrapper} ${styles.mt3}`}>
+            <button
+              id="reg-btn"
+              disabled={!agree || !isFilled}
+              className={styles.submitBtn}
+              type="submit"
+            >
+              Зарегистрироваться
+            </button>
           </div>
-
-          {/*${WrongText.html}*/}
 
           <p className={`${styles.textCenter} ${styles.textMuted} ${styles.mt3}`}>
             Уже есть аккаунт?
