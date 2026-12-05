@@ -80,6 +80,7 @@ public class AuthController(
             IAuthService.AuthError.UserNotFound => apiErrorFactory.NotFound(error),
             IAuthService.AuthError.InvalidPassword => apiErrorFactory.BadRequest(error),
             IAuthService.AuthError.WeakPassword => apiErrorFactory.BadRequest(error),
+            IAuthService.AuthError.PrivacyPolicyNotAccepted => apiErrorFactory.BadRequest(error),
             IAuthService.AuthError.SameEmailAlreadyExists => apiErrorFactory.Conflict(error),
             _ => apiErrorFactory.ServerError(error)
         };

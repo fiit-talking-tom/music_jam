@@ -11,6 +11,7 @@ public interface IAuthService
         InvalidPassword,
         WeakPassword,
         SameEmailAlreadyExists,
+        PrivacyPolicyNotAccepted
     }
 
     Task<Result<string, AuthError>> Login(LoginRequest request);
