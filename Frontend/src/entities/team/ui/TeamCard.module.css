@@ -1,21 +1,21 @@
 .item {
-    min-height: 82px;
-    padding: 18px;
+    min-height: 5.125rem;
+    padding: 1.125rem;
 
     display: flex;
     align-items: center;
-    gap: 25px;
+    gap: 1.5625rem;
 
     border: 1px solid #cccccc;
-    border-radius: 30px;
+    border-radius: 1.875rem;
     background: rgba(255, 255, 255, 0.04);
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 0.75rem rgba(255, 255, 255, 0.04);
     box-sizing: border-box;
 }
 
 .kickButton {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
     flex-shrink: 0;
 
     display: grid;
@@ -26,7 +26,7 @@
     background: transparent;
 
     color: #ffffff;
-    font-size: 25px;
+    font-size: 1.5625rem;
     font-weight: 300;
     line-height: 1;
 
@@ -43,8 +43,8 @@
 }
 
 .teamIcon {
-    width: 44px;
-    height: 44px;
+    width: 2.75rem;
+    height: 2.75rem;
     flex-shrink: 0;
 
     display: grid;
@@ -57,18 +57,18 @@
 
 .name {
     color: white;
-    font-size: 25px;
+    font-size: 1.5625rem;
     font-weight: 600;
 }
 
 .currentUser {
     margin-left: auto;
-    padding: 5px 12px;
+    padding: 0.3125rem 0.75rem;
 
-    border-radius: 20px;
+    border-radius: 1.25rem;
     background: rgba(50, 199, 106, 0.15);
 
     color: #32c76a;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
 }
