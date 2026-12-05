@@ -26,9 +26,9 @@ public interface IWaitingRoomService
 
     Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding);
 
-    Task<Result<WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId);
+    Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId);
 
     Task<DisconnectedTeam?> Disconnect(string connectionId);
 
-    Task<Result<WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId);
+    Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId);
 }

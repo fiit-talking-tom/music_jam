@@ -1,6 +1,6 @@
 namespace MusicJam.Runtime.Models;
 
-public class Binding
+public record Binding
 {
     public Guid SessionId { get; set; }
 
@@ -10,6 +10,9 @@ public class Binding
 
     // не null - когда Player
     public string? TeamName { get; set; }
+
+    // не null - когда Player
+    public Guid? TeamId { get; set; }
 
     public HashSet<string> Connections { get; set; } = [];
 

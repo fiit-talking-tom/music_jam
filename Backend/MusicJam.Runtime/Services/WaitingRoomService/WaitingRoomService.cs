@@ -64,7 +64,7 @@ public sealed class WaitingRoomService(
             return joinError;
         }
 
-        await bindingsStorage.AddOrUpdate(binding);
+        await bindingsStorage.AddOrUpdate(EnrichBindingWithJoinResponse(binding, joinResponse));
 
         lock (game.Lock)
         {
@@ -165,7 +165,7 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
+    public async Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
         if (teamBinding.Role != Role.Player)
         {
@@ -191,7 +191,7 @@ public sealed class WaitingRoomService(
 
         await bindingsStorage.DeleteBinding(teamBinding.SessionId);
 
-        return Result<WaitingRoomError>.Success();
+        return teamBinding;
     }
 
     public async Task<DisconnectedTeam?> Disconnect(string connectionId)
@@ -240,7 +240,7 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
+    public async Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
     {
         logger.LogInformation("Start kick team. TeamId: {TeamId}", teamId);
 
@@ -277,7 +277,7 @@ public sealed class WaitingRoomService(
 
         logger.LogInformation("Team has been kicked. TeamId: {TeamId}", kickedTeam.TeamId);
 
-        return Result<WaitingRoomError>.Success();
+        return teamBinding;
     }
 
     private static Result<WaitingRoomError> ValidateTeamName(string? name, Game game)
@@ -326,5 +326,13 @@ public sealed class WaitingRoomService(
 
         // если почему-то совпали id соединений (хотя, по идее, не должны)
         return existingBinding.Connections.Contains(binding.Connections.First());
+    }
+
+    private static Binding EnrichBindingWithJoinResponse(Binding existingBinding, JoinResponse joinResponse)
+    {
+        return existingBinding with
+        {
+            TeamId = joinResponse.TeamId
+        }; 
     }
 }

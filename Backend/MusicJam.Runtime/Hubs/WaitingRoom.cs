@@ -46,12 +46,12 @@ public sealed partial class GameHub
         }
 
         var result = await waitingRoomService.LeaveTeam(binding, teamId);
-        if (result.TryGetFault(out var error))
+        if (result.TryGetFault(out var error, out var teamBinding))
         {
             throw hubErrorFactory.Create(error);
         }
 
-        await LeaveGameGroupAsync(gameId, teamId);
+        await LeaveGameGroupAsync(teamBinding);
     }
 
     public async Task KickTeam(Guid gameId, Guid teamId)
@@ -62,19 +62,31 @@ public sealed partial class GameHub
         }
 
         var result = await waitingRoomService.KickTeam(binding, teamId);
-        if (result.TryGetFault(out var error))
+        if (result.TryGetFault(out var error, out var teamBinding))
         {
             throw hubErrorFactory.Create(error);
         }
 
-        await LeaveGameGroupAsync(gameId, teamId);
+        await LeaveGameGroupAsync(teamBinding);
+
+        foreach (var connectionId in teamBinding.Connections)
+        {
+            await Clients.Client(connectionId).Kicked();
+        }
     }
 
-    private async Task LeaveGameGroupAsync(Guid gameId, Guid teamId)
+    private async Task LeaveGameGroupAsync(Binding binding)
     {
-        var group = GroupName(gameId);
+        var group = GroupName(binding.GameId);
 
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
-        await Clients.Group(group).TeamLeft(teamId);
+        foreach (var connectionId in binding.Connections)
+        {
+            await Groups.RemoveFromGroupAsync(connectionId, group);
+        }
+
+        if (binding.TeamId is not null)
+        {
+            await Clients.Group(group).TeamLeft(binding.TeamId.Value);
+        }
     }
 }
