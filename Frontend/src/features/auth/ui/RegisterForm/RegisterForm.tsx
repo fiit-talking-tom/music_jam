@@ -4,17 +4,14 @@ import { useForm } from "react-hook-form";
 import { type AuthRequest, authSchema } from "@/features/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRegister } from "@/features/auth";
-import { useState } from "react";
 
 const RegisterForm = () => {
-  const [agree, setAgree] = useState<boolean>(false);
-
   const { register, handleSubmit, watch } = useForm<AuthRequest>({
     resolver: zodResolver(authSchema),
   });
 
-  const [username, email, password] = watch(["username", "email", "password"]);
-  const isFilled = Boolean(username && email && password);
+  const [username, email, password, isPrivacyPolicyAccepted] = watch(["username", "email", "password", "isPrivacyPolicyAccepted"]);
+  const isFilled = Boolean(username && email && password && isPrivacyPolicyAccepted);
 
   const { mutate } = useRegister();
 
@@ -65,8 +62,7 @@ const RegisterForm = () => {
               type="checkbox"
               id="privacyPolicy"
               className={styles.checkboxInput}
-              checked={agree}
-              onChange={(e) => setAgree(e.target.checked)}
+              {...register("isPrivacyPolicyAccepted")}
             />
             <span className={styles.checkboxBox} aria-hidden="true" />
             <span>
@@ -79,7 +75,7 @@ const RegisterForm = () => {
           <div className={`${styles.btnWrapper} ${styles.mt3}`}>
             <button
               id="reg-btn"
-              disabled={!agree || !isFilled}
+              disabled={!isFilled}
               className={styles.submitBtn}
               type="submit"
             >
