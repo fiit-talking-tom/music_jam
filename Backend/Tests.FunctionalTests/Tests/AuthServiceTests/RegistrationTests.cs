@@ -23,9 +23,10 @@ public class RegistrationTests(TestApplicationFixture fixture) : AuthServiceTest
 
         result.IsSuccess.ShouldBeTrue();
 
-        var accessToken = result.GetValueOrThrow();
-        accessToken.ShouldNotBeNullOrWhiteSpace();
-        accessToken.ShouldBeValidAccessToken();
+        var authTokens = result.GetValueOrThrow();
+        authTokens.ShouldNotBeNull();
+        authTokens.AccessToken.ShouldBeValidAccessToken();
+        authTokens.RefreshToken.ShouldBeValidRefreshToken();
     }
 
     [Fact]

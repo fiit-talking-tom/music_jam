@@ -1,4 +1,4 @@
-﻿using MusicJam.Studio.Requests;
+﻿using MusicJam.Studio.Models;
 using MusicJam.Studio.Requests.Auth;
 using Shared;
 
@@ -8,14 +8,14 @@ internal class AuthServiceLoggingDecorator(
     IAuthService authService,
     ILogger<AuthServiceLoggingDecorator> logger) : IAuthService
 {
-    public async Task<Result<string, IAuthService.AuthError>> Login(LoginRequest request)
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Login(LoginRequest request)
     {
         logger.LogInformation(
             "Start login user with email = {Email}",
             request.Email);
 
         var loginResult = await authService.Login(request);
-        if (loginResult.TryGetFault(out var error, out var token))
+        if (loginResult.TryGetFault(out var error, out _))
         {
             logger.LogInformation(
                 "Login user with email = {Email} finished with fault = {StatusCode}",
@@ -26,21 +26,20 @@ internal class AuthServiceLoggingDecorator(
         }
 
         logger.LogInformation(
-            "Login user with email = {Email} finished successfully. Access token = {Token}",
-            request.Email,
-            token);
+            "Login user with email = {Email} finished successfully",
+            request.Email);
 
         return loginResult;
     }
 
-    public async Task<Result<string, IAuthService.AuthError>> Register(RegisterRequest request)
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
         logger.LogInformation(
             "Start register user with email = {Email}",
             request.Email);
 
         var registerResult = await authService.Register(request);
-        if (registerResult.TryGetFault(out var error, out var token))
+        if (registerResult.TryGetFault(out var error, out _))
         {
             logger.LogInformation(
                 "Register user with email = {Email} finished with fault = {StatusCode}",
@@ -51,10 +50,19 @@ internal class AuthServiceLoggingDecorator(
         }
 
         logger.LogInformation(
-            "Register user with email = {Email} finished successfully. Access token = {Token}",
-            request.Email,
-            token);
+            "Register user with email = {Email} finished successfully",
+            request.Email);
 
         return registerResult;
+    }
+
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
+    {
+        return await authService.Refresh(refreshToken);
+    }
+
+    public async Task<Result<AuthTokens>> Logout(string refreshToken)
+    {
+        return await authService.Logout(refreshToken);
     }
 }
