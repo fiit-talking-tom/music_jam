@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { useLogout } from "@/features/auth/api/useLogout.ts";
 
-const AccountBadge = () => {
+const AccountBadge = ({ userName } : { userName : string}) => {
   const navigate = useNavigate();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,9 @@ const AccountBadge = () => {
   return (
     <div className={styles.root} ref={rootRef}>
       <div className={styles.profileBadge} onClick={() => setOpen((v) => !v)}>
-        <span className={styles.profileBadgeText}>Личный кабинет</span>
+        <span className={styles.profileBadgeText}>
+          {userName}
+        </span>
         <span className={styles.profileAvatar}>
         <img src="/IconAccount.svg" alt="AccountBadge" />
       </span>
