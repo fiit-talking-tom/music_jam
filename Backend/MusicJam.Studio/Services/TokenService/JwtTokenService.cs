@@ -3,7 +3,6 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using MusicJam.Studio.Constants;
 using MusicJam.Studio.Models.Users;
 using Shared.Auth;
 

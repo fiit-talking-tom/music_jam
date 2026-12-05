@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Services.AuthService;
+using Shared.Auth;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Controllers;

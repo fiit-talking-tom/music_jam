@@ -1,4 +1,6 @@
 ﻿FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+USER root
+RUN mkdir -p /app/temp_uploads && chown -R $APP_UID:$APP_UID /app/temp_uploads
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080

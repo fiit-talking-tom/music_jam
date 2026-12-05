@@ -1,4 +1,4 @@
-﻿using MusicJam.Studio.Constants;
+﻿using Shared.Auth;
 
 namespace MusicJam.Studio.Extensions;
 

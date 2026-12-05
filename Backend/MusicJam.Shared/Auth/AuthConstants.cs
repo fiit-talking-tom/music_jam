@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Constants;
+﻿namespace Shared.Auth;
 
 public abstract class AuthConstants
 {
