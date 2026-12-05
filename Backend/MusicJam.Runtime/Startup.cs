@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Runtime.Clients.StudioClient;
 using MusicJam.Runtime.Factories.HubErrorFactory;
@@ -67,7 +68,7 @@ public class Startup(IConfiguration configuration)
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
 
-        services.AddSignalR()
+        services.AddSignalR(options => { options.AddFilter<EnrichBindingHubFilter>(); })
             .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
         services.AddSingleton<IGameStorage, GameStorage>();

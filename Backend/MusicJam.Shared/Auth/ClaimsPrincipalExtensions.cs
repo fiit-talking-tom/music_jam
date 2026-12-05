@@ -4,8 +4,7 @@ namespace Shared.Auth;
 
 public static class ClaimsPrincipalExtensions
 {
-    // todo veselkov.d вызывать на уровне Middlewares и в контроллерах использовать User.Id
-    public static Guid GetUserId(this ClaimsPrincipal principal)
+    public static Guid GetUserIdOrThrow(this ClaimsPrincipal principal)
     {
         var claimValue = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -16,4 +15,7 @@ public static class ClaimsPrincipalExtensions
 
         return userId;
     }
+
+    public static Guid? GetUserIdOrDefault(this ClaimsPrincipal principal)
+        => principal.Identity?.IsAuthenticated == true ? principal.GetUserIdOrThrow() : null;
 }
