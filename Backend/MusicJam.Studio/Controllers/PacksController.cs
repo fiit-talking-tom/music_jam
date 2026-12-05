@@ -8,6 +8,9 @@ using MusicJam.Studio.Responses;
 using MusicJam.Studio.Responses.Packs;
 using MusicJam.Studio.Services.PacksService;
 using Shared.Auth;
+using Shared.CommonModels.Packs;
+using Shared.Errors;
+using Shared.Responses;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Controllers;
@@ -54,7 +57,7 @@ public class PacksController(
 
         return packs;
     }
-
+    
     [HttpGet("{packId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

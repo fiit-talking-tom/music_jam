@@ -7,6 +7,7 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, IBindingsStorage bindingsStorage)
     {
+        
         var sessionId = context.GetSessionId();
 
         var binding = await bindingsStorage.GetBinding(sessionId);
@@ -14,7 +15,6 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
         {
             context.Features.Set(binding);
         }
-
         await next(context);
     }
 }

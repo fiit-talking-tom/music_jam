@@ -1,0 +1,55 @@
+.nav {
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.625rem);
+    align-self: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0 0 0.125rem;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.125rem, 2.5vw, 2rem);
+    line-height: 1.2;
+    white-space: nowrap;
+    color: #aaa8b1;
+    transition: color 0.2s ease;
+}
+
+.tab:hover {
+    color: #fff;
+}
+
+.tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.125rem;
+    height: 0.25rem;
+    background: #32c76a;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+}
+
+.active {
+    color: #fff;
+}
+
+.active::after {
+    transform: scaleX(1);
+}

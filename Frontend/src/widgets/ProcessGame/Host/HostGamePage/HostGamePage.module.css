@@ -1,0 +1,17 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    margin: 0 var(--page-padding);
+}
+
+.tabPanel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tabPanel[hidden] {
+    display: none;
+}

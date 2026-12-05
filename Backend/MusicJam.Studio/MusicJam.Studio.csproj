@@ -42,4 +42,8 @@
         <InternalsVisibleTo Include="Tests.FunctionalTests" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Responses\Packs\" />
+    </ItemGroup>
+
 </Project>

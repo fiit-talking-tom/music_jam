@@ -1,4 +1,4 @@
-using MusicJam.Studio.Models.Packs;
+using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Clients.StudioClient;
 

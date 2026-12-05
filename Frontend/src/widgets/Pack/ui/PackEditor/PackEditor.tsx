@@ -10,10 +10,10 @@ import { usePack } from "@/entities/pack/api/pack.queries.ts";
 import axios from "axios";
 
 const PackEditor = ({ packId } : { packId : string }) => {
-  const { data, error } = usePack(packId);
+    const { data, error } = usePack(packId);
 
-  if (axios.isAxiosError(error) && error.response?.status != 404) return <div>Не удалось загрузить пак</div>;
-  return <PackEditorForm key={data?.packId ?? 'new_pack'} packId={packId} initial={data} />;
+    if (axios.isAxiosError(error) && error.response?.status != 404) return <div>Не удалось загрузить пак</div>;
+    return <PackEditorForm key={data?.packId ?? 'new_pack'} packId={packId} initial={data} />;
 };
 
 export const PackEditorForm = ({ packId, initial }: { packId: string; initial?: PackDto }) => {
