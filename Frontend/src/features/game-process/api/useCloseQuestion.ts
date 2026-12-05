@@ -23,7 +23,7 @@ export const useCloseQuestion = (gameId: string) => {
 
     try {
       const response = await connection.invoke<CloseQuestionResponse>(
-        "CloseResponse",
+        "CloseQuestion",
         gameId,
         roundIdx,
         cost,

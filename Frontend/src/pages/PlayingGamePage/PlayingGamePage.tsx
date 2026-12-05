@@ -6,8 +6,7 @@ import HostGamePage from "@/widgets/ProcessGame/Host/HostGamePage/HostGamePage.t
 import ViewerGamePage from "@/widgets/ProcessGame/Viewer/ViewerGamePage/ViewerGamePage.tsx";
 import PlayerGamePage from "@/widgets/ProcessGame/Player/PlayerGamePage/PlayerGamePage.tsx";
 import { PackViewProvider } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
-import { type PackDto } from "@/entities/pack";
-import { usePackByGameId, useRoundsByGameId } from "@/entities/game";
+import { type GameState, useGameState, useRoundsByGameId } from "@/entities/game";
 import { usePackView } from "@/widgets/ProcessGame/Table/modal/usePackView.ts";
 import type { PackRole, RoundInfo } from "@/widgets/ProcessGame/Table/modal/types.ts";
 
@@ -15,12 +14,12 @@ const PlayingGamePage = () => {
   const { gameId } = useParams<{ gameId: string }>();
 
   const { data: roleResponse, isLoading: roleLoading, isError: roleError } = useCheckRole(gameId!);
-  const { data: pack, isLoading: packLoading, isError: packError } = usePackByGameId(gameId);
+  const { data : gameState, isLoading, isError } = useGameState(gameId);
   const { data: rounds, isLoading: roundsLoading, isError: roundsError } = useRoundsByGameId(gameId);
 
   if (!gameId) return <GameNotFound />;
-  if (roleLoading || packLoading || roundsLoading) return null; // или <Loader />
-  if (roleError || packError || roundsError || !roleResponse || !pack || !rounds) {
+  if (roleLoading || isLoading || roundsLoading || !gameState) return null; // или <Loader />
+  if (roleError || isError || roundsError || !roleResponse || !rounds) {
     return <GameNotFound />;
   }
 
@@ -28,7 +27,7 @@ const PlayingGamePage = () => {
     <SignalRProvider>
       <PlayingGameContent
         gameId={gameId}
-        pack={pack}
+        gameState={gameState}
         rounds={rounds}
         role={roleResponse.role}
       />
@@ -44,13 +43,13 @@ const GameNotFound = () => (
 
 type ContentProps = {
   gameId: string;
-  pack: PackDto;
-  rounds: RoundInfo[];
+  gameState: GameState;
+  rounds : RoundInfo[]
   role: PackRole;
 };
 
-const PlayingGameContent = ({ gameId, pack, rounds, role }: ContentProps) => {
-  const view = usePackView(gameId, pack, role, rounds);
+const PlayingGameContent = ({ gameId, gameState, rounds, role }: ContentProps) => {
+  const view = usePackView(gameId, gameState, rounds, role);
 
   return (
     <PackViewProvider view={view}>

@@ -6,11 +6,17 @@ type Props = {
   title: string;
   songUrl: string;
   playing?: boolean;
+  onReadyChange?: (ready: boolean) => void;
 };
 
-export function SongPlayer({ title, songUrl, playing }: Props) {
+export function SongPlayer({ title, songUrl, playing, onReadyChange }: Props) {
   const { audioProps, isPlaying, currentTime, duration, toggle, seek, play, pause } =
     useAudioPlayer();
+
+  useEffect(() => {
+    onReadyChange?.(!!duration);
+    return () => onReadyChange?.(false);
+  }, [duration, onReadyChange]);
 
   useEffect(() => {
     if (playing === undefined) return;

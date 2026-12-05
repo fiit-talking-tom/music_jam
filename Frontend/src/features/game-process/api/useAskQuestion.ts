@@ -30,7 +30,6 @@ export const useAskQuestion = (gameId: string) => {
         cost,
         category,
       );
-
       setCurrentResponse(response);
       return response;
     } catch {

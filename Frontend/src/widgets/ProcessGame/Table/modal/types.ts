@@ -1,4 +1,4 @@
-export type CellStatus = 'hidden' | 'active' | 'played';
+import type { CellStatus } from "@/entities/game";
 
 export type CellView = {
   cost: number;
@@ -29,4 +29,7 @@ export type PackRole = 'host' | 'player' | 'viewer';
 
 export type CellCoords = { round: number; row: number; col: number };
 
-export type CellPatch = Partial<Pick<CellView, 'questionId' | 'correctAnswer' | 'status'>>;
+export type CellPatch = {
+  correctAnswer?: string;
+  state : CellStatus;
+}

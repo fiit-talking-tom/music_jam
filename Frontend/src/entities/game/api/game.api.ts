@@ -1,7 +1,8 @@
 import type { PageParams } from "@/shared/api/pagination.ts";
-import type { BackUrlResponse, GameDto, GameInviteInfo } from "@/entities/game";
+import type { BackUrlResponse, GameDto, GameInviteInfo, GameState, GameStateDto } from "@/entities/game";
 import { http } from "@/shared/api/axios.ts";
-import type { PackDto, RoundDto } from "@/entities/pack";
+import type { PackDto } from "@/entities/pack";
+import { mapGameState } from "@/entities/game/model/mappers.ts";
 
 export const gameApi = {
   getAll: async ({ skip = 0, take = 20 } : PageParams) => {
@@ -28,8 +29,10 @@ export const gameApi = {
     const { data } = await http.get<string[]>(`/runtime/games/${gameId}/rounds`);
     return data;
   },
-  getRoundState: async (gameId: string, roundIdx : number) => {
-    const { data } = await http.get<RoundDto | null>(`/runtime/games/${gameId}/rounds/${roundIdx}`);
-    return data;
-  }
+  getGameState: async (gameId: string): Promise<GameState> => {
+    const { data } = await http.get<GameStateDto>(`/runtime/games/${gameId}/state`);
+    console.log("Вызов прям из корня", data)
+    console.log("Вызов прям из корня mapped", mapGameState(data))
+    return mapGameState(data);
+  },
 }

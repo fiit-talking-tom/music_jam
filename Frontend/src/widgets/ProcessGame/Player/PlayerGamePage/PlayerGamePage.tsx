@@ -27,7 +27,7 @@ type ResultState = {
 
 const PlayerGamePage = () => {
   const { gameId } = useParams();
-  const { pack, roundIndex, blocked } = usePackViewContext();
+  const { selectedRoundIdx, blockedTeams } = usePackViewContext();
   const { connection } = useSignalR();
   const { data : role } = useCheckRole(gameId!);
   const { answer } = useAnswer(gameId!);
@@ -89,14 +89,14 @@ const PlayerGamePage = () => {
     connection.on("Answer", handleAnswer);
     connection.on("Accept", handleAccept);
     connection.on("Reject", handleReject);
-    connection.on("CloseResponse", handleSkipQuestion);
+    connection.on("CloseQuestion", handleSkipQuestion);
 
     return () => {
       connection.off("AskAnswer", handleAskAnswer);
       connection.off("Answer", handleAnswer);
       connection.off("Accept", handleAccept);
       connection.off("Reject", handleReject);
-      connection.off("CloseResponse", handleSkipQuestion);
+      connection.off("CloseQuestion", handleSkipQuestion);
     };
   }, [connection]);
 
@@ -107,20 +107,17 @@ const PlayerGamePage = () => {
     setAnswering(null);
   };
 
-  const isBlocked = !!role?.teamId && blocked.includes(role.teamId);
+  const isBlocked = !!role?.teamId && blockedTeams.includes(role.teamId);
 
   const handleReply = async () => {
     if (!question || isBlocked) return;
-    await answer(role!.teamId!, roundIndex, question.cost, question.category);
+    await answer(role!.teamId!, selectedRoundIdx, question.cost, question.category);
     setQuestion(null);
   };
 
   return (
     <div className={styles.page}>
       <div className={styles.packName}>
-        <span className={styles.title}>
-          {pack.name}
-        </span>
         <span className={styles.score}>
           Мой счёт: {myScore}
         </span>

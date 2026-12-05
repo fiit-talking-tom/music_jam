@@ -6,6 +6,7 @@ import { useAskQuestion } from "@/features/game-process/api/useAskQuestion.ts";
 import { useParams } from "react-router-dom";
 import { useCloseQuestion } from "@/features/game-process/api/useCloseQuestion.ts";
 import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
+import { useState } from "react";
 
 export type Phase = "idle" | "question" | "paused" | "answer";
 
@@ -20,18 +21,24 @@ export type QuestionSectionProps = {
 
 const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }: QuestionSectionProps) => {
   const { gameId } = useParams();
-  const { roundIndex } = usePackViewContext();
+  const { selectedRoundIdx } = usePackViewContext();
   const { data : question, isLoading, isError } = useQuestion(questionId);
   const { askQuestion } = useAskQuestion(gameId!);
   const { closeQuestion } = useCloseQuestion(gameId!)
 
+  const [questionReady, setQuestionReady] = useState(false);
+  const [answerReady, setAnswerReady] = useState(false);
+
+  const canStart = questionReady && answerReady;
+
   const handleStart = async () => {
-    await askQuestion(roundIndex, cost, category)
+    if (!canStart) return;
+    await askQuestion(selectedRoundIdx, cost, category)
     onStart();
   }
 
   const handleEnd = async () => {
-    await closeQuestion(roundIndex, cost, category)
+    await closeQuestion(selectedRoundIdx, cost, category)
     onSkip();
   }
 
@@ -58,22 +65,34 @@ const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }:
       </div>
 
       <div className={styles.tracks}>
-        <SongPlayer title="Трек вопроса" songUrl={getQuestionSongUrl(questionId)} playing={phase === "question"}/>
-        <SongPlayer title="Трек ответа" songUrl={getAnswerSongUrl(questionId)} playing={phase === "answer"} />
+        <SongPlayer
+          title="Трек вопроса"
+          songUrl={getQuestionSongUrl(questionId)}
+          playing={phase === "question"}
+          onReadyChange={setQuestionReady}
+        />
+        <SongPlayer
+          title="Трек ответа"
+          songUrl={getAnswerSongUrl(questionId)}
+          playing={phase === "answer"}
+          onReadyChange={setAnswerReady}
+        />
       </div>
-
-      <button
-        className={styles.launch}
-        onClick={handleStart}
-      >
-        Запустить
-      </button>
-      <button
-        className={styles.launch}
-        onClick={handleEnd}
-      >
-        Пропустить вопрос
-      </button>
+      <div className={styles.buttons}>
+        <button
+          className={styles.launch}
+          onClick={handleStart}
+          disabled={!canStart}
+        >
+          {canStart ? "Запустить" : "Загрузка треков…"}
+        </button>
+        <button
+          className={styles.skip}
+          onClick={handleEnd}
+        >
+          Пропустить вопрос
+        </button>
+      </div>
     </section>
   );
 };

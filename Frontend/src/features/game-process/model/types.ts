@@ -26,6 +26,7 @@ export type RejectResponse = {
   score : number;
 };
 export type EditScoreResponse = { teamId: string; score: number };
+
 export type CloseQuestionResponse = {
   gameId: string;
   cost: number;

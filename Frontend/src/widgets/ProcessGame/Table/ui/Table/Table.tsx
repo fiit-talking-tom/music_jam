@@ -2,25 +2,25 @@ import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewCo
 import styles from "./Table.module.css"
 import CellViewTable from "@/widgets/ProcessGame/Table/ui/CellViewTable/CellViewTable.tsx";
 import clsx from "clsx";
-import type { SelectedCell } from "@/widgets/ProcessGame/Host/HostGamePage/HostGamePage.tsx";
+import type { SelectedCell } from "@/widgets/ProcessGame/Process/ui/Process.tsx";
 
 type TableProps = {
   onCellSelect?: (cell: SelectedCell) => void;
 };
 
 const Table = ({ onCellSelect } : TableProps) => {
-  const { round, rounds, roundIndex, selectRound, isRoundLocked } = usePackViewContext();
-
+  const { game, round, rounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
+  console.log("Какие раунды сыграли", game.playedRounds);
   return (
     <div>
       <div className={styles.roundSwitcher} role="tablist">
         {rounds.map((r, i) => (
           <button
             key={i}
-            className={clsx(styles.roundTab, i === roundIndex && styles.active)}
+            className={clsx(styles.roundTab, i === selectedRoundIdx && styles.active)}
             type="button"
             role="tab"
-            aria-selected={i === roundIndex}
+            aria-selected={i === selectedRoundIdx}
             disabled={isRoundLocked(i)}
             onClick={() => selectRound(i)}
           >
@@ -67,7 +67,7 @@ const Table = ({ onCellSelect } : TableProps) => {
                       category,
                       questionId: cell.questionId ?? null,
                       correctAnswer: cell.correctAnswer ?? null,
-                      status: cell.status,
+                      status: cell.state,
                     }}
                     onSelect={
                       onCellSelect && cell.questionId
