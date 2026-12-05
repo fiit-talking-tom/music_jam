@@ -1,33 +1,17 @@
-import styles from "./AccountPage.module.css";
-import { useNavigate } from "react-router";
+import AccountNav, { type AccountTabId } from "@/widgets/Account/ui/AccountNav/AccountNav.tsx";
+import { useState } from "react";
+import AccountContent from "@/widgets/Account/ui/AccountContent/AccountContent.tsx";
+import styles from "./AccountPage.module.css"
 import Header from "@/widgets/Header/ui/Header.tsx";
-import { useLogout } from "@/features/auth/api/useLogout.ts";
 
 const AccountPage = () => {
-  const navigate = useNavigate();
-  const logout = useLogout();
+  const [tab, setTab] = useState<AccountTabId>("packs");
 
   return (
-    <div>
+    <div className={styles.page}>
       <Header />
-      <div className={styles.options}>
-        <h1 className={styles.title}>Мой аккаунт</h1>
-        <button
-          className={styles.logout}
-          onClick={() => logout.mutate()}
-        >
-          Выйти из аккаунта
-        </button>
-      </div>
-
-      <div className={styles.info}>
-        <div
-          className={styles.myPacks}
-          onClick={() => navigate('/packs')}
-        >
-          Паки
-        </div>
-      </div>
+      <AccountNav activeTab={tab} onChange={setTab} />
+      <AccountContent active={tab} />
     </div>
   );
 };
