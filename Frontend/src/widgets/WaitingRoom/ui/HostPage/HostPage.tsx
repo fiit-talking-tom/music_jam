@@ -5,6 +5,7 @@ import styles from "./HostPage.module.css";
 import { Button } from "@/shared/ui/Button/Button.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
+import { useKickTeam } from "@/features/join-game/api/useKickTeam.ts";
 import { useParams } from "react-router-dom";
 import Header from "@/widgets/Header/ui/Header.tsx";
 
@@ -12,6 +13,7 @@ import Header from "@/widgets/Header/ui/Header.tsx";
 const HostPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const { teams } = useRoomTeams();
+  const { kickTeam } = useKickTeam(gameId!);
 
   useJoinRoom(gameId!, 'host', null);
 
@@ -24,7 +26,7 @@ const HostPage = () => {
         <div className={styles.content}>
           <GameInfoCard />
 
-          <TeamList teams={teams} />
+          <TeamList teams={teams} onKickTeam={kickTeam} />
 
           <GameCover />
         </div>
