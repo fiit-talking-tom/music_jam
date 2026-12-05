@@ -3,16 +3,19 @@ import { useState } from "react";
 import AccountContent from "@/widgets/Account/ui/AccountContent/AccountContent.tsx";
 import styles from "./AccountPage.module.css"
 import Header from "@/widgets/Header/ui/Header.tsx";
+import Layout from "@/shared/ui/Layout/Layout.tsx";
 
 const AccountPage = () => {
   const [tab, setTab] = useState<AccountTabId>("packs");
 
   return (
-    <div className={styles.page}>
+    <Layout>
       <Header />
-      <AccountNav activeTab={tab} onChange={setTab} />
-      <AccountContent active={tab} />
-    </div>
+      <div className={styles.page}>
+        <AccountNav activeTab={tab} onChange={setTab} />
+        <AccountContent active={tab} />
+      </div>
+    </Layout>
   );
 };
 
