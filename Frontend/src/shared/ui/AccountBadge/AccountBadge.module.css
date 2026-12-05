@@ -30,6 +30,16 @@
     background: rgb(255 255 255 / 8%);
 }
 
+.dropdown .danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+.dropdown .danger:hover {
+    background: #ef4444;
+    color: #fff;
+}
+
 .profileBadge {
     display: inline-flex;
     align-items: center;
