@@ -1,11 +1,12 @@
-﻿using MusicJam.Runtime.Constants;
+﻿using System.Diagnostics.CodeAnalysis;
+using MusicJam.Runtime.Constants;
 using MusicJam.Runtime.Models;
 
 namespace MusicJam.Runtime.Extensions;
 
 public static class HttpContextExtensions
 {
-    public static Guid GetSessionId(this HttpContext context)
+    public static Guid GetSessionIdOrThrow(this HttpContext context)
     {
         context.Items.TryGetValue(SessionCookie.Name, out var cookieValue);
         if (cookieValue is Guid sessionId)
@@ -16,5 +17,24 @@ public static class HttpContextExtensions
         throw new InvalidOperationException("Отсутствует game.sid");
     }
 
-    public static Binding? GetBinding(this HttpContext context) => context.Features.Get<Binding>();
+    public static Binding? GetBindingOrDefault(this HttpContext context) => context.Features.Get<Binding>();
+
+    public static bool TryGetBindingByGameId(
+        this HttpContext context,
+        Guid gameId,
+        [NotNullWhen(true)] out Binding? binding)
+    {
+        var current = context.GetBindingOrDefault();
+        if (current is not null && current.GameId == gameId)
+        {
+            binding = current;
+            return true;
+        }
+
+        binding = null;
+        return false;
+    }
+
+    public static bool IsValidBindingByGameId(this HttpContext context, Guid gameId)
+        => context.GetBindingOrDefault()?.GameId == gameId;
 }

@@ -43,4 +43,8 @@
         <InternalsVisibleTo Include="Tests.FunctionalTests" />
     </ItemGroup>
 
+    <ItemGroup>
+        <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
+    </ItemGroup>
+
 </Project>

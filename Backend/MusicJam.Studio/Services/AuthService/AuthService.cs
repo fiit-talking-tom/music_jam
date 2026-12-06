@@ -1,7 +1,11 @@
 ﻿using MusicJam.Studio.Helpers;
+using MusicJam.Studio.Models;
+using MusicJam.Studio.Models.Agreements;
 using MusicJam.Studio.Models.Users;
 using MusicJam.Studio.Requests.Auth;
-using MusicJam.Studio.Services.TokenService;
+using MusicJam.Studio.Responses.Users;
+using MusicJam.Studio.Services.AgreementsService;
+using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Storages.UsersStorage;
 using Shared;
 
@@ -9,10 +13,13 @@ namespace MusicJam.Studio.Services.AuthService;
 
 internal class AuthService(
     IUserStorage userStorage,
-    ITokenService tokenService)
+    ITokensService tokensService,
+    IAgreementsService agreementsService)
     : IAuthService
 {
-    public async Task<Result<string, IAuthService.AuthError>> Login(LoginRequest request)
+    private static readonly AgreementType[] RequiredAgreementTypes = [AgreementType.PrivacyPolicy, AgreementType.Terms];
+
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Login(LoginRequest request)
     {
         var user = await userStorage.GetUserByEmail(request.Email);
         if (user is null)
@@ -25,11 +32,16 @@ internal class AuthService(
             return IAuthService.AuthError.InvalidPassword;
         }
 
-        return tokenService.GenerateToken(user);
+        return await tokensService.GenerateAuthTokens(user);
     }
 
-    public async Task<Result<string, IAuthService.AuthError>> Register(RegisterRequest request)
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
+        if (!request.IsPrivacyPolicyAccepted)
+        {
+            return IAuthService.AuthError.PrivacyPolicyNotAccepted;
+        }
+
         var user = await userStorage.GetUserByEmail(request.Email);
         if (user is not null)
         {
@@ -44,8 +56,51 @@ internal class AuthService(
         var passwordHash = PasswordHelper.Hash(request.Password);
 
         user = new User(request.Email, passwordHash, request.Username);
-        var saved = await userStorage.SaveUser(user);
+        var savedUser = await userStorage.SaveUser(user);
 
-        return tokenService.GenerateToken(saved);
+        var acceptanceResult = await agreementsService
+            .CreateUserAgreementAcceptances(savedUser.Id, RequiredAgreementTypes);
+        acceptanceResult.EnsureSuccess();
+
+        return await tokensService.GenerateAuthTokens(savedUser);
+    }
+
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
+    {
+        var userId = await tokensService.ConsumeRefreshToken(refreshToken);
+        if (userId is null)
+        {
+            return IAuthService.AuthError.InvalidRefreshToken;
+        }
+
+        var user = await userStorage.GetUserById(userId.Value);
+        if (user is null)
+        {
+            return IAuthService.AuthError.UserNotFound;
+        }
+
+        return await tokensService.GenerateAuthTokens(user);
+    }
+
+    public async Task<Result<AuthTokens>> Logout(string refreshToken)
+    {
+        await tokensService.ConsumeRefreshToken(refreshToken);
+        return Result<AuthTokens>.Success();
+    }
+
+    public async Task<Result<CurrentUserResponse, IAuthService.AuthError>> GetCurrentUser(Guid userId)
+    {
+        var user = await userStorage.GetUserById(userId);
+        if (user is null)
+        {
+            return IAuthService.AuthError.UserNotFound;
+        }
+
+        return new CurrentUserResponse
+        {
+            UserId = user.Id,
+            Username = user.Username,
+            Email = user.Email,
+        };
     }
 }

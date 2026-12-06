@@ -16,20 +16,28 @@ public class UsersController(
     [HttpGet("check-role")]
     public async Task<IActionResult> CheckRole(Guid gameId)
     {
-        var session = HttpContext.GetSessionId();
+        var session = HttpContext.GetSessionIdOrThrow();
+
         var result = await usersService.GetRole(gameId, session);
         if (result.TryGetFault(out var error, out var role))
+        {
             return ErrorResponse(error);
+        }
+
         return Ok(role);
     }
 
     [HttpGet("check-host")]
     public async Task<IActionResult> IsHost(Guid gameId)
     {
-        Guid? userId = User.Identity?.IsAuthenticated == true ? User.GetUserId() : null;
+        var userId = User.GetUserIdOrDefault();
+
         var result = await usersService.IsHost(gameId, userId);
         if (result.TryGetFault(out var error, out var isHost))
+        {
             return ErrorResponse(error);
+        }
+
         return Ok(new { isHost });
     }
 

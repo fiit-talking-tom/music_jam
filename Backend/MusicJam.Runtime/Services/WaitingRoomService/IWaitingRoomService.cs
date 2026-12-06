@@ -18,12 +18,17 @@ public interface IWaitingRoomService
         GameNotFound,
         GameAlreadyStarted,
         InvalidRole,
-        NotHost
+        NotHost,
+        Forbidden,
+        TeamBindingNotFound,
+        TeamNotFound
     }
 
     Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding);
 
-    Task<Result<WaitingRoomError>> Leave(Guid sessionId, Guid gameId, Guid teamId);
+    Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId);
 
     Task<DisconnectedTeam?> Disconnect(string connectionId);
+
+    Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId);
 }

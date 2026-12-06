@@ -48,6 +48,13 @@ const PackCardList = () => {
           />
         ))}
       </ul>
+      <button
+        className={styles.createPack}
+        aria-label="Создать пак"
+        onClick={() => navigate(`/packs/${crypto.randomUUID()}`)}
+      >
+        +
+      </button>
     </div>
   );
 };

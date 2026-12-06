@@ -1,5 +1,6 @@
 import type { AuthRequest, CheckRoleResponse, LoginRequest } from "@/features/auth";
 import { http } from "@/shared/api/axios.ts";
+import type { CurrentUserResponse } from "@/features/auth/model/types.ts";
 
 export const authApi = {
   register: async (data: AuthRequest) => {
@@ -11,7 +12,7 @@ export const authApi = {
     return response.data;
   },
   me: async () => {
-    const response = await http.get('/auth/me')
+    const response = await http.get<CurrentUserResponse>('/auth/me')
     return response.data;
   },
   logout: async () => {

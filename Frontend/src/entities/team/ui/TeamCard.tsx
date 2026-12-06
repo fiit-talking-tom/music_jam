@@ -4,11 +4,23 @@ import styles from "./TeamCard.module.css";
 interface Props {
   team: Team;
   isCurrentUser?: boolean;
+  onKick?: (teamId: string) => void;
 }
 
-export const TeamCard = ({ team, isCurrentUser }: Props) => {
+export const TeamCard = ({ team, isCurrentUser, onKick }: Props) => {
   return (
     <div className={styles.item}>
+      {onKick && (
+        <button
+          type="button"
+          className={styles.kickButton}
+          onClick={() => onKick(team.teamId)}
+          title="Удалить команду"
+        >
+          ×
+        </button>
+      )}
+
       <div className={styles.teamIcon}>
         <span>♟</span>
       </div>

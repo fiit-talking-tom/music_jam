@@ -27,7 +27,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ShortPackResponse[]>> GetShortPacks([FromQuery] GetPackRequest request)
     {
-        var result = await packsService.GetShortPacks(User.GetUserId(), request);
+        var result = await packsService.GetShortPacks(User.GetUserIdOrThrow(), request);
         if (result.TryGetFault(out var error, out var shortPacks))
         {
             return ErrorResponse(error);
@@ -43,7 +43,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<PackCardResponse[]>> GetCardPacks([FromQuery] GetPackRequest query)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await packsService.GetPackCards(userId, query);
         if (result.TryGetFault(out var error, out var packs))
@@ -61,7 +61,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<Pack>> GetPack(Guid packId)
     {
-        var result = await packsService.GetPack(User.GetUserId(), packId);
+        var result = await packsService.GetPack(User.GetUserIdOrThrow(), packId);
         if (result.TryGetFault(out var error, out var pack))
         {
             return ErrorResponse(error);
@@ -77,7 +77,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<EditPackResponse>> GetPackForEdit(Guid packId)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await packsService.GetEditPack(userId, packId);
         if (result.TryGetFault(out var error, out var packForEdit))
@@ -95,7 +95,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<Pack>> UpdatePack(Guid packId, [FromBody] UpdatePackRequest request)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await packsService.Update(userId, packId, request);
         if (result.TryGetFault(out var error, out var pack))
@@ -113,7 +113,7 @@ public class PacksController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DeletePack(Guid packId)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await packsService.Delete(userId, packId);
         if (result.TryGetFault(out var error, out _))

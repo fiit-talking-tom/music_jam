@@ -40,7 +40,7 @@ internal class QuestionsService(
         {
             return IQuestionsService.QuestionError.CannotLoadTrack;
         }
-        
+
         var question = new Question
         {
             AnswerTrack = new Track { Id = answerTrack.Id },
@@ -62,7 +62,7 @@ internal class QuestionsService(
 
         return question;
     }
-    
+
     public async Task<Result<Guid, IQuestionsService.QuestionError>> Delete(Guid userId, Guid questionId)
     {
         var question = await questionStorage.GetQuestion(userId, questionId);
@@ -74,11 +74,11 @@ internal class QuestionsService(
         var hasUsages = await questionStorage.HasUsages(questionId);
         if (hasUsages)
             return IQuestionsService.QuestionError.InUse;
-        
+
         await questionStorage.DeleteQuestion(userId, questionId);
         return questionId;
     }
-    
+
     public async Task<Result<Question, IQuestionsService.QuestionError>> Update(
         Guid userId,
         Guid questionId,
@@ -90,7 +90,7 @@ internal class QuestionsService(
         {
             return IQuestionsService.QuestionError.NotFound;
         }
-        
+
         var questionTrackResult = await ResolveTrack(request.QuestionTrack, previousQuestion.QuestionTrack);
         if (questionTrackResult.TryGetFault(out var questionTrackError, out var questionTrack))
         {
@@ -120,6 +120,7 @@ internal class QuestionsService(
                 {
                     return IQuestionsService.QuestionError.NotFound;
                 }
+
                 return updated;
             case PatchMode.PatchCopy:
                 return await questionStorage.SaveQuestion(userId, question);
@@ -127,7 +128,7 @@ internal class QuestionsService(
                 throw new ArgumentOutOfRangeException(mode.ToString());
         }
     }
-    
+
     private async Task<Result<Track, IQuestionsService.QuestionError>> ResolveTrack(
         IFormFile? newFile,
         Track previousTrack)
@@ -142,6 +143,7 @@ internal class QuestionsService(
         {
             return IQuestionsService.QuestionError.InvalidTrack;
         }
+
         return new Track { Id = uploaded.Id };
     }
 
