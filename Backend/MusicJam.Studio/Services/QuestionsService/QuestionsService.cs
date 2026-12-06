@@ -75,6 +75,9 @@ internal class QuestionsService(
         if (hasUsages)
             return IQuestionsService.QuestionError.InUse;
 
+        await tracksService.DeleteTrack(question.AnswerTrack.Id);
+        await tracksService.DeleteTrack(question.QuestionTrack.Id);
+
         await questionStorage.DeleteQuestion(userId, questionId);
         return questionId;
     }
