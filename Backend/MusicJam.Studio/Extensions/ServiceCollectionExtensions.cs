@@ -4,12 +4,13 @@ using MusicJam.Studio.Configurations;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.QuestionsService;
-using MusicJam.Studio.Services.TokenService;
+using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
 using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
+using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
 using MusicJam.Studio.Storages.UsersStorage;
 using Shared.Auth;
@@ -24,7 +25,7 @@ public static class ServiceCollectionExtensions
         services
             .AddScoped<IAuthService, AuthService>()
             .Decorate<IAuthService, AuthServiceLoggingDecorator>()
-            .AddScoped<ITokenService, JwtTokenService>()
+            .AddScoped<ITokensService, TokensService>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .AddScoped<IPacksService, PacksService>()
             .AddScoped<ITracksService, TracksService>();
@@ -39,7 +40,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITrackStorage, TrackStorage>()
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
-            .AddScoped<IPackStorage, PackStorage>();
+            .AddScoped<IPackStorage, PackStorage>()
+            .AddScoped<ITokensStorage, RefreshTokensStorage>();
         return services;
     }
 

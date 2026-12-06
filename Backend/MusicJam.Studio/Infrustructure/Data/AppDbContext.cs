@@ -14,7 +14,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<QuestionUsages> QuestionUsages => Set<QuestionUsages>();
     public DbSet<RoundQuestion> RoundQuestions => Set<RoundQuestion>();
     public DbSet<HistoryPack> HistoryPacks => Set<HistoryPack>();
-    
+    public DbSet<Token> Tokens => Set<Token>();
+
     protected override void OnModelCreating(ModelBuilder b) =>
         b.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 }
