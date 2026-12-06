@@ -1,5 +1,6 @@
 ﻿using MusicJam.Studio.Models;
 using MusicJam.Studio.Requests.Auth;
+using MusicJam.Studio.Responses.Users;
 using Shared;
 
 namespace MusicJam.Studio.Services.AuthService;
@@ -64,5 +65,29 @@ internal class AuthServiceLoggingDecorator(
     public async Task<Result<AuthTokens>> Logout(string refreshToken)
     {
         return await authService.Logout(refreshToken);
+    }
+
+    public async Task<Result<CurrentUserResponse, IAuthService.AuthError>> GetCurrentUser(Guid userId)
+    {
+        logger.LogInformation(
+            "Get current user. UserId: {UserId}",
+            userId);
+
+        var result = await authService.GetCurrentUser(userId);
+        if (result.TryGetFault(out var error, out var currentUserResponse))
+        {
+            logger.LogWarning(
+                "Get user with userId = {UserId} finished with fault = {StatusCode}",
+                userId,
+                error);
+
+            return error;
+        }
+
+        logger.LogInformation(
+            "Get user with userId = {UserId} finished successfully",
+            userId);
+
+        return currentUserResponse;
     }
 }

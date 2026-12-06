@@ -9,7 +9,7 @@ internal class UserStorage(AppDbContext db) : IUserStorage
 {
     public async Task<User?> GetUserByEmail(string email)
     {
-        var entity =  await db.Users
+        var entity = await db.Users
             .Where(x => x.Email == email)
             .FirstOrDefaultAsync();
         return entity is null ? null : ToModel(entity);
@@ -33,10 +33,9 @@ internal class UserStorage(AppDbContext db) : IUserStorage
         await db.SaveChangesAsync();
         return ToModel(saved);
     }
-    
+
     private static User ToModel(DbUser e) => new(e.Email, e.PasswordHash, e.Username)
     {
         Id = e.Id
     };
-
 }

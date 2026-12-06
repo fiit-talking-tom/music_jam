@@ -2,6 +2,7 @@
 using MusicJam.Studio.Models;
 using MusicJam.Studio.Models.Users;
 using MusicJam.Studio.Requests.Auth;
+using MusicJam.Studio.Responses.Users;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Storages.UsersStorage;
 using Shared;
@@ -71,5 +72,21 @@ internal class AuthService(
     {
         await tokensService.ConsumeRefreshToken(refreshToken);
         return Result<AuthTokens>.Success();
+    }
+
+    public async Task<Result<CurrentUserResponse, IAuthService.AuthError>> GetCurrentUser(Guid userId)
+    {
+        var user = await userStorage.GetUserById(userId);
+        if (user is null)
+        {
+            return IAuthService.AuthError.UserNotFound;
+        }
+
+        return new CurrentUserResponse
+        {
+            UserId = user.Id,
+            Username = user.Username,
+            Email = user.Email,
+        };
     }
 }

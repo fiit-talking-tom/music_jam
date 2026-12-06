@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MusicJam.Studio.Extensions;
 using MusicJam.Studio.Requests.Auth;
+using MusicJam.Studio.Responses.Users;
 using MusicJam.Studio.Services.AuthService;
 using Shared.Auth;
 using Shared.Errors;
@@ -97,9 +98,18 @@ public class AuthController(
     [Authorize(AuthenticationSchemes = AuthConstants.DefaultAuthorizationScheme)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public ActionResult Me()
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<CurrentUserResponse>> Me()
     {
-        return Ok();
+        var userId = User.GetUserIdOrThrow();
+        var result = await authService.GetCurrentUser(userId);
+        if (result.TryGetFault(out var error, out var currentUserResponse))
+        {
+            return ErrorResponse(error);
+        }
+
+        return currentUserResponse;
     }
 
     private ActionResult ErrorResponse(IAuthService.AuthError error)
