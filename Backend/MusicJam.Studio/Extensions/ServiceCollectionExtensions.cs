@@ -1,12 +1,14 @@
 ﻿using Amazon.S3;
 using Microsoft.Extensions.Options;
 using MusicJam.Studio.Configurations;
+using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.QuestionsService;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
+using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
@@ -28,7 +30,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITokensService, TokensService>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .AddScoped<IPacksService, PacksService>()
-            .AddScoped<ITracksService, TracksService>();
+            .AddScoped<ITracksService, TracksService>()
+            .AddScoped<IAgreementsService, AgreementsService>();
 
         return services;
     }
@@ -41,7 +44,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
             .AddScoped<IPackStorage, PackStorage>()
-            .AddScoped<ITokensStorage, RefreshTokensStorage>();
+            .AddScoped<ITokensStorage, RefreshTokensStorage>()
+            .AddScoped<IAgreementsStorage, AgreementsStorage>();
         return services;
     }
 

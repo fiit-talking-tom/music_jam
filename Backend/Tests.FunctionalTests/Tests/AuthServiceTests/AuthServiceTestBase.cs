@@ -1,12 +1,14 @@
 ﻿using MusicJam.Studio.Helpers;
 using MusicJam.Studio.Infrastructure.Entities;
+using MusicJam.Studio.Models.Agreements;
 using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Services.AuthService;
 using Tests.FunctionalTests.Fixtures;
 
 namespace Tests.FunctionalTests.Tests.AuthServiceTests;
 
-public abstract class AuthServiceTestBase(TestApplicationFixture fixture) : FunctionalTestBase(fixture)
+public abstract class AuthServiceTestBase(TestApplicationFixture fixture)
+    : FunctionalTestBase(fixture), IAsyncLifetime
 {
     protected IAuthService AuthService => GetService<IAuthService>();
 
@@ -20,7 +22,13 @@ public abstract class AuthServiceTestBase(TestApplicationFixture fixture) : Func
         Password = TestUserPassword,
     };
 
-    protected async Task<User> CreateUserAsync(string email, string password)
+    public new async Task InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await CreateAgreementsAsync();
+    }
+
+    protected async Task CreateUserAsync(string email, string password)
     {
         var user = new User
         {
@@ -32,7 +40,20 @@ public abstract class AuthServiceTestBase(TestApplicationFixture fixture) : Func
         };
 
         await SeedAsync(user);
+    }
 
-        return user;
+    protected async Task CreateAgreementsAsync()
+    {
+        foreach (var type in Enum.GetValues<AgreementType>())
+        {
+            await SeedAsync(new Agreement
+            {
+                Type = type,
+                Content = "test content",
+                Hash = Random.Shared.NextInt64(),
+                PublishedAt = DateTime.UtcNow,
+                IsActive = true,
+            });
+        }
     }
 }

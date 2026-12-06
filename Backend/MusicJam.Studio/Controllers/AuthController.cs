@@ -119,6 +119,7 @@ public class AuthController(
             IAuthService.AuthError.UserNotFound => apiErrorFactory.NotFound(error),
             IAuthService.AuthError.InvalidPassword => apiErrorFactory.BadRequest(error),
             IAuthService.AuthError.WeakPassword => apiErrorFactory.BadRequest(error),
+            IAuthService.AuthError.PrivacyPolicyNotAccepted => apiErrorFactory.BadRequest(error),
             IAuthService.AuthError.SameEmailAlreadyExists => apiErrorFactory.Conflict(error),
             IAuthService.AuthError.InvalidRefreshToken => apiErrorFactory.Unauthorized(error),
             _ => apiErrorFactory.ServerError(error)

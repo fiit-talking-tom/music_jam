@@ -1,8 +1,10 @@
 ﻿using MusicJam.Studio.Helpers;
 using MusicJam.Studio.Models;
+using MusicJam.Studio.Models.Agreements;
 using MusicJam.Studio.Models.Users;
 using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Responses.Users;
+using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Storages.UsersStorage;
 using Shared;
@@ -11,9 +13,12 @@ namespace MusicJam.Studio.Services.AuthService;
 
 internal class AuthService(
     IUserStorage userStorage,
-    ITokensService tokensService)
+    ITokensService tokensService,
+    IAgreementsService agreementsService)
     : IAuthService
 {
+    private static readonly AgreementType[] RequiredAgreementTypes = [AgreementType.PrivacyPolicy, AgreementType.Terms];
+
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Login(LoginRequest request)
     {
         var user = await userStorage.GetUserByEmail(request.Email);
@@ -32,6 +37,11 @@ internal class AuthService(
 
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
+        if (!request.IsPrivacyPolicyAccepted)
+        {
+            return IAuthService.AuthError.PrivacyPolicyNotAccepted;
+        }
+
         var user = await userStorage.GetUserByEmail(request.Email);
         if (user is not null)
         {
@@ -46,9 +56,13 @@ internal class AuthService(
         var passwordHash = PasswordHelper.Hash(request.Password);
 
         user = new User(request.Email, passwordHash, request.Username);
-        var saved = await userStorage.SaveUser(user);
+        var savedUser = await userStorage.SaveUser(user);
 
-        return await tokensService.GenerateAuthTokens(saved);
+        var acceptanceResult = await agreementsService
+            .CreateUserAgreementAcceptances(savedUser.Id, RequiredAgreementTypes);
+        acceptanceResult.EnsureSuccess();
+
+        return await tokensService.GenerateAuthTokens(savedUser);
     }
 
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)

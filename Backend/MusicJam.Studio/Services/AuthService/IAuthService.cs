@@ -13,6 +13,7 @@ public interface IAuthService
         InvalidPassword,
         WeakPassword,
         SameEmailAlreadyExists,
+        PrivacyPolicyNotAccepted,
         InvalidRefreshToken
     }
 
