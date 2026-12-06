@@ -11,7 +11,7 @@ const navigation = [
 ];
 
 const Header = () => {
-  const { isPending, error } = useMe();
+  const { data : user, isPending, error } = useMe();
   const navigate = useNavigate();
 
   if (isPending) {
