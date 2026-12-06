@@ -62,7 +62,7 @@ internal class AuthService(
             .CreateUserAgreementAcceptances(savedUser.Id, RequiredAgreementTypes);
         acceptanceResult.EnsureSuccess();
 
-        return await tokensService.GenerateAuthTokens(saved);
+        return await tokensService.GenerateAuthTokens(savedUser);
     }
 
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
