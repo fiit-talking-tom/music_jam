@@ -1,5 +1,5 @@
-﻿using MusicJam.Studio.Models;
-using Shared.Auth;
+﻿using Shared.Auth;
+using MusicJam.Studio.Models;
 
 namespace MusicJam.Studio.Extensions;
 

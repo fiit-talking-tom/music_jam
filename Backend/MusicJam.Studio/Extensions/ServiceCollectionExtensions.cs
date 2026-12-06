@@ -1,6 +1,6 @@
 ﻿using Amazon.S3;
+using MassTransit;
 using Microsoft.Extensions.Options;
-using MusicJam.Studio.Configurations;
 using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
@@ -15,7 +15,9 @@ using MusicJam.Studio.Storages.RoundStorage;
 using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
 using MusicJam.Studio.Storages.UsersStorage;
+using Shared;
 using Shared.Auth;
+using Shared.Configurations;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Extensions;
@@ -81,7 +83,19 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<ObjectStorageSettings>(configuration.GetSection(nameof(ObjectStorageSettings)))
-            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)));
+            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)))
+            .Configure<UploadTrackSettings>(configuration.GetSection(nameof(UploadTrackSettings)));
+
+        return services;
+    }
+
+    public static IServiceCollection AddMassTransit(this IServiceCollection services)
+    {
+        services
+            .AddOptions<RabbitMqTransportOptions>()
+            .BindConfiguration(Constants.RabbitMq.ConfigSectionPath);
+
+        services.AddMassTransit(x => { x.UsingRabbitMq(); });
 
         return services;
     }

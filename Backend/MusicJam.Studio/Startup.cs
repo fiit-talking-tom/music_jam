@@ -21,6 +21,7 @@ public class Startup(IConfiguration configuration)
         services
             .AddHttpContextAccessor()
             .ConfigureSettings(configuration)
+            .AddMassTransit()
             .AddObjectStorage()
             .AddServices()
             .AddStorages()
