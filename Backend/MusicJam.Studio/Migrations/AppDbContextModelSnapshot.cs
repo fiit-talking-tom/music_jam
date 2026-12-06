@@ -242,6 +242,30 @@ namespace MusicJam.Studio.Migrations
                     b.ToTable("round_question", (string)null);
                 });
 
+            modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.Token", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text")
+                        .HasColumnName("hash");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Hash")
+                        .HasName("pk_tokens");
+
+                    b.ToTable("tokens", (string)null);
+                });
+
             modelBuilder.Entity("MusicJam.Studio.Infrastructure.Entities.Track", b =>
                 {
                     b.Property<Guid>("Id")
