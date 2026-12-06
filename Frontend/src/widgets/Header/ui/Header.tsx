@@ -54,7 +54,7 @@ const Header = () => {
               <button { ...registerBtnSettings}>Зарегестрироваться</button>
             </div>
             )
-          : <AccountBadge />
+          : <AccountBadge userName={user!.username}/>
         }
       </header>
     </div>
