@@ -10,7 +10,6 @@ using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Runtime.Storages.InvitesStorage;
-using MusicJam.Runtime.Telemetry;
 using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
@@ -18,6 +17,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Shared.Auth;
 using Shared.Errors;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Extensions;
 

@@ -1,8 +1,8 @@
 ﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MusicJam.Runtime.Models;
-using MusicJam.Runtime.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Services.GameService;
 

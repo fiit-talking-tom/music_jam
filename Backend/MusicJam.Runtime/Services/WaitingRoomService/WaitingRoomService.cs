@@ -167,6 +167,8 @@ public sealed class WaitingRoomService(
 
     public async Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
+        logger.LogInformation("LeaveTeam: Проверка GameId. Получен GameId: {GameId}, SessionId: {SessionId}, Role: {Role}", 
+            teamBinding.GameId, teamBinding.SessionId, teamBinding.Role);
         if (teamBinding.Role != Role.Player)
         {
             return WaitingRoomError.NotYourTeam;
@@ -204,14 +206,8 @@ public sealed class WaitingRoomService(
             logger.LogInformation("Binding is null");
             return null;
         }
-
-        if (binding.Connections.Count != 0)
-        {
-            logger.LogInformation("Connections count != 0. Count: {Count}", binding.Connections.Count);
-            return null;
-        }
-
-        await bindingsStorage.DeleteBinding(binding.SessionId);
+        
+        await bindingsStorage.AddOrUpdate(binding);
 
         logger.LogInformation(
             "Delete binding. ConnectionId: {ConnectionId}, SessionId: {SessionId}",

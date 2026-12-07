@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using MusicJam.Runtime.Responses;
-using MusicJam.Runtime.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Services.UsersService;
 

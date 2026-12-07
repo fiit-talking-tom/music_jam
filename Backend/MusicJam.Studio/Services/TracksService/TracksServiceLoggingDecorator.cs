@@ -1,8 +1,8 @@
 ﻿using System.Diagnostics;
 using Amazon.S3.Model;
 using MusicJam.Studio.Models.Tracks;
-using MusicJam.Studio.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.TracksService;
 

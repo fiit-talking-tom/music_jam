@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using MusicJam.Runtime.Models;
-using MusicJam.Runtime.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Services.InvitesService;
 

@@ -1,6 +1,6 @@
 ﻿using MusicJam.Studio.Models;
 using MusicJam.Studio.Models.Users;
-using MusicJam.Studio.Telemetry;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.TokensService;
 

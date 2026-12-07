@@ -2,8 +2,8 @@
 using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Requests.Packs;
 using MusicJam.Studio.Responses.Packs;
-using MusicJam.Studio.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.PacksService;
 

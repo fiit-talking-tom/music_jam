@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace MusicJam.Runtime.Telemetry;
+namespace Shared.Telemetry;
 
 public class RuntimeActivitySource
 {

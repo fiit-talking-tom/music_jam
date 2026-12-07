@@ -1,9 +1,9 @@
 using MusicJam.Studio.Models;
 using System.Diagnostics;
 using MusicJam.Studio.Requests.Auth;
-using MusicJam.Studio.Telemetry;
 using MusicJam.Studio.Responses.Users;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.AuthService;
 

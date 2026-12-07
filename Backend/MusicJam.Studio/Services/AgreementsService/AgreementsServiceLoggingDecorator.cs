@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using MusicJam.Studio.Models.Agreements;
-using MusicJam.Studio.Telemetry;
 using Shared;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.AgreementsService;
 

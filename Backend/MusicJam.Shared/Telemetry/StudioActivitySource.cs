@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace MusicJam.Studio.Telemetry;
+namespace Shared.Telemetry;
 
 public static class StudioActivitySource
 {

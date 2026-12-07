@@ -9,7 +9,12 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
     {
         var sessionId = context.GetSessionIdOrThrow();
 
+      
+        
         var binding = await bindingsStorage.GetBinding(sessionId);
+        Console.WriteLine($"SessionId: {sessionId}");
+        Console.WriteLine($"Binding: {binding?.GameId.ToString() ?? "NULL"}");
+        Console.WriteLine($"Path: {context.Request.Path}");
         if (binding is not null)
         {
             context.Features.Set(binding);

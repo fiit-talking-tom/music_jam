@@ -18,7 +18,6 @@ using MusicJam.Studio.Storages.RoundStorage;
 using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
 using MusicJam.Studio.Storages.UsersStorage;
-using MusicJam.Studio.Telemetry;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
@@ -30,6 +29,7 @@ using Shared;
 using Shared.Auth;
 using Shared.Configurations;
 using Shared.Errors;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Extensions;
 
