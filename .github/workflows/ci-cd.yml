@@ -122,7 +122,7 @@ jobs:
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml pull
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml up -d
             docker compose exec nginx nginx -s reload
-            docker image prune -f
+            docker image prune -a -f
 
   build-worker:
     needs: test
@@ -205,4 +205,4 @@ jobs:
               --profile worker \
               up -d --no-deps --no-build operation-worker
 
-            docker image prune -f
+            docker image prune -a -f
