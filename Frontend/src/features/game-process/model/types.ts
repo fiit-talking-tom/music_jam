@@ -33,3 +33,7 @@ export type CloseQuestionResponse = {
   category: string;
   correctAnswer: string;
 };
+
+export type CloseGameResponse = {
+  gameId: string;
+}

@@ -8,7 +8,7 @@ import PlayerGamePage from "@/widgets/ProcessGame/Player/PlayerGamePage/PlayerGa
 import { PackViewProvider } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
 import { type GameState, useGameState, useRoundsByGameId } from "@/entities/game";
 import { usePackView } from "@/widgets/ProcessGame/Table/modal/usePackView.ts";
-import type { PackRole, RoundInfo } from "@/widgets/ProcessGame/Table/modal/types.ts";
+import type { PackRole } from "@/widgets/ProcessGame/Table/modal/types.ts";
 
 const PlayingGamePage = () => {
   const { gameId } = useParams<{ gameId: string }>();
@@ -44,7 +44,7 @@ const GameNotFound = () => (
 type ContentProps = {
   gameId: string;
   gameState: GameState;
-  rounds : RoundInfo[]
+  rounds : string[]
   role: PackRole;
 };
 

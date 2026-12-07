@@ -1,7 +1,6 @@
 import type { PageParams } from "@/shared/api/pagination.ts";
 import { useQuery } from "@tanstack/react-query";
 import { gameApi } from "@/entities/game";
-import type { RoundInfo } from "@/widgets/ProcessGame/Table/modal/types.ts";
 
 export const useGames = (params : PageParams) => {
   return useQuery({
@@ -46,8 +45,6 @@ export const useRoundsByGameId = (gameId?: string) => {
   return useQuery({
     queryKey: ['roundByGameId', gameId],
     queryFn: () => gameApi.getRounds(gameId!),
-    select: (data): RoundInfo[] =>
-      data.map((name ) => ({ name : name, started: false })),
     enabled: !!gameId,
   })
 }

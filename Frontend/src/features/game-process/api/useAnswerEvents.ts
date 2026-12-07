@@ -1,11 +1,17 @@
 import { useEffect, useRef } from "react";
 import { useSignalR } from "@/features/signalr-connection";
-import type { AcceptResponse, AnswerResponse, RejectResponse } from "@/features/game-process/model/types.ts";
+import type {
+  AcceptResponse,
+  AnswerResponse,
+  CloseGameResponse,
+  RejectResponse
+} from "@/features/game-process/model/types.ts";
 
 export type AnswerHandlers = {
   onAnswer?: (answer : AnswerResponse) => void;
   onAccept?: (response: AcceptResponse) => void;
   onReject?: (response: RejectResponse) => void;
+  onCloseGame?: (response: CloseGameResponse) => void;
 };
 
 export const useAnswerEvents = (handlers: AnswerHandlers) => {

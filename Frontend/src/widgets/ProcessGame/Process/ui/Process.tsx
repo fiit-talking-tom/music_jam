@@ -11,6 +11,8 @@ import { pauseActiveAudio, resumePausedAudio } from "@/shared/lib/audio";
 import Table from "@/widgets/ProcessGame/Table/ui/Table/Table.tsx";
 import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardHost from "@/widgets/ProcessGame/Host/AnswerCardHost/AnswerCardHost.tsx";
+import { useCloseGame } from "@/features/game-process/api/useCloseGame.ts";
+import { useNavigate } from "react-router";
 
 export type SelectedCell = {
   questionId : string;
@@ -20,12 +22,14 @@ export type SelectedCell = {
 
 const Process = () => {
   const { gameId } = useParams();
-  const { selectedRoundIdx, isLiveRoundView, canStartNextRound, onStartRound } = usePackViewContext();
+  const navigate = useNavigate();
+  const { selectedRoundIdx, isLiveRoundView, canStartNextRound, canCloseGame, isSelectedRoundPlayed, onStartRound } = usePackViewContext();
   const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
   const [answering, setAnswering] = useState<AnswerResponse | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const { data : question } = useQuestion(selectedCell?.questionId ?? "");
   const { startRound, isLoading } = useStartRound(gameId!);
+  const { closeGame } = useCloseGame(gameId!);
 
   const closeModal = () => setAnswering(null);
 
@@ -34,6 +38,9 @@ const Process = () => {
       pauseActiveAudio();
       setAnswering(e);
     },
+    onCloseGame: async () => {
+      navigate("/");
+    }
   });
 
   const handleCellSelect = (cell: SelectedCell | null) => {
@@ -45,7 +52,13 @@ const Process = () => {
     const res = await startRound(selectedRoundIdx);
     if (res) onStartRound(res);
   };
-  console.log("canNextRound", canStartNextRound)
+
+  const handleCloseGame = async () => {
+    console.log("Зашел в выход из игры")
+    const res = await closeGame();
+    if (res) navigate("/");
+  }
+
   return (
     <>
       <div className={styles.game}>
@@ -71,7 +84,7 @@ const Process = () => {
           </div>
           <div className={styles.tableAndNextRound}>
             <Table onCellSelect={handleCellSelect} />
-            {(!isLiveRoundView && canStartNextRound) && (
+            {(!isLiveRoundView && canStartNextRound && !isSelectedRoundPlayed) && (
               <div className={styles.wrapper}>
                 <button
                   type="button"
@@ -79,9 +92,22 @@ const Process = () => {
                   onClick={handleNextRound}
                   disabled={isLoading}
                 >
-                <span className={styles.content}>
-                  Начать этот раунд
-                </span>
+                  <span className={styles.content}>
+                    Начать этот раунд
+                  </span>
+                </button>
+              </div>
+            )}
+            {(canCloseGame && canStartNextRound) && (
+              <div className={styles.wrapper}>
+                <button
+                  type="button"
+                  className={styles.closeGame}
+                  onClick={handleCloseGame}
+                >
+                  <span className={styles.content}>
+                    Завершить игру
+                  </span>
                 </button>
               </div>
             )}

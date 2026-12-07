@@ -9,12 +9,11 @@ type TableProps = {
 };
 
 const Table = ({ onCellSelect } : TableProps) => {
-  const { game, round, rounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
-  console.log("Какие раунды сыграли", game.playedRounds);
+  const { round, allRounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
   return (
     <div>
       <div className={styles.roundSwitcher} role="tablist">
-        {rounds.map((r, i) => (
+        {allRounds.map((r, i) => (
           <button
             key={i}
             className={clsx(styles.roundTab, i === selectedRoundIdx && styles.active)}
@@ -24,7 +23,7 @@ const Table = ({ onCellSelect } : TableProps) => {
             disabled={isRoundLocked(i)}
             onClick={() => selectRound(i)}
           >
-            {r.name}
+            {r}
           </button>
         ))}
       </div>
@@ -70,7 +69,7 @@ const Table = ({ onCellSelect } : TableProps) => {
                       status: cell.state,
                     }}
                     onSelect={
-                      onCellSelect && cell.questionId
+                      onCellSelect && cell.questionId && cell.correctAnswer === null
                         ? () => onCellSelect({ questionId: cell.questionId!, category, cost })
                         : undefined
                     }

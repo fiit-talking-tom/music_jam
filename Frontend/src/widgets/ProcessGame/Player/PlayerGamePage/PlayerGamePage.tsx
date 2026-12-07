@@ -15,6 +15,7 @@ import type {
 import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
 import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
+import { useNavigate } from "react-router";
 
 type ResultState = {
   isCorrect: boolean;
@@ -27,6 +28,7 @@ type ResultState = {
 
 const PlayerGamePage = () => {
   const { gameId } = useParams();
+  const navigate = useNavigate();
   const { selectedRoundIdx, blockedTeams } = usePackViewContext();
   const { connection } = useSignalR();
   const { data : role } = useCheckRole(gameId!);
@@ -85,11 +87,16 @@ const PlayerGamePage = () => {
       setQuestion(null);
     }
 
+    const handleCloseGame = async () => {
+      navigate("/");
+    }
+
     connection.on("AskAnswer", handleAskAnswer);
     connection.on("Answer", handleAnswer);
     connection.on("Accept", handleAccept);
     connection.on("Reject", handleReject);
     connection.on("CloseQuestion", handleSkipQuestion);
+    connection.on("CloseGame", handleCloseGame);
 
     return () => {
       connection.off("AskAnswer", handleAskAnswer);
@@ -97,6 +104,7 @@ const PlayerGamePage = () => {
       connection.off("Accept", handleAccept);
       connection.off("Reject", handleReject);
       connection.off("CloseQuestion", handleSkipQuestion);
+      connection.off("CloseGame", handleCloseGame);
     };
   }, [connection]);
 

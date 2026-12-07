@@ -116,6 +116,29 @@
     transition: background 0.2s ease, transform 0.1s ease;
 }
 
+.closeGame {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.223rem);
+    font-family: 'Montserrat', sans-serif;
+
+    width: 100%;
+    max-width: 16.35em;
+    min-height: 2.5em;
+
+    box-sizing: border-box;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.374em;
+
+    background: red;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
 .button:hover:not(:disabled) {
     background: rgba(50, 199, 106, 0.8);
 }
