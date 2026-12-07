@@ -40,28 +40,34 @@ internal class AuthServiceLoggingDecorator(
 
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
-        return await authService.Register(request);
-    }
-
-    public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
-    {
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AuthServiceActivity.Register}");
+        
         logger.LogInformation(
-            "Refresh.");
+            "Start register user with email = {Email}",
+            request.Email);
 
-        var result = await authService.Refresh(refreshToken);
-        if (result.TryGetFault(out var error, out var refreshResponse))
+        var loginResult = await authService.Register(request);
+        if (loginResult.TryGetFault(out var error, out _))
         {
-            logger.LogWarning(
-                "Refresh finished with fault = {StatusCode}",
+            activity?.SetStatus(ActivityStatusCode.Error, error.ToString());
+            logger.LogInformation(
+                "Register user with email = {Email} finished with fault = {StatusCode}",
+                request.Email,
                 error);
 
             return error;
         }
 
         logger.LogInformation(
-            "Refresh finished successfully");
+            "Register user with email = {Email} finished successfully",
+            request.Email);
 
-        return refreshResponse;
+        return loginResult;
+    }
+
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
+    {
+       return await authService.Refresh(refreshToken);
     }
 
     public async Task<Result<AuthTokens>> Logout(string refreshToken)
