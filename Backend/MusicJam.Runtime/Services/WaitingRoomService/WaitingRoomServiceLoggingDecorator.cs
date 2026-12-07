@@ -30,17 +30,17 @@ public class WaitingRoomServiceLoggingDecorator(
         return game;
     }
 
-    public async Task<Result<IWaitingRoomService.WaitingRoomError>> Leave(Guid sessionId, Guid gameId, Guid teamId)
+    public async Task<Result<Binding, IWaitingRoomService.WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
         logger.LogInformation("Leave game with game = {gameId} and person = {teamId}",
-            gameId,
+            teamBinding.GameId,
             teamId);
 
-        var leaveResult = await waitingRoomService.Leave(sessionId, gameId, teamId);
-        if (leaveResult.TryGetFault(out var error))
+        var leaveResult = await waitingRoomService.LeaveTeam(teamBinding, teamId);
+        if (leaveResult.TryGetFault(out var error, out var bindingd))
         {
             logger.LogInformation("Leave game with game = {gameId} and person = {teamId} failed with statusCode = {StatusCode}",
-                gameId,
+                teamBinding.TeamId,
                 teamId,
                 error);
             return error;
@@ -48,7 +48,7 @@ public class WaitingRoomServiceLoggingDecorator(
 
         logger.LogInformation(
             "Leave game with game = {gameId} and person = {teamId} was successful",
-            gameId,
+            bindingd.GameId,
             teamId);
         return leaveResult;
     }
@@ -70,5 +70,28 @@ public class WaitingRoomServiceLoggingDecorator(
             connectionId,
             disconnected.GameId);
         return disconnected;
+    }
+
+    public async Task<Result<Binding, IWaitingRoomService.WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
+    {
+        logger.LogInformation("KickTeam with teamId = {teamId} with game = {gameId}",
+            teamId,
+            hostBinding.GameId);
+        
+        var disconnected = await waitingRoomService.KickTeam(hostBinding, teamId);
+        if (disconnected.TryGetFault(out var error, out var binding))
+        {
+            logger.LogInformation("KickTeam with teamId = {teamId} with game = {gameId} failed with statusCode = {StatusCode}",
+                hostBinding.GameId,
+                teamId,
+                error);
+            return error;
+        }
+
+        logger.LogInformation(
+            "KickTeam with teamId = {teamId} with game = {gameId} was successful",
+            teamId,
+            hostBinding.GameId);
+        return binding;
     }
 }

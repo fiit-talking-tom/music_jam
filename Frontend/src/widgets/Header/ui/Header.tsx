@@ -21,7 +21,6 @@ const Header = () => {
   const isUnauthorized =
     axios.isAxiosError(error) &&
     error.response?.status === 401;
-  console.log(isUnauthorized, user);
 
   const loginBtnSettings = {
     text: 'Войти',
@@ -55,7 +54,7 @@ const Header = () => {
               <button { ...registerBtnSettings}>Зарегестрироваться</button>
             </div>
             )
-          : <AccountBadge />
+          : <AccountBadge userName={user!.username}/>
         }
       </header>
     </div>

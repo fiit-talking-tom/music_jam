@@ -8,4 +8,5 @@ public interface IGameClient
     Task TeamJoined(Team team);
     Task TeamLeft(Guid teamId);
     Task TeamUpdated(Team team);
+    Task Kicked();
 }

@@ -1,32 +1,34 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.Text.Json.Serialization;
 using Amazon.S3;
 using Microsoft.AspNetCore.Mvc.Formatters;
-using Microsoft.EntityFrameworkCore;
+using MassTransit;
 using Microsoft.Extensions.Options;
-using MusicJam.Studio.Configurations;
-using MusicJam.Studio.Infrastructure.Data;
+using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.QuestionsService;
-using MusicJam.Studio.Services.TokenService;
+using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
+using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
+using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
 using MusicJam.Studio.Storages.UsersStorage;
 using MusicJam.Studio.Telemetry;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
-using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Shared;
 using Shared.Auth;
+using Shared.Configurations;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Extensions;
@@ -38,13 +40,14 @@ public static class ServiceCollectionExtensions
         services
             .AddScoped<IAuthService, AuthService>()
             .Decorate<IAuthService, AuthServiceLoggingDecorator>()
-            .AddScoped<ITokenService, JwtTokenService>()
+            .AddScoped<ITokensService, TokensService>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .Decorate<IQuestionsService, QuestionServiceLoggingDecorator>()
             .AddScoped<IPacksService, PacksService>()
             .Decorate<IPacksService, PacksServiceLoggingDecorator>()
             .AddScoped<ITracksService, TracksService>()
-            .Decorate<ITracksService, TracksServiceLoggingDecorator>();
+            .Decorate<ITracksService, TracksServiceLoggingDecorator>()
+            .AddScoped<IAgreementsService, AgreementsService>();
         return services;
     }
 
@@ -55,7 +58,9 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITrackStorage, TrackStorage>()
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
-            .AddScoped<IPackStorage, PackStorage>();
+            .AddScoped<IPackStorage, PackStorage>()
+            .AddScoped<ITokensStorage, RefreshTokensStorage>()
+            .AddScoped<IAgreementsStorage, AgreementsStorage>();
         return services;
     }
 
@@ -91,7 +96,19 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<ObjectStorageSettings>(configuration.GetSection(nameof(ObjectStorageSettings)))
-            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)));
+            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)))
+            .Configure<UploadTrackSettings>(configuration.GetSection(nameof(UploadTrackSettings)));
+
+        return services;
+    }
+
+    public static IServiceCollection AddMassTransit(this IServiceCollection services)
+    {
+        services
+            .AddOptions<RabbitMqTransportOptions>()
+            .BindConfiguration(Constants.RabbitMq.ConfigSectionPath);
+
+        services.AddMassTransit(x => { x.UsingRabbitMq(); });
 
         return services;
     }

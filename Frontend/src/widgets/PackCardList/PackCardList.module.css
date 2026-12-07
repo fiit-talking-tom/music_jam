@@ -11,3 +11,19 @@
     margin: 0;
     list-style: none;
 }
+
+.createPack {
+    position: fixed;
+    right: 2.5rem;
+    bottom: 2.5rem;
+    z-index: 100;
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 2rem;
+    line-height: 1;
+    color: #fff;
+    background: var(--color-primary);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}

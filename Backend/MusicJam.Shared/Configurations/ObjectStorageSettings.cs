@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Configurations;
+﻿namespace Shared.Configurations;
 
 public class ObjectStorageSettings
 {

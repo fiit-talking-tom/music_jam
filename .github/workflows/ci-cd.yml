@@ -5,6 +5,13 @@ on:
     branches: [dev]
   push:
     branches: [dev]
+  workflow_dispatch:
+    inputs:
+      deploy_worker:
+        description: "Build and deploy Operation Worker"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +23,7 @@ env:
 
 jobs:
   test:
+    if: github.event_name != 'workflow_dispatch' || inputs.deploy_worker
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -88,6 +96,8 @@ jobs:
           S3_ACCESS_KEY=${{ secrets.S3_ACCESS_KEY }}
           S3_SECRET_KEY=${{ secrets.S3_SECRET_KEY }}
           S3_BUCKET_NAME=${{ secrets.S3_BUCKET_NAME }}
+          RABBITMQ_USER=${{ secrets.RABBITMQ_USER }}
+          RABBITMQ_PASS=${{ secrets.RABBITMQ_PASS }}
           EOF
 
       - name: Copy files to server
@@ -113,4 +123,87 @@ jobs:
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml pull
             docker compose -f docker-compose.yaml -f docker-compose.staging.yml up -d
             docker compose exec nginx nginx -s reload
+            docker image prune -f
+
+  build-worker:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_worker
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Backend/OperationWorker.Host/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ env.IMAGE_OWNER }}/musicjam-operation-worker:${{ github.sha }}
+            ghcr.io/${{ env.IMAGE_OWNER }}/musicjam-operation-worker:staging-latest
+
+  deploy-worker:
+    needs: build-worker
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render .env
+        run: |
+          cat <<EOF > .env
+          IMAGE_TAG=${{ github.sha }}
+          POSTGRES_DB=${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER=${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          JWT_SECRET=${{ secrets.JWT_SECRET }}
+          JWT_ISSUER=${{ secrets.JWT_ISSUER }}
+          JWT_AUDIENCE=${{ secrets.JWT_AUDIENCE }}
+          S3_ACCESS_KEY=${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY=${{ secrets.S3_SECRET_KEY }}
+          S3_BUCKET_NAME=${{ secrets.S3_BUCKET_NAME }}
+          RABBITMQ_USER=${{ secrets.RABBITMQ_USER }}
+          RABBITMQ_PASS=${{ secrets.RABBITMQ_PASS }}
+          EOF
+
+      - name: Copy files to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: ".env,docker-compose.yaml,docker-compose.staging.yml"
+          target: "/opt/musicjam"
+
+      - name: Deploy worker
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/musicjam
+
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            docker compose \
+              -f docker-compose.yaml \
+              -f docker-compose.staging.yml \
+              --profile worker \
+              pull operation-worker
+
+            docker compose \
+              -f docker-compose.yaml \
+              -f docker-compose.staging.yml \
+              --profile worker \
+              up -d --no-deps --no-build operation-worker
+
             docker image prune -f

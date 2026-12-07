@@ -1,6 +1,8 @@
-﻿using System.Diagnostics;
+using MusicJam.Studio.Models;
+using System.Diagnostics;
 using MusicJam.Studio.Requests.Auth;
 using MusicJam.Studio.Telemetry;
+using MusicJam.Studio.Responses.Users;
 using Shared;
 
 namespace MusicJam.Studio.Services.AuthService;
@@ -9,7 +11,7 @@ internal class AuthServiceLoggingDecorator(
     IAuthService authService,
     ILogger<AuthServiceLoggingDecorator> logger) : IAuthService
 {
-    public async Task<Result<string, IAuthService.AuthError>> Login(LoginRequest request)
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Login(LoginRequest request)
     {
         using var activity = StudioActivitySource.Source.StartActivity("AuthService.Login");
         
@@ -18,7 +20,7 @@ internal class AuthServiceLoggingDecorator(
             request.Email);
 
         var loginResult = await authService.Login(request);
-        if (loginResult.TryGetFault(out var error, out var token))
+        if (loginResult.TryGetFault(out var error, out _))
         {
             activity?.SetStatus(ActivityStatusCode.Error, error.ToString());
             logger.LogInformation(
@@ -36,7 +38,7 @@ internal class AuthServiceLoggingDecorator(
         return loginResult;
     }
 
-    public async Task<Result<string, IAuthService.AuthError>> Register(RegisterRequest request)
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
         using var activity = StudioActivitySource.Source.StartActivity("AuthService.Register");
         
@@ -45,7 +47,7 @@ internal class AuthServiceLoggingDecorator(
             request.Email);
 
         var registerResult = await authService.Register(request);
-        if (registerResult.TryGetFault(out var error, out var token))
+        if (registerResult.TryGetFault(out var error, out _))
         {
             activity?.SetStatus(ActivityStatusCode.Error, error.ToString());
             logger.LogInformation(
@@ -61,5 +63,39 @@ internal class AuthServiceLoggingDecorator(
             request.Email);
 
         return registerResult;
+    }
+
+    public async Task<Result<AuthTokens, IAuthService.AuthError>> Refresh(string refreshToken)
+    {
+        return await authService.Refresh(refreshToken);
+    }
+
+    public async Task<Result<AuthTokens>> Logout(string refreshToken)
+    {
+        return await authService.Logout(refreshToken);
+    }
+
+    public async Task<Result<CurrentUserResponse, IAuthService.AuthError>> GetCurrentUser(Guid userId)
+    {
+        logger.LogInformation(
+            "Get current user. UserId: {UserId}",
+            userId);
+
+        var result = await authService.GetCurrentUser(userId);
+        if (result.TryGetFault(out var error, out var currentUserResponse))
+        {
+            logger.LogWarning(
+                "Get user with userId = {UserId} finished with fault = {StatusCode}",
+                userId,
+                error);
+
+            return error;
+        }
+
+        logger.LogInformation(
+            "Get user with userId = {UserId} finished successfully",
+            userId);
+
+        return currentUserResponse;
     }
 }

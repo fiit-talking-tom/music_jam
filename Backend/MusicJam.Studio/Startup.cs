@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using Elastic.Channels;
 using Elastic.Ingest.Elasticsearch;
@@ -24,6 +23,7 @@ public class Startup(
         services
             .AddHttpContextAccessor()
             .ConfigureSettings(configuration)
+            .AddMassTransit()
             .AddObjectStorage()
             .AddServices()
             .AddStorages()

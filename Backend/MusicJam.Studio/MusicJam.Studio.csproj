@@ -13,6 +13,9 @@
         <PackageReference Include="AWSSDK.S3" Version="4.0.104.8" />
         <PackageReference Include="EFCore.NamingConventions" Version="8.0.3" />
         <PackageReference Include="Elastic.Serilog.Sinks" Version="9.0.0" />
+        <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.4" />
+        <PackageReference Include="Elastic.Serilog.Sinks" Version="9.0.0" />
+        <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.4" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.31" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.30" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.31" />
@@ -50,6 +53,23 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Tests.FunctionalTests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
+        <PackageReference Include="OpenTelemetry" Version="1.12.0" />
+        <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.12.0" />
+        <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.12.0-beta.1" />
+        <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.12.0" />
+        <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.12.0" />
+        <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.12.0" />
+        <PackageReference Include="OpenTelemetry.Instrumentation.Process" Version="1.20.1-rc.1" />
+        <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.12.0" />
+        <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
     </ItemGroup>
 
 </Project>

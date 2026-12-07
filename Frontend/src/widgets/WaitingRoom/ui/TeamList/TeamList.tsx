@@ -4,9 +4,10 @@ import { type Team, TeamCard } from "@/entities/team";
 interface Props {
   teams: Team[];
   myTeamId? : string;
+  onKickTeam?: (teamId: string) => void;
 }
 
-export const TeamList = ({ teams, myTeamId }: Props) => {
+export const TeamList = ({ teams, myTeamId, onKickTeam }: Props) => {
   return (
     <section className={styles.container}>
       <h2>Список команд</h2>
@@ -17,6 +18,7 @@ export const TeamList = ({ teams, myTeamId }: Props) => {
             key={team.teamId}
             team={team}
             isCurrentUser={team.teamId === myTeamId}
+            onKick={onKickTeam}
           />
         ))}
       </div>

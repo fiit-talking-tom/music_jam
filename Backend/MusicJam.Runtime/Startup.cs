@@ -10,7 +10,6 @@ using MusicJam.Runtime.Clients.StudioClient;
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Middlewares;
-using MusicJam.Studio.Constants;
 using Serilog;
 using Shared;
 using Shared.Auth;

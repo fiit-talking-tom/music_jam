@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using MusicJam.Runtime.Extensions;
+﻿using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
-using Shared.Auth;
+using MusicJam.Runtime.Services.WaitingRoomService;
 
 namespace MusicJam.Runtime.Hubs;
 
@@ -10,15 +9,12 @@ public sealed partial class GameHub
 {
     public async Task<JoinResponse> JoinGame(Guid gameId, Role role, string? teamName)
     {
-        var sessionId = GetSessionId();
-        Guid? userId = Context.User?.Identity?.IsAuthenticated == true ? Context.User.GetUserId() : null;
-
         var binding = new Binding
         {
-            SessionId = sessionId,
+            SessionId = Context.GetSessionIdOrThrow(),
             GameId = gameId,
             Role = role,
-            UserId = userId,
+            UserId = Context.GetUserIdOrDefault(),
             TeamName = teamName,
             Connections = [Context.ConnectionId]
         };
@@ -44,20 +40,53 @@ public sealed partial class GameHub
 
     public async Task LeaveGame(Guid gameId, Guid teamId)
     {
-        var sessionId = GetSessionId();
-        var result = await waitingRoomService.Leave(sessionId, gameId, teamId);
-        if (result.TryGetFault(out var error))
+        if (!Context.TryGetBindingByGameId(gameId, out var binding))
+        {
+            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+        }
+
+        var result = await waitingRoomService.LeaveTeam(binding, teamId);
+        if (result.TryGetFault(out var error, out var teamBinding))
         {
             throw hubErrorFactory.Create(error);
         }
 
-        var group = GroupName(gameId);
-
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
-        await Clients.Group(group).TeamLeft(teamId);
+        await LeaveGameGroupAsync(teamBinding);
     }
 
-    private Guid GetSessionId() =>
-        Context.GetHttpContext()?.GetSessionId()
-        ?? throw new HubException("Нет сессии, обновите страницу");
+    public async Task KickTeam(Guid gameId, Guid teamId)
+    {
+        if (!Context.TryGetBindingByGameId(gameId, out var binding))
+        {
+            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+        }
+
+        var result = await waitingRoomService.KickTeam(binding, teamId);
+        if (result.TryGetFault(out var error, out var teamBinding))
+        {
+            throw hubErrorFactory.Create(error);
+        }
+
+        await LeaveGameGroupAsync(teamBinding);
+
+        foreach (var connectionId in teamBinding.Connections)
+        {
+            await Clients.Client(connectionId).Kicked();
+        }
+    }
+
+    private async Task LeaveGameGroupAsync(Binding binding)
+    {
+        var group = GroupName(binding.GameId);
+
+        foreach (var connectionId in binding.Connections)
+        {
+            await Groups.RemoveFromGroupAsync(connectionId, group);
+        }
+
+        if (binding.TeamId is not null)
+        {
+            await Clients.Group(group).TeamLeft(binding.TeamId.Value);
+        }
+    }
 }

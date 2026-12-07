@@ -11,6 +11,11 @@ services:
       Environment__SslEnabled: true
       Environment__Domain: "test.musicjam.fun"
 
+  operation-worker:
+    profiles:
+      - worker
+    image: ghcr.io/fiit-talking-tom/musicjam-operation-worker:${IMAGE_TAG}
+
   nginx:
     image: nginx:1.27
     restart: unless-stopped

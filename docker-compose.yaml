@@ -1,4 +1,17 @@
 services:
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   postgres:
     image: postgres:18
     restart: unless-stopped
@@ -45,6 +58,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     environment:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       JwtSettings__SecretKey: "${JWT_SECRET}"
@@ -57,9 +72,15 @@ services:
       Elastic__Url: http://elasticsearch:9200
       Elastic__Username: elastic
       Elastic__Password: ${ELASTIC_PASSWORD}
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER}"
+      RabbitMq__Pass: "${RABBITMQ_PASS}"
+      UploadTrackSettings__TempDirectory: "/app/temp_uploads"
     networks:
       - shared
       - default
+    volumes:
+      - temp_uploads:/app/temp_uploads
 
   musicjam-runtime:
     build:
@@ -78,6 +99,24 @@ services:
       - shared
       - default
 
+  operation-worker:
+    build:
+      context: .
+      dockerfile: Backend/OperationWorker.Host/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER}"
+      RabbitMq__Pass: "${RABBITMQ_PASS}"
+      UploadTrackSettings__TempDirectory: "/app/temp_uploads"
+      ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
+      ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
+      ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+    volumes:
+      - temp_uploads:/app/temp_uploads
+
 networks:
   shared:
     name: musicjam-shared
@@ -85,3 +124,4 @@ networks:
   
 volumes:
   postgres_data:
+  temp_uploads:
