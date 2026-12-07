@@ -1,11 +1,10 @@
 import { EnterTeamNameForm } from "@/features/join-game/ui/EnterTeamNameForm/EnterTeamNameForm.tsx";
+import PlayerPage from "@/widgets/WaitingRoom/ui/PlayerPage/PlayerPage.tsx";
+import ViewerPage from "@/widgets/WaitingRoom/ui/ViewerPage/ViewerPage.tsx";
 import { useEffect, useState } from "react";
 import type { Role } from "@/features/auth";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
 import { useParams } from "react-router-dom";
-import WaitingRoomViewerPage from "@/widgets/WaitingRoom/ui/WaitingRoomViewerPage/WaitingRoomViewerPage.tsx";
-import WaitingRoomPlayerPage from "@/widgets/WaitingRoom/ui/WaitingRoomPlayerPage/WaitingRoomPlayerPage.tsx";
-import { useStartRound } from "@/features/game-process/api/useStartRound.ts";
 
 type JoinData = {
   role: Omit<Role, 'host'>;
@@ -16,8 +15,6 @@ export const SelectRolePage = () => {
   const { gameId } = useParams<{gameId : string}>();
   const [joinData, setJoinData] = useState<JoinData | null>(null);
   const { data : checkRoleResponse } = useCheckRole(gameId!)
-
-  useStartRound(gameId!);
 
   useEffect(() => {
     if (checkRoleResponse) {
@@ -39,8 +36,8 @@ export const SelectRolePage = () => {
   }
 
   if (joinData.role === "viewer") {
-    return <WaitingRoomViewerPage />;
+    return <ViewerPage />;
   }
 
-  return <WaitingRoomPlayerPage teamName={joinData.teamName!} />;
+  return <PlayerPage teamName={joinData.teamName!} />;
 };

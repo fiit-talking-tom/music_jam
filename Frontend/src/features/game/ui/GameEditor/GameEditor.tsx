@@ -77,6 +77,7 @@ const GameForm = ({
   });
 
   const onSubmit = (data: GameFormValues) => {
+    console.log(data);
     onSave({
       id: gameId,
       packId: data.packId,

@@ -4,8 +4,8 @@ using MusicJam.Studio.Requests.Packs;
 using MusicJam.Studio.Services.PacksService;
 using Tests.FunctionalTests.Fixtures;
 using DbPack = MusicJam.Studio.Infrastructure.Entities.Pack;
-using DomainPack = Shared.CommonModels.Packs.Pack;
-using Round = Shared.CommonModels.Packs.Round;
+using DomainPack = MusicJam.Studio.Models.Packs.Pack;
+using Round = MusicJam.Studio.Models.Packs.Round;
 
 namespace Tests.FunctionalTests.Tests.PacksServiceTests;
 

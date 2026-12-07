@@ -59,13 +59,11 @@ export const packsHandlers = [
     );
   }),
 
-  http.get('/api/packs/:id/edit', async () => {
+  http.get('/api/packs/:id/edit', async ({ params }) => {
     await delay(100);
-    const pack = packs.find((p) => p.packId === "1");
+    const pack = packs.find((p) => p.packId === params.id);
     if (!pack) return new HttpResponse(null, { status: 404 });
-    const rounds = pack.rounds.map((round) => (round.name))
-
-    return HttpResponse.json<string[]>(rounds);
+    return HttpResponse.json<PackDto>(pack);
   }),
 
   http.patch('/api/packs/:id', async ({ params, request }) => {

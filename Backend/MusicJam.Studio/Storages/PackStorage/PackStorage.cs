@@ -3,8 +3,8 @@ using MusicJam.Studio.Infrastructure.Data;
 using MusicJam.Studio.Infrastructure.Entities;
 using MusicJam.Studio.Storages.RoundStorage;
 using DbPack = MusicJam.Studio.Infrastructure.Entities.Pack;
-using Pack = Shared.CommonModels.Packs.Pack;
-using Round = Shared.CommonModels.Packs.Round;
+using Pack = MusicJam.Studio.Models.Packs.Pack;
+using Round = MusicJam.Studio.Models.Packs.Round;
 
 namespace MusicJam.Studio.Storages.PackStorage;
 

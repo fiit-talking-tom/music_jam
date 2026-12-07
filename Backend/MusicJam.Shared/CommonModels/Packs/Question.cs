@@ -1,6 +1,6 @@
 ﻿using MusicJam.Studio.Models.Tracks;
 
-namespace Shared.CommonModels.Packs;
+namespace MusicJam.Studio.Models.Packs;
 
 public class Question
 {

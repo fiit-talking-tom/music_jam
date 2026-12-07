@@ -4,7 +4,6 @@ import type { GameDto } from "@/entities/game";
 import { games } from "@/app/mocks/data/games.ts";
 import { packs } from "@/app/mocks/data/packs.ts";
 import { gameRequestSchema } from "@/features/game";
-import type { PackDto } from "@/entities/pack";
 
 export const gamesHandlers = [
   http.get('/api/games', async ({ request }) => {
@@ -16,18 +15,6 @@ export const gamesHandlers = [
     const game = games.find((p) => p.gameId === params.id);
     if (!game) return new HttpResponse(null, { status: 404 });
     return HttpResponse.json<GameDto>(game);
-  }),
-  http.get('/api/runtime/games/:id/pack', async () => {
-    await delay(100);
-    const pack = packs.find((p) => p.packId === "1");
-    if (!pack) return new HttpResponse(null, { status: 404 });
-    return HttpResponse.json<PackDto>(pack);
-  }),
-  http.get('/api/runtime/games/:id/rounds', async () => {
-    await delay(100);
-    const pack = packs.find((p) => p.packId === "1");
-    if (!pack) return new HttpResponse(null, { status: 404 });
-    return HttpResponse.json<PackDto>(pack);
   }),
   http.patch('/api/games/:id', async ({ params, request }) => {
     const id = params.id as string;
