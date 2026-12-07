@@ -50,10 +50,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
-    </ItemGroup>
-
-    <ItemGroup>
       <Folder Include="Responses\Packs\" />
     </ItemGroup>
 
