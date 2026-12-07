@@ -15,7 +15,7 @@ export const useUpsertPack = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: packKeys.detail(id) });
       packCache.invalidateAll(queryClient);
-      navigate('/packs');
+      navigate('/account');
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   })
