@@ -16,8 +16,7 @@ public sealed class WaitingRoomService(
     public async Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding)
     {
         logger.LogInformation(
-            "Start processing join game. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}, ConnectionId: {ConnectionId}",
-            binding.SessionId,
+            "Start processing join game. GameId: {GameId}, Role: {Role}, ConnectionId: {ConnectionId}",
             binding.GameId,
             binding.Role,
             binding.Connections.First());
@@ -38,8 +37,7 @@ public sealed class WaitingRoomService(
         if (IsAlreadyInRoom(binding, existingBinding))
         {
             logger.LogWarning(
-                "User already in room. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}",
-                binding.SessionId,
+                "User already in room. GameId: {GameId}, Role: {Role}",
                 binding.GameId,
                 binding.Role);
 
@@ -73,8 +71,7 @@ public sealed class WaitingRoomService(
         }
 
         logger.LogInformation(
-            "Join finished successfully. SessionId: {SessionId}",
-            binding.SessionId);
+            "Join finished successfully");
 
         return joinResponse;
     }
@@ -167,8 +164,8 @@ public sealed class WaitingRoomService(
 
     public async Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
-        logger.LogInformation("LeaveTeam: Проверка GameId. Получен GameId: {GameId}, SessionId: {SessionId}, Role: {Role}", 
-            teamBinding.GameId, teamBinding.SessionId, teamBinding.Role);
+        logger.LogInformation("LeaveTeam: Проверка GameId. Получен GameId: {GameId}, Role: {Role}", 
+            teamBinding.GameId, teamBinding.Role);
         if (teamBinding.Role != Role.Player)
         {
             return WaitingRoomError.NotYourTeam;
@@ -210,9 +207,8 @@ public sealed class WaitingRoomService(
         await bindingsStorage.AddOrUpdate(binding);
 
         logger.LogInformation(
-            "Delete binding. ConnectionId: {ConnectionId}, SessionId: {SessionId}",
-            connectionId,
-            binding.SessionId);
+            "Delete binding. ConnectionId: {ConnectionId}",
+            connectionId);
 
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
