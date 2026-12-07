@@ -10,6 +10,7 @@ using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Middlewares;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
+using MusicJam.Runtime.Services.PlayingRoomService;
 using MusicJam.Runtime.Services.UsersService;
 using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
@@ -79,6 +80,12 @@ public class Startup(IConfiguration configuration)
         services.AddScoped<IUsersService, UsersService>();
         services.AddScoped<IInvitesService, InvitesService>();
         services.Decorate<IInvitesService, InvitesServiceLoggerDecorator>();
+        
+        services.AddScoped<IPlayingRoomService, PlayingRoomService>();
+        services.Decorate<IPlayingRoomService, PlayingRoomServiceLoggerDecorator>();
+
+        services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
+        services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
 
         services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
         services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));

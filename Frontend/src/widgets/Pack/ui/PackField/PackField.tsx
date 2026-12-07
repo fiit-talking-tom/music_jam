@@ -38,7 +38,7 @@ const PackField = () => {
                 const isActive = index === draft.roundIndex;
                 const isEditing = index === editingIndex;
                 return (
-                  <div>
+                  <div key={index} className={styles.roundItem}>
                     {isEditing ? (
                       <InlineInput
                         label="Название раунда"
@@ -53,7 +53,6 @@ const PackField = () => {
                       />
                     ) : (
                       <div
-                        key={index}
                         className={clsx(styles.roundTab, isActive && styles.roundTabActive)}
                       >
                         <img src="/Edit.svg" alt="Переименовать раунд" onClick={() => setEditingIndex(index)}/>

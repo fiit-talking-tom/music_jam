@@ -1,10 +1,11 @@
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.AddToGame;
+using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using Shared;
-using WaitingRoomError = MusicJam.Runtime.Services.WaitingRoomService.IWaitingRoomService.WaitingRoomError;
 
 namespace MusicJam.Runtime.Services.WaitingRoomService;
 
@@ -13,7 +14,7 @@ public sealed class WaitingRoomService(
     IBindingsStorage bindingsStorage,
     ILogger<WaitingRoomService> logger) : IWaitingRoomService
 {
-    public async Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding)
+    public async Task<Result<JoinResponse, IHubService.HubError>> Join(Binding binding)
     {
         logger.LogInformation(
             "Start processing join game. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}, ConnectionId: {ConnectionId}",
@@ -31,9 +32,10 @@ public sealed class WaitingRoomService(
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
         {
-            return WaitingRoomError.GameNotFound;
+            return IHubService.HubError.GameNotFound;
         }
-
+        game.Logs.Add($"Команда {binding.TeamName} присоединилась к игре");
+        
         var existingBinding = await bindingsStorage.GetBinding(binding.SessionId);
         if (IsAlreadyInRoom(binding, existingBinding))
         {
@@ -43,7 +45,7 @@ public sealed class WaitingRoomService(
                 binding.GameId,
                 binding.Role);
 
-            return WaitingRoomError.AlreadyInRoom;
+            return IHubService.HubError.AlreadyInRoom;
         }
 
         binding.Connections =
@@ -79,11 +81,11 @@ public sealed class WaitingRoomService(
         return joinResponse;
     }
 
-    private static Result<JoinResponse, WaitingRoomError> JoinAsHost(Game game, Binding binding)
+    private static Result<JoinResponse, IHubService.HubError> JoinAsHost(Game game, Binding binding)
     {
         if (binding.UserId != game.HostId)
         {
-            return WaitingRoomError.NotHost;
+            return IHubService.HubError.NotHost;
         }
 
         lock (game.Lock)
@@ -98,7 +100,7 @@ public sealed class WaitingRoomService(
         };
     }
 
-    private static Result<JoinResponse, WaitingRoomError> JoinAsViewer(Game game, Binding binding)
+    private static Result<JoinResponse, IHubService.HubError> JoinAsViewer(Game game, Binding binding)
     {
         lock (game.Lock)
         {
@@ -112,7 +114,7 @@ public sealed class WaitingRoomService(
         };
     }
 
-    private static Result<JoinResponse, WaitingRoomError> JoinAsPlayer(Game game, Binding binding)
+    private static Result<JoinResponse, IHubService.HubError> JoinAsPlayer(Game game, Binding binding)
     {
         lock (game.Lock)
         {
@@ -133,7 +135,7 @@ public sealed class WaitingRoomService(
 
             if (game.State != GameState.Pending)
             {
-                return WaitingRoomError.GameAlreadyStarted;
+                return IHubService.HubError.GameAlreadyStarted;
             }
 
             var name = binding.TeamName?.Trim();
@@ -165,26 +167,26 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
+    public async Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
         if (teamBinding.Role != Role.Player)
         {
-            return WaitingRoomError.NotYourTeam;
+            return IHubService.HubError.NotYourTeam;
         }
 
         var game = await gameStorage.Get(teamBinding.GameId);
         if (game is null)
         {
-            return WaitingRoomError.GameNotFound;
+            return IHubService.HubError.GameNotFound;
         }
 
         lock (game.Lock)
         {
             if (!game.Teams.TryGetValue(teamId, out var team) || team.SessionId != teamBinding.SessionId)
             {
-                return WaitingRoomError.NotYourTeam;
+                return IHubService.HubError.NotYourTeam;
             }
-
+            game.Logs.Add($"Команда {teamBinding.TeamName} ушла из игре");
             game.Teams.Remove(teamId);
             logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
@@ -240,20 +242,20 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
+    public async Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId)
     {
         logger.LogInformation("Start kick team. TeamId: {TeamId}", teamId);
 
         if (!hostBinding.IsHost())
         {
             logger.LogWarning("Forbidden to kick team: you are not host");
-            return WaitingRoomError.Forbidden;
+            return IHubService.HubError.Forbidden;
         }
 
         var game = await gameStorage.Get(hostBinding.GameId);
         if (game is null)
         {
-            return WaitingRoomError.GameNotFound;
+            return IHubService.HubError.GameNotFound;
         }
 
         Team kickedTeam;
@@ -261,7 +263,7 @@ public sealed class WaitingRoomService(
         {
             if (!game.Teams.TryGetValue(teamId, out var team))
             {
-                return WaitingRoomError.TeamNotFound;
+                return IHubService.HubError.TeamNotFound;
             }
 
             kickedTeam = team;
@@ -270,7 +272,7 @@ public sealed class WaitingRoomService(
         var teamBinding = await bindingsStorage.GetBinding(kickedTeam.SessionId);
         if (teamBinding is null)
         {
-            return WaitingRoomError.TeamBindingNotFound;
+            return IHubService.HubError.TeamBindingNotFound;
         }
 
         await LeaveTeam(teamBinding, teamId);
@@ -280,35 +282,35 @@ public sealed class WaitingRoomService(
         return teamBinding;
     }
 
-    private static Result<WaitingRoomError> ValidateTeamName(string? name, Game game)
+    private static Result<IHubService.HubError> ValidateTeamName(string? name, Game game)
     {
         if (string.IsNullOrEmpty(name))
         {
-            return WaitingRoomError.EmptyName;
+            return IHubService.HubError.EmptyName;
         }
 
         if (name.Length > IWaitingRoomService.MaxTeamNameLength)
         {
-            return WaitingRoomError.LongName;
+            return IHubService.HubError.LongName;
         }
 
         if (game.Teams.Values.Any(t => string.Equals(t.TeamName, name, StringComparison.OrdinalIgnoreCase)))
         {
-            return WaitingRoomError.NameTaken;
+            return IHubService.HubError.NameTaken;
         }
 
-        return Result<WaitingRoomError>.Success();
+        return Result<IHubService.HubError>.Success();
     }
 
     // todo дописать прочие проверки на корректность биндинга
-    private static Result<WaitingRoomError> ValidateBinding(Binding binding)
+    private static Result<IHubService.HubError> ValidateBinding(Binding binding)
     {
         if (!Enum.IsDefined(binding.Role))
         {
-            return WaitingRoomError.InvalidRole;
+            return IHubService.HubError.InvalidRole;
         }
 
-        return Result<WaitingRoomError>.Success();
+        return Result<IHubService.HubError>.Success();
     }
 
     private static bool IsAlreadyInRoom(Binding binding, Binding? existingBinding)

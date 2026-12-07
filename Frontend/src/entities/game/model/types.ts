@@ -30,3 +30,38 @@ export type GameInviteInfo = {
 export type BackUrlResponse = {
   backUrl : string;
 }
+
+export type CellStatus = 'played' | 'active' | 'hidden'
+
+export type CellState = {
+  questionId : string;
+  category : string;
+  cost : number;
+  correctAnswer : string | null;
+  state : CellStatus;
+}
+
+export type RoundState = {
+  name: string
+  categories : string[]
+  costs : number[]
+  questions : CellState[][]
+}
+
+export type GameState = {
+  blocked: string[];
+  playedRounds: number[];
+  rounds: RoundState[];
+}
+
+export type CellStateDto = Omit<CellState, 'state'> & {
+  state: boolean;
+};
+
+export type RoundStateDto = Omit<RoundState, 'questions'> & {
+  questions: CellStateDto[][];
+};
+
+export type GameStateDto = Omit<GameState, 'rounds'> & {
+  rounds: RoundStateDto[];
+};

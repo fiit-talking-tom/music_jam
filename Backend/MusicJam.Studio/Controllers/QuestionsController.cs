@@ -7,6 +7,8 @@ using MusicJam.Studio.Requests.Questions;
 using MusicJam.Studio.Responses.Questions;
 using MusicJam.Studio.Services.QuestionsService;
 using Shared.Auth;
+using Shared.CommonModels.Packs;
+using Shared.Errors;
 using Shared.Errors;
 
 namespace MusicJam.Studio.Controllers;
@@ -57,6 +59,7 @@ public class QuestionsController(
             new { questionId = question.Id },
             question);
     }
+
 
     [HttpDelete("{questionId:guid}")]
     [ProducesResponseType(typeof(Question), StatusCodes.Status204NoContent)]
@@ -111,6 +114,7 @@ public class QuestionsController(
 
         return Ok(question);
     }
+
 
     [HttpGet("{questionId:guid}/answer-track")]
     [ProducesResponseType(StatusCodes.Status200OK)]

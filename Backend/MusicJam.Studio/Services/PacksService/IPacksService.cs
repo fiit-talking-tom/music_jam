@@ -2,6 +2,8 @@
 using MusicJam.Studio.Requests.Packs;
 using MusicJam.Studio.Responses.Packs;
 using Shared;
+using Shared.CommonModels.Packs;
+using Shared.Responses;
 
 namespace MusicJam.Studio.Services.PacksService;
 

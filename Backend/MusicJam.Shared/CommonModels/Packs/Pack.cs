@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Models.Packs;
+﻿namespace Shared.CommonModels.Packs;
 
 public class Pack
 {

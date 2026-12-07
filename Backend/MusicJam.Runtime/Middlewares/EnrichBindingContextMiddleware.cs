@@ -14,7 +14,6 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
         {
             context.Features.Set(binding);
         }
-
         await next(context);
     }
 }
