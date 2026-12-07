@@ -1,4 +1,4 @@
-using System.Buffers;
+﻿using System.Buffers;
 using System.Text.Json.Serialization;
 using Amazon.S3;
 using Microsoft.AspNetCore.Mvc.Formatters;
@@ -41,7 +41,6 @@ public static class ServiceCollectionExtensions
             .AddScoped<IAuthService, AuthService>()
             .Decorate<IAuthService, AuthServiceLoggingDecorator>()
             .AddScoped<ITokensService, TokensService>()
-            .Decorate<ITokensService, TokenServiceLoggingDecorator>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .Decorate<IQuestionsService, QuestionServiceLoggingDecorator>()
             .AddScoped<IPacksService, PacksService>()

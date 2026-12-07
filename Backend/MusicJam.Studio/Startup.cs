@@ -11,6 +11,7 @@ using Elastic.Transport;
 using MusicJam.Studio.Infrastructure.Data;
 using Serilog;
 using Shared.Auth;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio;
 
@@ -80,7 +81,7 @@ public class Startup(
         {
             lc.Enrich.FromLogContext()
                 .Enrich.WithProperty("Environment", env.EnvironmentName)
-                .Enrich.WithProperty("Service", "MusicJam.Studio")
+                .Enrich.WithProperty("Service", StudioActivitySource.Name)
                 .ReadFrom.Configuration(configuration);
 
             if (!string.IsNullOrEmpty(elasticUrl))

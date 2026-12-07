@@ -13,6 +13,7 @@ using MusicJam.Runtime.Middlewares;
 using Serilog;
 using Shared;
 using Shared.Auth;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime;
 
@@ -114,7 +115,7 @@ public class Startup(
         {
             lc.Enrich.FromLogContext()
                 .Enrich.WithProperty("Environment", env.EnvironmentName)
-                .Enrich.WithProperty("Service", "MusicJam.Runtime")
+                .Enrich.WithProperty("Service", RuntimeActivitySource.Name)
                 .ReadFrom.Configuration(configuration);
 
             if (!string.IsNullOrEmpty(elasticUrl))

@@ -13,7 +13,7 @@ internal class PacksServiceLoggingDecorator(
 {
     public async Task<Result<ShortPackResponse[], IPacksService.PackError>> GetShortPacks(Guid userId, GetPackRequest query)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.GetShortPacks");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.GetShortPacks}");
         activity?.SetTag("user.id", userId);
         
         logger.LogInformation(
@@ -41,7 +41,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<PackCardResponse[], IPacksService.PackError>> GetPackCards(Guid userId, GetPackRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.GetPackCards");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.GetPackCards}");
         activity?.SetTag("user.id", userId);
         
         logger.LogInformation(
@@ -70,7 +70,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<EditPackResponse, IPacksService.PackError>> GetEditPack(Guid userId, Guid packId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.GetEditPack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.GetEditPack}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("pack.id", packId);
 
@@ -103,7 +103,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<Pack, IPacksService.PackError>> GetPack(Guid userId, Guid packId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.GetPack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.GetPack}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("pack.id", packId);
         
@@ -136,7 +136,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<Pack, IPacksService.PackError>> Create(Guid userId, CreatePackRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.Create");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.Create}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("pack.id", request.PackId);
         
@@ -169,7 +169,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<Pack, IPacksService.PackError>> Update(Guid userId, Guid packId, UpdatePackRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.Update");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.Update}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("pack.id", packId);
 
@@ -202,7 +202,7 @@ internal class PacksServiceLoggingDecorator(
 
     public async Task<Result<bool, IPacksService.PackError>> Delete(Guid userId, Guid packId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("PacksService.Delete");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.PackServiceActivity.Delete}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("pack.id", packId);
         

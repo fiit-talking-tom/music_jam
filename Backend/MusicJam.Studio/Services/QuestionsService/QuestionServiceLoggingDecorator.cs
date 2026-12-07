@@ -15,7 +15,7 @@ public class QuestionServiceLoggingDecorator(
 {
     public async Task<Result<QuestionCardResponse[], IQuestionsService.QuestionError>> GetQuestions(Guid userId, GetQuestionsRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.GetQuestions");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.GetQuestions}");
         activity?.SetTag("user.id", userId);
         
         logger.LogInformation(
@@ -44,7 +44,7 @@ public class QuestionServiceLoggingDecorator(
 
     public async Task<Result<Question, IQuestionsService.QuestionError>> Create(Guid userId, CreateQuestionRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.Create");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.GetQuestions}");
         activity?.SetTag("user.id", userId);
         
         logger.LogInformation(
