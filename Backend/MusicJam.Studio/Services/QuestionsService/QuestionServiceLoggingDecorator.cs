@@ -73,7 +73,7 @@ public class QuestionServiceLoggingDecorator(
 
     public async Task<Result<Question, IQuestionsService.QuestionError>> Get(Guid userId, Guid questionId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.Get");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.Get}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("question.id", questionId);
         
@@ -107,7 +107,7 @@ public class QuestionServiceLoggingDecorator(
 
     public async Task<Result<Guid, IQuestionsService.QuestionError>> Delete(Guid userId, Guid questionId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.Delete");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.Delete}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("question.id", questionId);
         
@@ -141,7 +141,7 @@ public class QuestionServiceLoggingDecorator(
 
     public async Task<Result<Question, IQuestionsService.QuestionError>> Update(Guid userId, Guid questionId, PatchMode mode, UpdateQuestionRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.Update");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.Update}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("question.id", questionId);
         
@@ -178,7 +178,7 @@ public class QuestionServiceLoggingDecorator(
 
     public async Task<Result<TrackResponse, IQuestionsService.QuestionError>> GetTrack(Guid userId, Guid questionId, TrackType trackType, long? start, long? end)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("QuestionService.GetTrack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.QuestionServiceActivity.GetTrack}");
         activity?.SetTag("user.id", userId);
         activity?.SetTag("question.id", questionId);
         

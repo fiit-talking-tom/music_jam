@@ -13,7 +13,7 @@ internal class AuthServiceLoggingDecorator(
 {
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Login(LoginRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AuthService.Login");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AuthServiceActivity.Login}");
         
         logger.LogInformation(
             "Start login user with email = {Email}",
@@ -40,7 +40,7 @@ internal class AuthServiceLoggingDecorator(
 
     public async Task<Result<AuthTokens, IAuthService.AuthError>> Register(RegisterRequest request)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AuthService.Register");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AuthServiceActivity.Register}");
         
         logger.LogInformation(
             "Start register user with email = {Email}",

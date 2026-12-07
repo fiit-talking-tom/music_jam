@@ -32,5 +32,34 @@ public static class StudioActivitySource
             public const string Update = "Update";
             public const string GetTrack = "GetTrack";
         }
+        
+        public static class AuthServiceActivity
+        {
+            public const string ActivityName = "AuthService";
+            public const string Login = "Login";
+            public const string Register = "Register";
+        }
+        
+        public static class TrackServiceActivity
+        {
+            public const string ActivityName = "TracksService";
+            public const string UploadTrack = "UploadTrack";
+            public const string DeleteTrack = "DeleteTrack";
+            public const string GetTrackSize = "GetTrackSize";
+            public const string GetTrack = "GetTrack";
+            public const string GetTrackRange = "GetTrackRange";
+
+        }
+        
+        public static class AgreementServiceActivity
+        {
+            public const string ActivityName = "AgreementsService";
+            public const string CreateUserAgreementAcceptance = "CreateUserAgreementAcceptance";
+            public const string CreateUserAgreementAcceptances = "CreateUserAgreementAcceptances";
+            public const string GetActiveUserAgreementAcceptance = "GetActiveUserAgreementAcceptance";
+            public const string GetTrack = "GetTrack";
+            public const string GetTrackRange = "GetTrackRange";
+
+        }
     }
 }

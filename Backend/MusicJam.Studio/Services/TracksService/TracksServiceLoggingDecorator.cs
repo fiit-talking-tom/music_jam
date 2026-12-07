@@ -12,7 +12,7 @@ public class TracksServiceLoggingDecorator(
 {
     public async Task<Result<Track, ITracksService.TrackError>> UploadTrack(IFormFile file, Guid? trackId = null, CancellationToken cancellationToken = default)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("TracksService.UploadTrack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Activity.TrackServiceActivity.ActivityName}.{StudioActivitySource.Activity.TrackServiceActivity.UploadTrack}");
         activity?.SetTag("track.id", trackId);
         
         logger.LogInformation(
@@ -41,7 +41,7 @@ public class TracksServiceLoggingDecorator(
 
     public async Task<Result<ITracksService.TrackError>> DeleteTrack(Guid trackId, CancellationToken cancellationToken = default)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("TracksService.DeleteTrack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Activity.TrackServiceActivity.ActivityName}.{StudioActivitySource.Activity.TrackServiceActivity.DeleteTrack}");
         activity?.SetTag("track.id", trackId);
         
         logger.LogInformation(
@@ -69,7 +69,7 @@ public class TracksServiceLoggingDecorator(
 
     public async Task<Result<long, ITracksService.TrackError>> GetTrackSize(Guid trackId, CancellationToken cancellationToken = default)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("TracksService.GetTrackSize");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Activity.TrackServiceActivity.ActivityName}.{StudioActivitySource.Activity.TrackServiceActivity.GetTrackSize}");
         activity?.SetTag("track.id", trackId);
         
         logger.LogInformation(
@@ -98,7 +98,7 @@ public class TracksServiceLoggingDecorator(
 
     public async Task<Result<GetObjectResponse, ITracksService.TrackError>> GetTrack(Guid trackId, CancellationToken cancellationToken = default)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("TracksService.GetTrack");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Activity.TrackServiceActivity.ActivityName}.{StudioActivitySource.Activity.TrackServiceActivity.GetTrack}");
         activity?.SetTag("track.id", trackId);
         
         logger.LogInformation(
@@ -126,7 +126,7 @@ public class TracksServiceLoggingDecorator(
 
     public async Task<Result<GetObjectResponse, ITracksService.TrackError>> GetTrackRange(Guid trackId, long start, long end, CancellationToken cancellationToken = default)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("TracksService.GetTrackRange");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Activity.TrackServiceActivity.ActivityName}.{StudioActivitySource.Activity.TrackServiceActivity.GetTrackRange}");
         activity?.SetTag("track.id", trackId);
         
         logger.LogInformation(
