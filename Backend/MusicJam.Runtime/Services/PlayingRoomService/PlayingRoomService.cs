@@ -184,13 +184,22 @@ public class PlayingRoomService(
         {
             return IHubService.HubError.RoundNotFound;
         }
-        
-        game.Pack.Rounds[nextRound].State = true;
-        return new StartRoundResponse()
+        await game.SyncLock.WaitAsync();
+
+        try
         {
-            GameId = gameId,
-            RoundIdx = nextRound
-        };
+            game.Pack.Rounds[nextRound].State = true;
+
+            return new StartRoundResponse()
+            {
+                GameId = gameId,
+                RoundIdx = nextRound
+            };
+        }
+        finally
+        {
+            game.SyncLock.Release();
+        }
     }
 
     public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)

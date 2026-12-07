@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
-using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Responses.AddToGame;
 using Shared.Auth;
 
