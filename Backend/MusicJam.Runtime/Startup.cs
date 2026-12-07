@@ -123,7 +123,7 @@ public class Startup(
                     {
                         opts.DataStream =
                             new DataStreamName("logs", "musicjam", env.EnvironmentName.ToLowerInvariant());
-                        opts.BootstrapMethod = BootstrapMethod.Failure;
+                        opts.BootstrapMethod = BootstrapMethod.Silent;
                         opts.ConfigureChannel = channelOpts =>
                         {
                             channelOpts.BufferOptions = new BufferOptions

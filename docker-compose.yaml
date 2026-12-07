@@ -27,6 +27,11 @@ services:
         condition: service_started
       musicjam-runtime:
         condition: service_started
+    environment:
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
     networks:
       - shared
       - default
@@ -48,6 +53,10 @@ services:
       ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
       ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
       ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
     networks:
       - shared
       - default

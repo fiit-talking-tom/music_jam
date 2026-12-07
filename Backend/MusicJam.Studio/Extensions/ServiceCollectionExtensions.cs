@@ -98,6 +98,7 @@ public static class ServiceCollectionExtensions
     
     public static IServiceCollection AddTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
+        var jaegerEndpoint = configuration["Jaeger:Endpoint"];
         services.AddOpenTelemetry()
             .ConfigureResource(r => r.AddService("MusicJam.Studio"))
             .WithTracing(tracing =>
@@ -106,12 +107,15 @@ public static class ServiceCollectionExtensions
                     .AddAspNetCoreInstrumentation()
                     .AddSource(StudioActivitySource.Name)
                     .AddSource("Npgsql")
-                    .AddHttpClientInstrumentation()
-                    .AddOtlpExporter(options =>
+                    .AddHttpClientInstrumentation();
+                if (!string.IsNullOrWhiteSpace(jaegerEndpoint))
+                {
+                    tracing.AddOtlpExporter(options =>
                     {
-                        options.Endpoint = new Uri(configuration["Jaeger:Endpoint"]);
+                        options.Endpoint = new Uri(jaegerEndpoint);
                         options.Protocol = OtlpExportProtocol.HttpProtobuf;
                     });
+                }
             })
             .WithMetrics(metrics => metrics
                 .AddPrometheusExporter()

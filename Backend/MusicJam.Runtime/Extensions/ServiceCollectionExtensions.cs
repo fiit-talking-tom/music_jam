@@ -47,6 +47,8 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
+        var jaegerEndpoint = configuration["Jaeger:Endpoint"];
+        
         services.AddOpenTelemetry()
             .ConfigureResource(r => r.AddService("MusicJam.Runtime"))
             .WithTracing(tracing =>
@@ -54,12 +56,15 @@ public static class ServiceCollectionExtensions
                 tracing
                     .AddAspNetCoreInstrumentation()
                     .AddSource(RuntimeActivitySource.Name)
-                    .AddHttpClientInstrumentation()
-                    .AddOtlpExporter(options =>
+                    .AddHttpClientInstrumentation();
+                    if (!string.IsNullOrWhiteSpace(jaegerEndpoint))
                     {
-                        options.Endpoint = new Uri(configuration["Jaeger:Endpoint"]);
-                        options.Protocol = OtlpExportProtocol.HttpProtobuf;
-                    });
+                        tracing.AddOtlpExporter(options =>
+                        { 
+                            options.Endpoint = new Uri(jaegerEndpoint); 
+                            options.Protocol = OtlpExportProtocol.HttpProtobuf;
+                        });
+                    }
             })
             .WithMetrics(metrics => metrics
                 .AddPrometheusExporter()
