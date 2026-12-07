@@ -1,0 +1,19 @@
+.page {
+    padding: 1rem var(--page-padding);
+}
+
+.page strong {
+    color : var(--color-primary)
+}
+
+.page table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.page th,
+.page td {
+    border: 1px solid #d1d5db;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+}

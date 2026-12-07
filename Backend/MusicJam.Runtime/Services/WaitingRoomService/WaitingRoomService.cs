@@ -1,3 +1,4 @@
+using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Responses.AddToGame;
@@ -5,7 +6,6 @@ using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using Shared;
-using WaitingRoomError = MusicJam.Runtime.Services.WaitingRoomService.IWaitingRoomService.WaitingRoomError;
 
 namespace MusicJam.Runtime.Services.WaitingRoomService;
 
@@ -66,7 +66,7 @@ public sealed class WaitingRoomService(
             return joinError;
         }
 
-        await bindingsStorage.AddOrUpdate(binding);
+        await bindingsStorage.AddOrUpdate(EnrichBindingWithJoinResponse(binding, joinResponse));
 
         lock (game.Lock)
         {
@@ -167,15 +167,14 @@ public sealed class WaitingRoomService(
         }
     }
 
-    public async Task<Result<IHubService.HubError>> Leave(Guid sessionId, Guid gameId, Guid teamId)
+    public async Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
-        var binding = await bindingsStorage.GetBinding(sessionId);
-        if (binding is null || binding.GameId != gameId || binding.Role != Role.Player)
+        if (teamBinding.Role != Role.Player)
         {
             return IHubService.HubError.NotYourTeam;
         }
 
-        var game = await gameStorage.Get(gameId);
+        var game = await gameStorage.Get(teamBinding.GameId);
         if (game is null)
         {
             return IHubService.HubError.GameNotFound;
@@ -183,18 +182,18 @@ public sealed class WaitingRoomService(
 
         lock (game.Lock)
         {
-            if (!game.Teams.TryGetValue(teamId, out var team) || team.SessionId != sessionId)
+            if (!game.Teams.TryGetValue(teamId, out var team) || team.SessionId != teamBinding.SessionId)
             {
                 return IHubService.HubError.NotYourTeam;
             }
-            game.Logs.Add($"Команда {binding.TeamName} ушла из игре");
+            game.Logs.Add($"Команда {teamBinding.TeamName} ушла из игре");
             game.Teams.Remove(teamId);
             logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
 
-        await bindingsStorage.DeleteBinding(sessionId);
+        await bindingsStorage.DeleteBinding(teamBinding.SessionId);
 
-        return Result<IHubService.HubError>.Success();
+        return teamBinding;
     }
 
     public async Task<DisconnectedTeam?> Disconnect(string connectionId)
@@ -243,6 +242,46 @@ public sealed class WaitingRoomService(
         }
     }
 
+    public async Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId)
+    {
+        logger.LogInformation("Start kick team. TeamId: {TeamId}", teamId);
+
+        if (!hostBinding.IsHost())
+        {
+            logger.LogWarning("Forbidden to kick team: you are not host");
+            return IHubService.HubError.Forbidden;
+        }
+
+        var game = await gameStorage.Get(hostBinding.GameId);
+        if (game is null)
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        Team kickedTeam;
+        lock (game.Lock)
+        {
+            if (!game.Teams.TryGetValue(teamId, out var team))
+            {
+                return IHubService.HubError.TeamNotFound;
+            }
+
+            kickedTeam = team;
+        }
+
+        var teamBinding = await bindingsStorage.GetBinding(kickedTeam.SessionId);
+        if (teamBinding is null)
+        {
+            return IHubService.HubError.TeamBindingNotFound;
+        }
+
+        await LeaveTeam(teamBinding, teamId);
+
+        logger.LogInformation("Team has been kicked. TeamId: {TeamId}", kickedTeam.TeamId);
+
+        return teamBinding;
+    }
+
     private static Result<IHubService.HubError> ValidateTeamName(string? name, Game game)
     {
         if (string.IsNullOrEmpty(name))
@@ -289,5 +328,13 @@ public sealed class WaitingRoomService(
 
         // если почему-то совпали id соединений (хотя, по идее, не должны)
         return existingBinding.Connections.Contains(binding.Connections.First());
+    }
+
+    private static Binding EnrichBindingWithJoinResponse(Binding existingBinding, JoinResponse joinResponse)
+    {
+        return existingBinding with
+        {
+            TeamId = joinResponse.TeamId
+        }; 
     }
 }

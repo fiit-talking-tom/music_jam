@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Runtime.Clients.StudioClient;
 using MusicJam.Runtime.Factories.HubErrorFactory;
@@ -15,7 +16,6 @@ using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Runtime.Storages.InvitesStorage;
-using MusicJam.Studio.Constants;
 using Shared;
 using Shared.Auth;
 using Shared.Errors;
@@ -68,7 +68,7 @@ public class Startup(IConfiguration configuration)
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
 
-        services.AddSignalR()
+        services.AddSignalR(options => { options.AddFilter<EnrichBindingHubFilter>(); })
             .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
         services.AddSingleton<IGameStorage, GameStorage>();

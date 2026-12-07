@@ -5,6 +5,7 @@ import styles from "./WaitingRoomHostPage.module.css";
 import { Button } from "@/shared/ui/Button/Button.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
+import { useKickTeam } from "@/features/join-game/api/useKickTeam.ts";
 import { useParams } from "react-router-dom";
 import Header from "@/widgets/Header/ui/Header.tsx";
 // import { useNavigate } from "react-router";
@@ -18,6 +19,7 @@ const WaitingRoomHostPage = () => {
   const { startRound } = useStartRound(gameId!);
   useRoundStartedListener(gameId!);
   // const navigate = useNavigate();
+  const { kickTeam } = useKickTeam(gameId!);
 
   useJoinRoom(gameId!, 'host', null);
 
@@ -30,7 +32,7 @@ const WaitingRoomHostPage = () => {
         <div className={styles.content}>
           <GameInfoCard />
 
-          <TeamList teams={teams} />
+          <TeamList teams={teams} onKickTeam={kickTeam} />
 
           <GameCover />
         </div>

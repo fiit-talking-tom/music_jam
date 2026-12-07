@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MusicJam.Studio.Constants;
 using MusicJam.Studio.Extensions;
 using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Models.Tracks;
@@ -29,7 +28,7 @@ public class QuestionsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<QuestionCardResponse[]>> GetQuestions([FromQuery] GetQuestionsRequest request)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await questionsService.GetQuestions(userId, request);
         if (result.TryGetFault(out var error, out var questions))
@@ -47,7 +46,7 @@ public class QuestionsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> CreateQuestion([FromForm] CreateQuestionRequest request)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await questionsService.Create(userId, request);
         if (result.TryGetFault(out var error, out var question))
@@ -69,7 +68,7 @@ public class QuestionsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DeleteQuestion(Guid questionId)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await questionsService.Delete(userId, questionId);
         if (result.TryGetFault(out var error, out _))
@@ -87,7 +86,7 @@ public class QuestionsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PatchQuestion(Guid questionId, [FromForm] UpdateQuestionRequest request)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await questionsService.Update(userId, questionId, PatchMode.PatchCopy, request);
         if (result.TryGetFault(out var error, out _))
@@ -105,7 +104,7 @@ public class QuestionsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetQuestion(Guid questionId)
     {
-        var userId = User.GetUserId();
+        var userId = User.GetUserIdOrThrow();
 
         var result = await questionsService.Get(userId, questionId);
         if (result.TryGetFault(out var error, out var question))
@@ -136,7 +135,7 @@ public class QuestionsController(
         var range = Request.GetTypedHeaders().Range?.Ranges.SingleOrDefault();
 
         var result = await questionsService.GetTrack(
-            User.GetUserId(),
+            User.GetUserIdOrThrow(),
             questionId,
             trackType,
             range?.From,

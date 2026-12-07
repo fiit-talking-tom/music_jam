@@ -27,4 +27,5 @@ public interface IGameClient
     
     Task CloseGame(CloseGameResponse closeGameResponse);
 
+    Task Kicked();
 }

@@ -17,6 +17,8 @@ public interface IHubService
         NameTaken,
         InvalidRole,
         PackNotFound,
-        QuestionAlreadyPlayed
+        QuestionAlreadyPlayed,
+        Forbidden,
+        TeamBindingNotFound
     }
 }
