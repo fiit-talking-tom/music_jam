@@ -41,13 +41,15 @@ public static class ServiceCollectionExtensions
             .AddScoped<IAuthService, AuthService>()
             .Decorate<IAuthService, AuthServiceLoggingDecorator>()
             .AddScoped<ITokensService, TokensService>()
+            .Decorate<ITokensService, TokenServiceLoggingDecorator>()
             .AddScoped<IQuestionsService, QuestionsService>()
             .Decorate<IQuestionsService, QuestionServiceLoggingDecorator>()
             .AddScoped<IPacksService, PacksService>()
             .Decorate<IPacksService, PacksServiceLoggingDecorator>()
             .AddScoped<ITracksService, TracksService>()
             .Decorate<ITracksService, TracksServiceLoggingDecorator>()
-            .AddScoped<IAgreementsService, AgreementsService>();
+            .AddScoped<IAgreementsService, AgreementsService>()
+            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>();
         return services;
     }
 
