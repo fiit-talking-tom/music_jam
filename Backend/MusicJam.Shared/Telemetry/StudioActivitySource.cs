@@ -54,11 +54,11 @@ public static class StudioActivitySource
         public static class AgreementServiceActivity
         {
             public const string ActivityName = "AgreementsService";
+            public const string GetLatestByType = "GetLatestByType";
             public const string CreateUserAgreementAcceptance = "CreateUserAgreementAcceptance";
             public const string CreateUserAgreementAcceptances = "CreateUserAgreementAcceptances";
             public const string GetActiveUserAgreementAcceptance = "GetActiveUserAgreementAcceptance";
-            public const string GetTrack = "GetTrack";
-            public const string GetTrackRange = "GetTrackRange";
+            public const string GetActiveUserAgreementAcceptances = "GetActiveUserAgreementAcceptances";
 
         }
     }

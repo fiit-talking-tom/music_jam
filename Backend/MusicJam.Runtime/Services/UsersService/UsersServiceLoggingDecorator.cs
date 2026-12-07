@@ -11,7 +11,7 @@ public class UsersServiceLoggingDecorator(
 {
     public async Task<Result<CheckRoleResponse?, IUsersService.UserError>> GetRole(Guid gameId, Guid sessionId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("UserService.GetRole");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.UsersServiceActivity.GetRole}");
         activity?.SetTag("game.id", gameId);
         
         logger.LogInformation("GetRole game with gameId = {gameId}",
@@ -34,7 +34,7 @@ public class UsersServiceLoggingDecorator(
 
     public async Task<Result<bool, IUsersService.UserError>> IsHost(Guid gameId, Guid? userId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("UserService.GetRole");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.UsersServiceActivity.IsHost}");
         activity?.SetTag("game.id", gameId);
         
         logger.LogInformation("IsHost game with gameId = {gameId} and person = {userId}",

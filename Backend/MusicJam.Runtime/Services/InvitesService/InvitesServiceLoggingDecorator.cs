@@ -12,7 +12,7 @@ internal class InvitesServiceLoggingDecorator(
 {
     public async Task<GameInvite> CreateInvite(Guid gameId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("InviteService.CreateInvite");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.CreateInvite}");
         activity?.SetTag("game.id", gameId);
         logger.LogInformation(
             "Starting new invite creation. GameId: {GameId}",
@@ -31,7 +31,7 @@ internal class InvitesServiceLoggingDecorator(
 
     public async Task<Result<string, IInvitesService.InviteError>> JoinGameByCode(string code)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("InviteService.JoinGameByCode");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByCode}");
         activity?.SetTag("code", code);
         
         logger.LogInformation(
@@ -60,7 +60,7 @@ internal class InvitesServiceLoggingDecorator(
 
     public async Task<Result<string, IInvitesService.InviteError>> JoinGameByLink(Guid inviteId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("InviteService.JoinGameByLink");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByLink}");
         activity?.SetTag("invite.id", inviteId);
         
         logger.LogInformation(

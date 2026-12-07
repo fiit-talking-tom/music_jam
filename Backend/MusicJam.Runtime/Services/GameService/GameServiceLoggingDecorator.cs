@@ -12,7 +12,7 @@ public class GameServiceLoggingDecorator(
 {
     public async Task<Result<Game, IGameService.GameError>> Create(Guid hostId, Guid packId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("GameService.Create");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.GameServiceActivity.Create}");
         activity?.SetTag("host.id", hostId);
         logger.LogInformation("Create game with packId = {packId} and host = {hostId}",
             packId,
@@ -37,7 +37,7 @@ public class GameServiceLoggingDecorator(
 
     public async Task<Result<Game, IGameService.GameError>> Get(Guid gameId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity("GameService.Get");
+        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.GameServiceActivity.Get}");
         activity?.SetTag("game.id", gameId);
         
         logger.LogInformation("Get game with gameId = {gameId}",

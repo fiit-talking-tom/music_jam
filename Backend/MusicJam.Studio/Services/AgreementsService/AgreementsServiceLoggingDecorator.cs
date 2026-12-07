@@ -11,7 +11,7 @@ public class AgreementsServiceLoggingDecorator(
 {
     public async Task<Result<Agreement, IAgreementsService.AgreementError>> GetLatestByType(AgreementType type)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AgreementService.GetLatestByType");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AgreementServiceActivity.GetLatestByType}");
         
         logger.LogInformation(
             "GetLatestByType with type = {type}",
@@ -36,7 +36,7 @@ public class AgreementsServiceLoggingDecorator(
 
     public async Task<Result<UserAgreementAcceptance, IAgreementsService.AgreementError>> CreateUserAgreementAcceptance(Guid userId, AgreementType type)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AgreementService.CreateUserAgreementAcceptance");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AgreementServiceActivity.CreateUserAgreementAcceptance}");
         
         logger.LogInformation(
             "CreateUserAgreementAcceptance with type = {type} with userId = {userId}",
@@ -65,7 +65,7 @@ public class AgreementsServiceLoggingDecorator(
 
     public async Task<Result<UserAgreementAcceptance[], IAgreementsService.AgreementError>> CreateUserAgreementAcceptances(Guid userId, AgreementType[] types)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AgreementService.CreateUserAgreementAcceptances");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AgreementServiceActivity.CreateUserAgreementAcceptances}");
         
         logger.LogInformation(
             "CreateUserAgreementAcceptances with types with userId = {userId}",
@@ -91,7 +91,7 @@ public class AgreementsServiceLoggingDecorator(
 
     public async Task<Result<UserAgreementAcceptance, IAgreementsService.AgreementError>> GetActiveUserAgreementAcceptance(Guid userId, AgreementType type)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AgreementService.GetActiveUserAgreementAcceptance");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AgreementServiceActivity.GetActiveUserAgreementAcceptance}");
         
         logger.LogInformation(
             "GetActiveUserAgreementAcceptance with types with userId = {userId}",
@@ -117,7 +117,7 @@ public class AgreementsServiceLoggingDecorator(
 
     public async Task<Result<UserAgreementAcceptance[], IAgreementsService.AgreementError>> GetActiveUserAgreementAcceptances(Guid userId)
     {
-        using var activity = StudioActivitySource.Source.StartActivity("AgreementService.GetActiveUserAgreementAcceptances");
+        using var activity = StudioActivitySource.Source.StartActivity($"{StudioActivitySource.Name}.{StudioActivitySource.Activity.AgreementServiceActivity.GetActiveUserAgreementAcceptances}");
         
         logger.LogInformation(
             "GetActiveUserAgreementAcceptances with types with userId = {userId}",

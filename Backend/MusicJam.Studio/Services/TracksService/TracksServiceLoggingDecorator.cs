@@ -32,9 +32,8 @@ public class TracksServiceLoggingDecorator(
         }
 
         logger.LogInformation(
-            "Uploading track trackId = {trackId} finished successfully. Access token = {Token}",
-            trackId,
-            token.Id);
+            "Uploading track trackId = {trackId} finished successfully",
+            trackId);
 
         return trackResult;
     }
