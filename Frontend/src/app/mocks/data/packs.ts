@@ -20,21 +20,6 @@ export const packs : PackDto[] = [
           ]
         ]
       },
-      {
-        name: "Второй",
-        categories: ["Первая"],
-        costs: [101],
-        questions : [
-          [
-            {
-              cost: 100,
-              category : "Первая",
-              correctAnswer: 'Смешарики песня',
-              questionId: "1",
-            }
-          ]
-        ]
-      },
     ]
   }
 ]

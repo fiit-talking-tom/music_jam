@@ -1,15 +1,12 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using MusicJam.Runtime.Factories.HubErrorFactory;
-using MusicJam.Runtime.Services.HubService;
-using MusicJam.Runtime.Services.PlayingRoomService;
 using MusicJam.Runtime.Services.WaitingRoomService;
 
 namespace MusicJam.Runtime.Hubs;
 
 public sealed partial class GameHub(
-    IPlayingRoomService roomService,
     IWaitingRoomService waitingRoomService,
-    IHubErrorFactory<IHubService.HubError> hubErrorFactory) : Hub<IGameClient>
+    IHubErrorFactory<IWaitingRoomService.WaitingRoomError> hubErrorFactory) : Hub<IGameClient>
 {
     public const string Path = "/api/runtime/hub";
 

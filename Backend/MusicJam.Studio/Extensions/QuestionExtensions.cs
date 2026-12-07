@@ -1,7 +1,6 @@
 ﻿using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Models.Tracks;
 using MusicJam.Studio.Responses.Questions;
-using Shared.CommonModels.Packs;
 
 namespace MusicJam.Studio.Extensions;
 

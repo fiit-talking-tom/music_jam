@@ -1,4 +1,4 @@
-using Shared.CommonModels.Packs;
+using MusicJam.Studio.Models.Packs;
 
 namespace MusicJam.Runtime.Models;
 
@@ -16,18 +16,12 @@ public sealed class Game
     public Guid HostSessionId { get; set; }
     public Pack Pack { get; set; }
     public GameState State { get; set; } = GameState.Pending;
-    public List<string> Logs { get; set; } = new();
     public GameInvite Invite { get; set; }
     public object Lock { get; } = new();
-    public SemaphoreSlim SyncLock { get; } = new(1, 1);
 
     public Dictionary<Guid, Team> Teams { get; } = new();
 
     public List<Guid> Viewers { get; } = new();
-
-    public List<Dictionary<string, Dictionary<int, bool>>> FieldState { get; set; } = new();
-
-    public List<Guid> Blocked = new();
 
     public Team? FindTeamBySession(Guid sessionId)
     {

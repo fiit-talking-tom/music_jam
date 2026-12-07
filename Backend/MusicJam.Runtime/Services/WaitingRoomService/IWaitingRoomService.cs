@@ -1,7 +1,5 @@
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
-using MusicJam.Runtime.Responses.AddToGame;
-using MusicJam.Runtime.Services.HubService;
 using Shared;
 
 namespace MusicJam.Runtime.Services.WaitingRoomService;
@@ -10,11 +8,27 @@ public interface IWaitingRoomService
 {
     public const int MaxTeamNameLength = 50;
 
-    Task<Result<JoinResponse, IHubService.HubError>> Join(Binding binding);
+    enum WaitingRoomError
+    {
+        EmptyName,
+        LongName,
+        AlreadyInRoom,
+        NameTaken,
+        NotYourTeam,
+        GameNotFound,
+        GameAlreadyStarted,
+        InvalidRole,
+        NotHost,
+        Forbidden,
+        TeamBindingNotFound,
+        TeamNotFound
+    }
 
-    Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId);
+    Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding);
+
+    Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId);
 
     Task<DisconnectedTeam?> Disconnect(string connectionId);
 
-    Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId);
+    Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId);
 }

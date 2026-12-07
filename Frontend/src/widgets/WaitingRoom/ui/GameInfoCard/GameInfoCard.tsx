@@ -5,7 +5,7 @@ import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const GameInfoCard = () => {
   const { gameId } = useParams<{ gameId: string }>();
-  const { data : inviteInfo, error, isLoading, isError } = useInviteInfoGame(gameId);
+  const { data : inviteInfo, error, isLoading, isError } = useInviteInfoGame(gameId ?? "");
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text);
   };

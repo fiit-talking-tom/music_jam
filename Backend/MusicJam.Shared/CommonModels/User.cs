@@ -1,4 +1,4 @@
-﻿using Shared.CommonModels.Packs;
+﻿using MusicJam.Studio.Models.Packs;
 
 namespace MusicJam.Studio.Models.Users;
 
