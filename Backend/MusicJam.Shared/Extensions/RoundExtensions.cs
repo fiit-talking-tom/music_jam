@@ -115,7 +115,7 @@ public static class RoundExtensions
                             Category = category,
                             Cost = cost,
                             State = fieldState[roundIdx][category][cost],
-                            CorrectAnswer = question?.CorrectAnswer
+                            CorrectAnswer = fieldState[roundIdx][category][cost] ? question?.CorrectAnswer : null,
                         };
                     })
                     .ToList())
