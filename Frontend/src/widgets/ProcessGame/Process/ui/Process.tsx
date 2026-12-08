@@ -112,7 +112,7 @@ const Process = () => {
                 <button
                   type="button"
                   className={styles.closeGame}
-                  onClick={handleCloseGame}
+                  onClick={() => setIsCloseDialogOpen(true)}
                 >
                 <span className={styles.content}>
                   Завершить игру
