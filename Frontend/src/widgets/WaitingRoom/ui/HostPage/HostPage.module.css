@@ -22,3 +22,35 @@
 .content > * {
     min-width: 0;
 }
+
+.teamsAndStart {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+}
+
+.teamsAndStart > button {
+    align-self: flex-end;
+    width: min(100%, 28.25rem);
+    height: 3.75rem;
+    border: 0.03rem solid #bab9d6;
+    border-radius: 1.25rem;
+    background: rgba(50, 199, 106, 0.6);
+    color: #f8f8f8;
+    font-family: "Montserrat", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.teamsAndStart > button:hover:not(:disabled) {
+    background: rgba(50, 199, 106, 0.8);
+}
+
+.teamsAndStart > button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
