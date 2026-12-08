@@ -101,8 +101,6 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
 
   let canStartNextRound = countPlayedQuestions === game.rounds[currentRound].categories.length * game.rounds[currentRound].costs.length;
 
-  const canCloseGame = allRounds.every((_, i) => playedRounds.includes(i));
-
   const isRoundPlayed = (i: number) => playedRounds.includes(i);
   const isSelectedRoundPlayed = isRoundPlayed(selectedRoundIdx);
 
@@ -127,7 +125,6 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     answeringTeam, blockedTeams,
     currentRound, isLiveRoundView,
     canStartNextRound,
-    canCloseGame,
     isRoundLocked, lockedRounds, isSelectedRoundPlayed,
     selectRound,
 

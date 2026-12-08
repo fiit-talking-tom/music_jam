@@ -13,15 +13,15 @@ type ConfirmDialogProps = {
 };
 
 export const ConfirmDialog = ({
-                                open,
-                                title,
-                                description,
-                                confirmText = "Удалить",
-                                cancelText = "Отмена",
-                                isLoading = false,
-                                onConfirm,
-                                onCancel,
-                              }: ConfirmDialogProps) => {
+  open,
+  title,
+  description,
+  confirmText = "Удалить",
+  cancelText = "Отмена",
+  isLoading = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

@@ -25,11 +25,11 @@ export const useGameByCode = (code : string) => {
   })
 }
 
-export const useInviteInfoGame = (gameId?: string) => {
+export const useInviteInfoGame = (gameId?: string, enabled = true) => {
   return useQuery({
     queryKey: ['inviteInfoGame', gameId],
     queryFn: () => gameApi.getInviteInfo(gameId!),
-    enabled: !!gameId,
+    enabled: !!gameId && enabled,
   })
 }
 

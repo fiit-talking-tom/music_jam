@@ -90,39 +90,28 @@
     justify-content: center;
     align-items: flex-end;
     gap: 0.625rem;
-    padding: 1.25rem var(--page-padding);
+    /*padding: 1.25rem var(--page-padding);*/
 }
 
-.nextRound {
-    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.223rem);
-    font-family: 'Montserrat', sans-serif;
-
-    width: 100%;
-    max-width: 16.35em;
-    min-height: 2.5em;
-
-    box-sizing: border-box;
-
-    display: inline-flex;
+.finish {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
-    align-items: center;
-    gap: 0.374em;
-
-    background: rgba(50, 199, 106, 0.6);
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-
-    transition: background 0.2s ease, transform 0.1s ease;
+    align-items: flex-end;
+    gap: 0.625rem;
+    /*padding: 1.25rem var(--page-padding);*/
 }
 
+.nextRound,
 .closeGame {
     font-size: clamp(1rem, 0.9rem + 0.5vw, 1.223rem);
     font-family: 'Montserrat', sans-serif;
 
+    padding: 0 1.5rem;
+
     width: 100%;
-    max-width: 16.35em;
-    min-height: 2.5em;
+    min-height: 3.25rem;
 
     box-sizing: border-box;
 
@@ -131,12 +120,19 @@
     align-items: center;
     gap: 0.374em;
 
-    background: red;
     border: none;
     border-radius: 999px;
     cursor: pointer;
 
     transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.nextRound {
+    background: rgba(50, 199, 106, 0.6);
+}
+
+.closeGame {
+    background: red;
 }
 
 .button:hover:not(:disabled) {
@@ -162,4 +158,12 @@
     font-size: inherit;
     font-weight: 400;
     line-height: 1.2;
+}
+
+.gameOptions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 1.25rem var(--page-padding);
+    gap: 1rem;
 }

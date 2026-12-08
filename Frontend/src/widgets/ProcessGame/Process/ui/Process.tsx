@@ -13,6 +13,7 @@ import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardHost from "@/widgets/ProcessGame/Host/AnswerCardHost/AnswerCardHost.tsx";
 import { useCloseGame } from "@/features/game-process/api/useCloseGame.ts";
 import { useNavigate } from "react-router";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog/ConfirmDialog.tsx";
 
 export type SelectedCell = {
   questionId : string;
@@ -23,13 +24,16 @@ export type SelectedCell = {
 const Process = () => {
   const { gameId } = useParams();
   const navigate = useNavigate();
-  const { selectedRoundIdx, isLiveRoundView, canStartNextRound, canCloseGame, isSelectedRoundPlayed, onStartRound } = usePackViewContext();
+  const { selectedRoundIdx, isLiveRoundView, canStartNextRound, isSelectedRoundPlayed, onStartRound } = usePackViewContext();
   const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
   const [answering, setAnswering] = useState<AnswerResponse | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const { data : question } = useQuestion(selectedCell?.questionId ?? "");
   const { startRound, isLoading } = useStartRound(gameId!);
   const { closeGame } = useCloseGame(gameId!);
+
+  const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const closeModal = () => setAnswering(null);
 
@@ -54,10 +58,15 @@ const Process = () => {
   };
 
   const handleCloseGame = async () => {
-    console.log("Зашел в выход из игры")
-    const res = await closeGame();
-    if (res) navigate("/");
-  }
+    setIsClosing(true);
+    try {
+      const res = await closeGame();
+      if (res) navigate("/");
+    } finally {
+      setIsClosing(false);
+      setIsCloseDialogOpen(false);
+    }
+  };
 
   return (
     <>
@@ -84,33 +93,42 @@ const Process = () => {
           </div>
           <div className={styles.tableAndNextRound}>
             <Table onCellSelect={handleCellSelect} />
-            {(!isLiveRoundView && canStartNextRound && !isSelectedRoundPlayed) && (
-              <div className={styles.wrapper}>
-                <button
-                  type="button"
-                  className={styles.nextRound}
-                  onClick={handleNextRound}
-                  disabled={isLoading}
-                >
+            <div className={styles.gameOptions}>
+              {(!isLiveRoundView && canStartNextRound && !isSelectedRoundPlayed) && (
+                <div className={styles.wrapper}>
+                  <button
+                    type="button"
+                    className={styles.nextRound}
+                    onClick={handleNextRound}
+                    disabled={isLoading}
+                  >
                   <span className={styles.content}>
                     Начать этот раунд
                   </span>
-                </button>
-              </div>
-            )}
-            {(canCloseGame && canStartNextRound) && (
-              <div className={styles.wrapper}>
+                  </button>
+                </div>
+              )}
+              <div className={styles.finish}>
                 <button
                   type="button"
                   className={styles.closeGame}
                   onClick={handleCloseGame}
                 >
-                  <span className={styles.content}>
-                    Завершить игру
-                  </span>
+                <span className={styles.content}>
+                  Завершить игру
+                </span>
                 </button>
               </div>
-            )}
+              <ConfirmDialog
+                open={isCloseDialogOpen}
+                title="Завершить игру?"
+                description="Игра закончится для всех участников. Это действие нельзя отменить."
+                confirmText="Завершить"
+                isLoading={isClosing}
+                onConfirm={handleCloseGame}
+                onCancel={() => setIsCloseDialogOpen(false)}
+              />
+            </div>
           </div>
         </div>
       </div>

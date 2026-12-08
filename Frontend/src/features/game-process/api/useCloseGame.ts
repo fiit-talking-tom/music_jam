@@ -14,7 +14,6 @@ export const useCloseGame = (gameId: string) => {
       toast.error("Нет подключения к серверу");
       return;
     }
-    console.log("Ещё ниже зашел");
     setIsLoading(true);
 
     try {

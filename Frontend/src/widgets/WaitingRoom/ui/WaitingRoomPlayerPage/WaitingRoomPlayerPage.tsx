@@ -10,6 +10,8 @@ import { useNavigate } from "react-router";
 import { useLeaveGame } from "@/features/join-game/api/useLeaveGame.ts";
 import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
 import { useKicked } from "@/features/join-game/api/useKicked.ts";
+import { useInviteInfoGame } from "@/entities/game";
+import { WaitingRoomStatus } from "@/widgets/WaitingRoom/ui/WaitingRoomStatus/WaitingRoomStatus.tsx";
 
 type Props = {
   teamName : string;
@@ -18,9 +20,11 @@ type Props = {
 const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
-  const { teams } = useRoomTeams();
-  const { currentTeam } = useJoinRoom(gameId!, 'player', teamName);
-  const { leaveGame, isLeaving } = useLeaveGame(gameId!, currentTeam?.teamId);
+  const { teams, isReady : teamsReady } = useRoomTeams();
+  const { currentTeam, isJoined } = useJoinRoom(gameId!, 'player', teamName);
+  const { isSuccess: inviteReady, isError: inviteIsError, error: inviteError } =
+    useInviteInfoGame(gameId, isJoined);
+  const { leaveGame, isLeaving } = useLeaveGame(gameId!, currentTeam?.teamId, isJoined);
   useRoundStartedListener(gameId!);
 
   useKicked();
@@ -28,6 +32,18 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const handleLeave = async () => {
     const ok = await leaveGame();
     if (ok) navigate("/");
+  }
+
+  const error = inviteIsError ? inviteError : null;
+  const isReady = isJoined && teamsReady && inviteReady;
+
+  if (error || !isReady) {
+    return (
+      <>
+        <Header />
+        <WaitingRoomStatus error={error} />
+      </>
+    );
   }
 
   return (

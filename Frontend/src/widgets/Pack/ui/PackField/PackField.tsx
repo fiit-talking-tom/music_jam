@@ -8,21 +8,18 @@ import { useState } from "react";
 import { packSchema, useUpsertPack } from "@/features/pack";
 import { DeleteButton } from "@/features/pack/ui/DeleteButton/DeleteButton.tsx";
 import { InlineInput } from "@/shared/ui/InlineInput/InlineInput.tsx";
+import toast from "react-hot-toast";
 
 const PackField = () => {
   const draft  = usePackDraftContext();
-  const [error, setError] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  // Временно, потом будут норм ошибки
-  console.log(error)
 
   const upsert = useUpsertPack();
 
   const onSave = () => {
     const parsed = packSchema.safeParse(draft.pack);
-    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
 
-    setError('');
     upsert.mutate({ id: draft.packId, ...parsed.data });
   };
 
