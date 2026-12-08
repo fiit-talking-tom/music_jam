@@ -34,7 +34,7 @@ const PlayerPage = ({ teamName } : Props) => {
             <button
               type="button"
               className={styles.back}
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/")}
               aria-label="Назад"
             >
               <img src="/BackButton.svg" alt="BackPacks"/>

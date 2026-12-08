@@ -1,5 +1,6 @@
 .item {
-    min-height: 5.125rem;
+    width: 100%;
+    max-width: 30rem;
     padding: 1.125rem;
 
     display: flex;

@@ -5,10 +5,12 @@ import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useKickTeam } from "@/features/join-game/api/useKickTeam.ts";
 import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 
 const HostPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
+  const navigate = useNavigate();
   const { teams } = useRoomTeams();
   const { kickTeam } = useKickTeam(gameId!);
 
@@ -17,7 +19,17 @@ const HostPage = () => {
   return (
     <>
       <main className={styles.container}>
-        <h1>Зал ожидания</h1>
+        <div className={styles.titleGroup}>
+          <button
+            type="button"
+            className={styles.back}
+            onClick={() => navigate("/")}
+            aria-label="Назад"
+          >
+            <img src="/BackButton.svg" alt="BackPacks"/>
+          </button>
+          <h1>Зал ожидания</h1>
+        </div>
 
         <div className={styles.content}>
           <GameInfoCard />
