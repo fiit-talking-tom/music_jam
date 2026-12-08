@@ -51,7 +51,7 @@ const Header = () => {
           ? (
             <div className={styles.authButtons}>
               <button { ...loginBtnSettings}>Войти</button>
-              <button { ...registerBtnSettings}>Зарегестрироваться</button>
+              <button { ...registerBtnSettings}>Зарегистрироваться</button>
             </div>
             )
           : <AccountBadge userName={user!.username}/>
