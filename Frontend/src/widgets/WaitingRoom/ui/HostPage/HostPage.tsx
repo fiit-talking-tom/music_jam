@@ -1,6 +1,5 @@
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
-import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import styles from "./HostPage.module.css";
 import { Button } from "@/shared/ui/Button/Button.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
@@ -25,10 +24,7 @@ const HostPage = () => {
 
         <div className={styles.content}>
           <GameInfoCard />
-
           <TeamList teams={teams} onKickTeam={kickTeam} />
-
-          <GameCover />
         </div>
 
         <Button

@@ -11,87 +11,65 @@ export const GameInfoCard = () => {
   };
 
   if (isLoading) return <section className={styles.card}>Загрузка…</section>;
-  if (isError || !inviteInfo) return <section className={styles.errorInfoGame}><h2>{getErrorMessage(error)}</h2></section>;
+  if (isError || !inviteInfo)
+    return (
+      <section className={styles.errorInfoGame}>
+        <h2>{getErrorMessage(error)}</h2>
+      </section>
+    );
+
+  const playerLink = inviteInfo.inviteLink;
+  const viewerLink = inviteInfo.inviteLink;
 
   return (
     <section className={styles.card}>
       <h2 className={styles.packName}>
-        Название пака
+        {inviteInfo.packName}
       </h2>
 
-      <div className={styles.schedule}>
-        <div className={styles.scheduleItem}>
-          <span>Дата</span>
-          <div className={styles.value}>
-            Дата
-          </div>
+      <div className={styles.codeBlock}>
+        <div className={styles.codeHeader}>
+          <span className={styles.codeLabel}>Код игры:</span>
+          <button
+            type="button"
+            className={styles.copyCode}
+            onClick={() => copy(inviteInfo.inviteCode)}
+            aria-label="Скопировать код игры"
+          >
+            <img src="/Copy.svg" alt="Скопировать код игры"/>
+          </button>
         </div>
+        <div className={styles.inviteCode}>{inviteInfo.inviteCode}</div>
 
-        <div className={styles.scheduleItem}>
-          <span>Время</span>
-          <div className={styles.value}>
-            16.11.2026
-          </div>
+        <h3 className={styles.shareTitle}>Или поделиться ссылкой</h3>
+
+        <div className={styles.shareButtons}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => copy(playerLink)}
+            aria-label="Скопировать ссылку для участника"
+          >
+            <span className={styles.linkButtonText}>Для участника</span>
+            <img src="/Link.svg" alt="Ссылка для участника" />
+          </button>
+
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => copy(viewerLink)}
+            aria-label="Скопировать ссылку для наблюдателя"
+          >
+            <span className={styles.linkButtonText}>Для наблюдателя</span>
+            <img src="/Link.svg" alt="Ссылка для зрителя" />
+          </button>
         </div>
       </div>
-
-      <div className={styles.description}>
-        <h3>Описание игры</h3>
-        <p>Бебебе</p>
-      </div>
-
-      <div className={styles.author}>
-        <img
-          src="/IconAccount.svg"
-          alt="IconAccount"
-        />
-
-        <span>Имя автора</span>
-      </div>
-
       <div className={styles.mode}>
-        <span>Режим игры:</span>
-        <span className={styles.modeValue}>
-          С ведущим
-        </span>
-      </div>
-
-      <div className={styles.invite}>
-        <div className={styles.inviteItem}>
-          <span>Код приглашения</span>
-          <div className={styles.copyField}>
-            <div className={`${styles.value} ${styles.copyValue}`}>
-              {inviteInfo!.inviteCode}
-            </div>
-            <button
-              type="button"
-              className={styles.copyButton}
-              onClick={() => copy(inviteInfo!.inviteCode)}
-              aria-label="Скопировать код приглашения"
-            >
-              Копировать
-            </button>
-          </div>
-        </div>
-
-        <div className={styles.inviteItem}>
-          <span>Ссылка-приглашение</span>
-          <div className={styles.copyField}>
-            <div
-              className={`${styles.value} ${styles.copyValue} ${styles.link}`}
-              title={inviteInfo!.inviteLink}
-            >
-              {inviteInfo!.inviteLink}
-            </div>
-            <button
-              type="button"
-              className={styles.copyButton}
-              onClick={() => copy(inviteInfo!.inviteLink)}
-              aria-label="Скопировать ссылку-приглашение"
-            >
-              Копировать
-            </button>
-          </div>
+        <span className={styles.modeLabel}>Режим игры:</span>
+        <div className={styles.modeValue}>
+          <span className={styles.modeTitle}>С ведущим</span>
+          <span className={styles.modeHint}>Ведущий управляет ходом игры</span>
         </div>
       </div>
     </section>

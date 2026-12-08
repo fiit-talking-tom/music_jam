@@ -8,10 +8,17 @@ interface Props {
 }
 
 export const TeamList = ({ teams, myTeamId, onKickTeam }: Props) => {
+  if (teams.length === 0) {
+    return (
+      <div className={styles.emptyListTeams}>
+        <div className={styles.emptyTitle}>Здесь пока никого нет</div>
+        <p className={styles.emptyText}>Скажите код командам или поделитесь ссылкой</p>
+      </div>
+    )
+  }
   return (
     <section className={styles.container}>
-      <h2>Список команд</h2>
-
+      {/*<h2>Список команд</h2>*/}
       <div className={styles.list}>
         {teams.map((team) => (
           <TeamCard

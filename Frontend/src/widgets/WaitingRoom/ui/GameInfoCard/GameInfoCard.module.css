@@ -1,167 +1,233 @@
 .card {
-    width: 100%;
-    min-height: 27rem;
-    padding: clamp(1.25rem, 3vw, 2.2rem);
-    box-sizing: border-box;
+    --accent: #32c76a;
+    --accent-glow: 57, 227, 122;
+    --text: #ffffff;
+    --text-soft: #f8f8f8;
+    --surface: #333333;
+    --border: #bab9d6;
 
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
+    align-items: flex-start;
+    gap: 1.75rem;
+    width: 100%;
+    max-width: 40rem;
+    padding-right: clamp(1.5rem, 6vw, 6.25rem);
+    border-right: 1px solid var(--border);
 
-    border: 2px solid #bab9d6;
-    border-radius: 1.25rem;
+    color: var(--text);
+    font-family: "Montserrat", sans-serif;
+    font-weight: 400;
 }
 
-.packName,
-.description h3 {
+.card *,
+.card *::before,
+.card *::after {
+    box-sizing: border-box;
+}
+
+.errorInfoGame {
+    composes: card;
+    border-right: 0;
+    padding-right: 0;
+}
+
+/* Название пака */
+.packName {
     margin: 0;
-    color: white;
+    width: 100%;
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 4rem);
+    line-height: 1.2;
     font-weight: 400;
     overflow-wrap: anywhere;
 }
 
-.packName {
-    font-size: 1.25rem;
-}
-
-.schedule {
+/* Код игры */
+.codeBlock {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-}
-
-.scheduleItem {
-    flex: 1 1 8rem;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 0.3125rem;
+    padding: 0.625rem 0;
     min-width: 0;
+}
 
+.codeHeader {
     display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-
-    color: white;
-    font-size: 1rem;
-}
-
-.value {
-    padding: 0.45rem;
-    background: #282828;
-    border-radius: 1.1rem;
-
-    color: white;
-    text-align: center;
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-}
-
-.description {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    color: white;
-}
-
-.description h3 {
+    align-items: flex-start;
+    gap: 0.3125rem;
     font-size: 1.25rem;
+    font-weight: 200;
 }
 
-.description p {
-    margin: 0;
-    font-size: 0.95rem;
-    color: #bab9d6;
+.codeLabel {
+    flex: 1 1 0;
+}
+
+.copyCode {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.5625rem;
+    height: 1.5625rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.iconButton:hover {
+    color: var(--accent);
+}
+
+.iconButton:focus-visible,
+.linkButton:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.icon {
+    width: 100%;
+    height: 100%;
+}
+
+.inviteCode {
+    color: var(--accent);
+    font-size: clamp(2.5rem, 1.2rem + 5.5vw, 8rem);
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: 0.02em;
     overflow-wrap: anywhere;
 }
 
-.author,
+.shareTitle {
+    margin: 0.625rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 300;
+}
+
+.shareButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 0.625rem;
+}
+
+.linkButton {
+    display: flex;
+    flex: 1 1 11rem;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1.25rem;
+    border: 0.5px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--surface);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.linkButton:hover {
+    border-color: var(--accent);
+}
+
+.linkButtonText {
+    flex: 1 1 0;
+    text-align: center;
+}
+
+.linkButtonIcon {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--text);
+}
+
+/* Описание */
+.description {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 0.625rem;
+}
+
+.description h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+
+.descriptionBox {
+    padding: 0.625rem 1.25rem;
+    border: 0.5px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* Режим игры */
 .mode {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-
-    color: white;
-    font-size: clamp(1rem, 1.6vw, 1.375rem);
+    flex-direction: column;
+    align-self: stretch;
+    gap: 0.625rem;
+    padding: 0.625rem 0.625rem 0.625rem 0;
 }
 
-.author img,
-.avatarPlaceholder {
-    width: 3rem;
-    height: 3rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.avatarPlaceholder {
-    background: #32c76a;
+.modeLabel {
+    font-size: 1.25rem;
 }
 
 .modeValue {
-    color: #32c76a;
-}
-
-.invite {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding-top: 1.4rem;
-    border-top: 1px solid #bab9d6;
+    gap: 0.25rem;
+    padding: 0.83rem 1.25rem;
+    border-radius: 0.625rem;
+    outline: 1px solid rgba(var(--accent-glow), 0.65);
+    outline-offset: -1px;
+    background: radial-gradient(
+            ellipse 91% 91% at 50% 50%,
+            rgba(var(--accent-glow), 0.1) 0%,
+            rgba(141, 141, 150, 0) 100%
+    );
+    box-shadow: inset 0 0 1.38rem 0.083rem rgba(var(--accent-glow), 0.46);
 }
 
-.inviteItem {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-
-    color: white;
-    font-size: 1rem;
+.modeTitle {
+    font-size: 1.25rem;
 }
 
-.copyField {
-    display: flex;
-    align-items: stretch;
-    gap: 0.6rem;
-    min-width: 0;
+.modeHint {
+    font-size: 0.875rem;
+    font-weight: 300;
+    color: var(--text-soft);
 }
 
-.copyValue {
-    flex: 1 1 auto;
-    min-width: 0;
-    text-align: left;
-    padding: 0.45rem 1rem;
-    letter-spacing: 0.05em;
+@media (max-width: 48rem) {
+    .card {
+        max-width: none;
+        padding-right: 0;
+        border-right: 0;
+        gap: 1.25rem;
+    }
 }
 
-.link {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    letter-spacing: normal;
-    color: #bab9d6;
-}
+@media (max-width: 30rem) {
+    .shareButtons {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
 
-.copyButton {
-    flex-shrink: 0;
-    padding: 0 1.1rem;
-
-    background: transparent;
-    border: 2px solid #bab9d6;
-    border-radius: 1.1rem;
-
-    color: white;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.copyButton:hover {
-    background: #32c76a;
-    border-color: #32c76a;
-    color: #282828;
-}
-
-.errorInfoGame > h2 {
-    color: var(--color-wrong-text);
-    display: flex;
-    justify-content: center;
+    .descriptionBox {
+        font-size: 1.125rem;
+    }
 }
