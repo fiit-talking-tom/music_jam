@@ -26,6 +26,9 @@ public interface IGameClient
     Task CloseQuestion(CloseResponse closeResponse);
     
     Task CloseGame(CloseGameResponse closeGameResponse);
+    
+    Task ReleaseAnswer(ReleaseResponse releaseResponse);
+
 
     Task Kicked();
 }

@@ -122,6 +122,27 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
+    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
+    {
+        logger.LogInformation(
+            "Release answer round. GameId: {gameId}",
+            gameId);
+        var result = await roomService.ReleaseAnswer(gameId, roundIdx, cost, category);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to release answer. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+            return error;
+        }
+        
+        logger.LogInformation(
+            "Successfully released answer. GameId: {gameId}",
+            gameId);
+        return response;
+    }
+
     public async Task<Result<StartRoundResponse, IHubService.HubError>> StartRound(Guid gameId, int roundIdx)
     {
         logger.LogInformation(

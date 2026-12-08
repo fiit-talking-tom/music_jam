@@ -75,6 +75,7 @@ public class Startup(IConfiguration configuration)
         services.AddSingleton<IBindingsStorage, InMemoryBindingsStorage>();
         services.AddSingleton<IWaitingRoomService, WaitingRoomService>();
         services.AddSingleton<IInvitesStorage, InMemoryInvitesStorage>();
+        
         services.AddScoped<IGameService, GameService>();
         services.Decorate<IGameService, GameServiceLoggerDecorator>();
         services.AddScoped<IUsersService, UsersService>();

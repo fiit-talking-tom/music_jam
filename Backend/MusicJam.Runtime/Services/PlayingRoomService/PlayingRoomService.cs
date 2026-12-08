@@ -1,5 +1,4 @@
-﻿using MusicJam.Runtime.Responses;
-using MusicJam.Runtime.Responses.ProcessGame;
+﻿using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
@@ -19,6 +18,7 @@ public class PlayingRoomService(
 
         if (game.Teams.TryGetValue(teamId, out var team))
         {
+            game.Logs.Add($"Счет команды {game.Teams[teamId]} изменился на {score}");
             team.Score += score;
             return new EditScoreResponse()
             {
@@ -52,9 +52,14 @@ public class PlayingRoomService(
             return IHubService.HubError.QuestionNotFound;
         }
 
+        if (game.Blocked.Contains(teamId))
+        {
+            return IHubService.HubError.YouHaveAlreadyTried;
+        }
         await game.SyncLock.WaitAsync();
         try
         {
+            game.Logs.Add($"Команда {game.Teams[teamId]} отвечает");
             return new AnswerResponse()
             {
                 Category = category,
@@ -94,6 +99,7 @@ public class PlayingRoomService(
         {
             game.Blocked = new();
             game.FieldState[roundIdx][category][cost] = true;
+            game.Logs.Add($"Команда {game.Teams[teamId]} ответила верно");
             return new AcceptResponse()
             {
                 Category = category,
@@ -123,7 +129,8 @@ public class PlayingRoomService(
         await game.SyncLock.WaitAsync();
         try
         {
-            game.Blocked = new();
+            game.Blocked.Add(teamId);
+            game.Logs.Add($"Команда {game.Teams[teamId]} ответила неверно");
             return new RejectResponse()
             {
                 TeamId = teamId,
@@ -169,6 +176,39 @@ public class PlayingRoomService(
             GameId = gameId,
             Cost = cost,
             Category = category
+        };
+    }
+
+    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return error;
+        }
+        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+        {
+            return IHubService.HubError.RoundNotFound;
+        }
+
+        var field = game.Pack.Rounds[roundIdx].Field;
+        
+        if (!field.TryGetValue(category, out var value) ||
+            !value.TryGetValue(cost, out var question))
+        {
+            return IHubService.HubError.QuestionNotFound;
+        }
+
+        if (game.FieldState[roundIdx][category][cost])
+        {
+            return IHubService.HubError.QuestionAlreadyPlayed;
+        }
+
+        return new ReleaseResponse()
+        {
+            Category = category,
+            Cost = cost,
+            Requested = question.Requested,
         };
     }
 

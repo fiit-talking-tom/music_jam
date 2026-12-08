@@ -44,7 +44,7 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId)
+    public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId) 
     {
         if (!HttpContext.TryGetBindingByGameId(gameId, out _))
         {

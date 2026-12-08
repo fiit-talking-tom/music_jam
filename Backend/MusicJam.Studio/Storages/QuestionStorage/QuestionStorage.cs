@@ -102,7 +102,7 @@ public class QuestionStorage(AppDbContext db) : IQuestionStorage
 
     public async Task<bool> HasUsages(Guid questionId)
     {
-        return await db.QuestionUsages
+        return await db.RoundQuestions
             .AnyAsync(x => x.QuestionId == questionId);
     }
     

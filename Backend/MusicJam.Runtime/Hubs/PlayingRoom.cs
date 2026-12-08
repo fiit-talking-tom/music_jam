@@ -71,6 +71,17 @@ public sealed partial class GameHub
         return rejectResponse;
     }
     
+    public async Task<ReleaseResponse> ReleaseResponse(Guid gameId, int roundIdx, int cost, string category)
+    {
+        var result = await roomService.ReleaseAnswer(gameId, roundIdx, cost, category);
+        if (result.TryGetFault(out var error, out var releaseResponse))
+        {
+            throw hubErrorFactory.Create(error);
+        }
+        await Clients.All.ReleaseAnswer(releaseResponse);
+        return releaseResponse;
+    }
+    
     public async Task<CloseResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
         var result = await roomService.CloseQuestion(gameId, roundIdx, cost, category);
