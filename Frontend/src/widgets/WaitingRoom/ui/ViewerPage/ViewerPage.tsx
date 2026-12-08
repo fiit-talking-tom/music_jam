@@ -1,7 +1,6 @@
 import styles from "./ViewerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
-import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
@@ -27,10 +26,7 @@ const ViewerPage = () => {
 
       <div className={styles.content}>
         <GameInfoCard />
-
         <TeamList teams={teams} />
-
-        <GameCover />
       </div>
     </main>
   );

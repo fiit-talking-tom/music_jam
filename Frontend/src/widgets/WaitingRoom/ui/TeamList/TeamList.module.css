@@ -8,7 +8,6 @@
     justify-content: center;
     align-items: center;
     gap: 1rem;
-    /*padding: 1rem;*/
     text-align: center;
     color: #f8f8f8;
     font-family: "Montserrat", sans-serif;
@@ -35,7 +34,10 @@
 .container {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-height: 100%;
     gap: clamp(1.5rem, 3vw, 3rem);
+    padding-left: 4rem;
 }
 
 .container h2 {

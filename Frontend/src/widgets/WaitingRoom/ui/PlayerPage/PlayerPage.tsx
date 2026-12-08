@@ -1,7 +1,6 @@
 import styles from "./PlayerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
-import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
@@ -28,8 +27,6 @@ const PlayerPage = ({ teamName } : Props) => {
     if (ok) navigate("/");
   }
 
-  // Пока пусть будет, в будущем у этого компонента будет 2 варианта работы, или с возможностью редактирования для админа, или просто как информация для ознакмоления для зрителей и игроков
-
   return (
     <>
       <Header />
@@ -53,8 +50,6 @@ const PlayerPage = ({ teamName } : Props) => {
             teams={teams}
             myTeamId={currentTeam?.teamId}
           />
-
-          <GameCover />
         </div>
       </main>
     </>
