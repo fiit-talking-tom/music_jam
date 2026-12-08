@@ -4,7 +4,6 @@ import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
-import Header from "@/widgets/Header/ui/Header.tsx";
 import { useNavigate } from "react-router";
 import { useLeaveGame } from "@/features/join-game/api/useLeaveGame.ts";
 import { useKicked } from "@/features/join-game/api/useKicked.ts";
@@ -29,10 +28,19 @@ const PlayerPage = ({ teamName } : Props) => {
 
   return (
     <>
-      <Header />
       <main className={styles.container}>
         <div className={styles.footer}>
-          <h1>Зал ожидания</h1>
+          <div className={styles.titleGroup}>
+            <button
+              type="button"
+              className={styles.back}
+              onClick={() => navigate(-1)}
+              aria-label="Назад"
+            >
+              <img src="/BackButton.svg" alt="BackPacks"/>
+            </button>
+            <h1>Зал ожидания</h1>
+          </div>
           <button
             type="button"
             className={styles.close}

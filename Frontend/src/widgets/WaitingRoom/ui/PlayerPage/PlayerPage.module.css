@@ -33,6 +33,25 @@
     overflow-wrap: anywhere;
 }
 
+.titleGroup {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: 1.625rem;
+    min-width: 0;
+}
+
+.back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #f8f8f8;
+    cursor: pointer;
+}
+
 .close {
     flex-shrink: 0;
     white-space: nowrap;

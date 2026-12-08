@@ -38,7 +38,7 @@
     flex: 1 1 0;
     min-height: 0;
     gap: clamp(1.5rem, 3vw, 3rem);
-    padding-left: 4rem;
+    padding: 0 4.5rem;
 }
 
 .container h2 {

@@ -2,12 +2,17 @@ import styles from "./GameInfoCard.module.css";
 import { useParams } from "react-router-dom";
 import { useInviteInfoGame } from "@/entities/game";
 import { getErrorMessage } from "@/shared/api/errorMessages.ts";
+import { useState } from "react";
 
 export const GameInfoCard = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const { data : inviteInfo, error, isLoading, isError } = useInviteInfoGame(gameId ?? "");
-  const copy = (text: string) => {
-    navigator.clipboard?.writeText(text);
+  const [copied, setCopied] = useState<"code" | "player" | "viewer" | null>(null);
+
+  const copy = async (key: "code" | "player" | "viewer", text: string) => {
+    await navigator.clipboard?.writeText(text);
+    setCopied(key);
+    setTimeout(() => setCopied(null), 2000);
   };
 
   if (isLoading) return <section className={styles.card}>Загрузка…</section>;
@@ -33,35 +38,39 @@ export const GameInfoCard = () => {
           <button
             type="button"
             className={styles.copyCode}
-            onClick={() => copy(inviteInfo.inviteCode)}
+            onClick={() => copy("code", inviteInfo.inviteCode)}
             aria-label="Скопировать код игры"
           >
-            <img src="/Copy.svg" alt="Скопировать код игры"/>
+            <img src={copied === "code" ? "/Check.svg" : "/Copy.svg"} alt="" />
           </button>
         </div>
         <div className={styles.inviteCode}>{inviteInfo.inviteCode}</div>
 
-        <h3 className={styles.shareTitle}>Или поделиться ссылкой</h3>
+        <h3 className={styles.shareTitle}>Пригласительные ссылки:</h3>
 
         <div className={styles.shareButtons}>
           <button
             type="button"
             className={styles.linkButton}
-            onClick={() => copy(playerLink)}
+            onClick={() => copy("player", playerLink)}
             aria-label="Скопировать ссылку для участника"
           >
-            <span className={styles.linkButtonText}>Для участника</span>
-            <img src="/Link.svg" alt="Ссылка для участника" />
+            <span className={styles.linkButtonText}>
+              {copied === "player" ? "Скопировано" : "Для участника"}
+            </span>
+            <img src={copied === "player" ? "/Check.svg" : "/Link.svg"} alt="" />
           </button>
 
           <button
             type="button"
             className={styles.linkButton}
-            onClick={() => copy(viewerLink)}
-            aria-label="Скопировать ссылку для наблюдателя"
+            onClick={() => copy("viewer", viewerLink)}
+            aria-label="Скопировать ссылку для зрителя"
           >
-            <span className={styles.linkButtonText}>Для наблюдателя</span>
-            <img src="/Link.svg" alt="Ссылка для зрителя" />
+            <span className={styles.linkButtonText}>
+              {copied === "viewer" ? "Скопировано" : "Для зрителя"}
+            </span>
+            <img src={copied === "viewer" ? "/Check.svg" : "/Link.svg"} alt="" />
           </button>
         </div>
       </div>
@@ -69,7 +78,7 @@ export const GameInfoCard = () => {
         <span className={styles.modeLabel}>Режим игры:</span>
         <div className={styles.modeValue}>
           <span className={styles.modeTitle}>С ведущим</span>
-          <span className={styles.modeHint}>Ведущий управляет ходом игры</span>
+          {/*<span className={styles.modeHint}>Ведущий управляет ходом игры</span>*/}
         </div>
       </div>
     </section>
