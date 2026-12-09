@@ -46,8 +46,10 @@ const PlayerPage = ({ teamName } : Props) => {
             className={styles.close}
             onClick={handleLeave}
             disabled={isLeaving}
+            aria-label="Выйти из игры"
           >
-            Выйти из игры
+            <span className={styles.closeText}>Выйти из игры</span>
+            <img className={styles.closeIcon} src="/LogOut.svg" alt="" />
           </button>
         </div>
 

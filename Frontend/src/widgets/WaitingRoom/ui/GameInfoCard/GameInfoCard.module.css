@@ -33,7 +33,6 @@
     padding-right: 0;
 }
 
-/* Название пака */
 .packName {
     margin: 0;
     width: 100%;
@@ -43,7 +42,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Код игры */
 .codeBlock {
     display: flex;
     flex-direction: column;
@@ -148,7 +146,6 @@
     color: var(--text);
 }
 
-/* Описание */
 .description {
     display: flex;
     flex-direction: column;
@@ -173,7 +170,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Режим игры */
 .mode {
     display: flex;
     flex-direction: column;
@@ -217,17 +213,48 @@
         max-width: none;
         padding-right: 0;
         border-right: 0;
-        gap: 1.25rem;
-    }
-}
-
-@media (max-width: 30rem) {
-    .shareButtons {
-        flex-direction: column;
-        gap: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1.875rem;
+        gap: 1.5rem;
     }
 
-    .descriptionBox {
-        font-size: 1.125rem;
+    .packName {
+        font-size: 1.5rem;
+    }
+
+    .inviteCode {
+        font-size: 3rem;
+    }
+
+    .codeBlock {
+        padding: 0;
+        gap: 0.5rem;
+    }
+
+    .codeHeader {
+        font-size: 0.75rem;
+    }
+
+    .description h3,
+    .modeLabel,
+    .shareTitle {
+        font-size: 0.75rem;
+    }
+
+    .descriptionBox,
+    .modeTitle {
+        font-size: 0.875rem;
+    }
+
+    .modeHint {
+        font-size: 0.6875rem;
+    }
+
+    .modeValue {
+        padding: 0.83rem 1.25rem;
+    }
+
+    .mode {
+        padding: 0.625rem 0.625rem 0.625rem 0;
     }
 }

@@ -57,9 +57,16 @@
 }
 
 .name {
-    color: white;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 1.5625rem;
     font-weight: 600;
+}
+
+.itemCurrent {
+    border-color: #32c76a;
+    background: #2e6b46;
+    box-shadow: inset 0 0 1.38rem 0.083rem rgba(57, 227, 122, 0.46);
 }
 
 .currentUser {
@@ -72,4 +79,30 @@
     color: #32c76a;
     font-size: 0.875rem;
     font-weight: 500;
+}
+
+@media (max-width: 48rem) {
+    .item {
+        max-width: none;
+        min-height: 4.5rem;
+        padding: 0.75rem;
+        gap: 0.75rem;
+        border-radius: 1.25rem;
+    }
+
+    .teamIcon {
+        width: 2.75rem;
+        height: 2.75rem;
+        /*background: #282828;*/
+    }
+
+    .name {
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+
+    .currentUser {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.625rem;
+    }
 }
