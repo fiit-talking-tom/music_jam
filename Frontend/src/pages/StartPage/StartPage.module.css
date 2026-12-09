@@ -13,3 +13,9 @@
         width: min(100% - 2rem, 105rem);
     }
 }
+
+@media (max-width: 30rem) {
+    .homePage {
+        padding-bottom: 2rem;
+    }
+}

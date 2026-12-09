@@ -25,14 +25,12 @@ const Header = () => {
   const loginBtnSettings = {
     text: 'Войти',
     id: 'login-btn',
-    variant: 'outline',
     onClick: () => navigate('/login'),
   } as const;
 
   const registerBtnSettings = {
     text: 'Зарегистрироваться',
     id: 'register-btn',
-    variant: 'outline',
     onClick: () => navigate('/register'),
   } as const;
 
