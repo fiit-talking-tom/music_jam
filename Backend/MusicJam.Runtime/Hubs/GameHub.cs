@@ -36,11 +36,11 @@ public sealed partial class GameHub(
         await base.OnConnectedAsync();
     }
 
-    public async Task ConnectGame(Guid gameId)
+    public async Task ConnectGame()
     {
         var sessionId = Context.GetSessionIdOrThrow();
         var binding = await bindingsStorage.GetBinding(sessionId);
-        if (binding is null || binding.GameId != gameId)
+        if (binding is null)
         {
             throw hubErrorFactory.Create(IHubService.HubError.GameNotFound);
         }
@@ -50,6 +50,6 @@ public sealed partial class GameHub(
             await bindingsStorage.AddOrUpdate(binding);
         }
 
-        await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(gameId));
+        await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(binding.GameId));
     }
 }
