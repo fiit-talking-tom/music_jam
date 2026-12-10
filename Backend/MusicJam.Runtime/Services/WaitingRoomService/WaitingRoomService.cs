@@ -47,13 +47,9 @@ public sealed class WaitingRoomService(
             return IHubService.HubError.ConflictOfRole;
         }
 
-        binding.Connections =
-        [
-            .. binding.Connections
-                .Concat(existingBinding?.Connections ?? [])
-                .Distinct(),
-            .. existingBinding?.Connections ?? []
-        ];
+        binding.Connections = binding.Connections
+            .Concat(existingBinding?.Connections ?? [])
+            .ToHashSet();
 
         var result = binding.Role switch
         {
@@ -121,19 +117,6 @@ public sealed class WaitingRoomService(
             logger.LogInformation("Binding is null");
             return null;
         }
-
-        if (binding.Connections.Count != 0)
-        {
-            logger.LogInformation("Connections count != 0. Count: {Count}", binding.Connections.Count);
-            return null;
-        }
-
-        await bindingsStorage.DeleteBinding(binding.SessionId);
-
-        logger.LogInformation(
-            "Delete binding. ConnectionId: {ConnectionId}, SessionId: {SessionId}",
-            connectionId,
-            binding.SessionId);
 
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
