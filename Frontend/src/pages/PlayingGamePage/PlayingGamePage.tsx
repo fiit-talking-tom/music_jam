@@ -9,6 +9,8 @@ import { PackViewProvider } from "@/widgets/ProcessGame/Table/modal/PackViewCont
 import { type GameState, useGameState, useRoundsByGameId } from "@/entities/game";
 import { usePackView } from "@/widgets/ProcessGame/Table/modal/usePackView.ts";
 import type { PackRole } from "@/widgets/ProcessGame/Table/modal/types.ts";
+import { useConnectGame } from "@/features/game-process/api/useConnectGame.ts";
+import { useEffect } from "react";
 
 const PlayingGamePage = () => {
   const { gameId } = useParams<{ gameId: string }>();
@@ -16,6 +18,11 @@ const PlayingGamePage = () => {
   const { data: roleResponse, isLoading: roleLoading, isError: roleError } = useCheckRole(gameId!);
   const { data : gameState, isLoading, isError } = useGameState(gameId);
   const { data: rounds, isLoading: roundsLoading, isError: roundsError } = useRoundsByGameId(gameId);
+  const connect = useConnectGame();
+
+  useEffect(() => {
+    connect();
+  }, [])
 
   if (!gameId) return <GameNotFound />;
   if (roleLoading || isLoading || roundsLoading || !gameState) return null; // или <Loader />
