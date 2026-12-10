@@ -18,7 +18,7 @@ export const useEditScore = (gameId: string) => {
 
     try {
       const team = await connection.invoke<Team>(
-        "EditScore",
+        "EditScoreTeamPlus",
         gameId,
         teamId,
         score,

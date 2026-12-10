@@ -24,7 +24,7 @@ export const useAskQuestion = (gameId: string) => {
 
     try {
       const response = await connection.invoke<AskAnswerResponse>(
-        "AskAnswerResponse",
+        "AskAnswer",
         gameId,
         roundIdx,
         cost,
