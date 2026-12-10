@@ -8,13 +8,19 @@ namespace MusicJam.Runtime.Extensions;
 public static class HubCallerContextExtensions
 {
     public static Guid GetSessionIdOrThrow(this HubCallerContext context)
-        => context.ThrowIfHttpContextIsNull().GetSessionIdOrThrow();
+    {
+        return context.ThrowIfHttpContextIsNull().GetSessionIdOrThrow();
+    }
 
     public static Binding? GetBindingOrDefault(this HubCallerContext context)
-        => context.ThrowIfHttpContextIsNull().GetBindingOrDefault();
+    {
+        return context.ThrowIfHttpContextIsNull().GetBindingOrDefault();
+    }
 
     public static Guid? GetUserIdOrDefault(this HubCallerContext context)
-        => context.User?.GetUserIdOrDefault() ?? null;
+    {
+        return context.User?.GetUserIdOrDefault() ?? null;
+    }
 
     public static bool TryGetBindingByGameId(
         this HubCallerContext context,
@@ -33,9 +39,13 @@ public static class HubCallerContextExtensions
     }
 
     public static bool IsValidBindingByGameId(this HubCallerContext context, Guid gameId)
-        => context.ThrowIfHttpContextIsNull().IsValidBindingByGameId(gameId);
+    {
+        return context.ThrowIfHttpContextIsNull().IsValidBindingByGameId(gameId);
+    }
 
-    private static HttpContext ThrowIfHttpContextIsNull(this HubCallerContext context) =>
-        context.GetHttpContext()
-        ?? throw new InvalidOperationException("HttpContext недоступен");
+    private static HttpContext ThrowIfHttpContextIsNull(this HubCallerContext context)
+    {
+        return context.GetHttpContext()
+               ?? throw new InvalidOperationException("HttpContext недоступен");
+    }
 }

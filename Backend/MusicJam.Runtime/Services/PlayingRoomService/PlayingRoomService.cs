@@ -1,4 +1,5 @@
-﻿using MusicJam.Runtime.Responses.ProcessGame;
+﻿using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
@@ -6,7 +7,7 @@ using Shared;
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
 public class PlayingRoomService(
-    IGameService gameService): IPlayingRoomService
+    IGameService gameService) : IPlayingRoomService
 {
     public async Task<Result<EditScoreResponse, IHubService.HubError>> EditScore(int score, Guid gameId, Guid teamId)
     {
@@ -18,9 +19,8 @@ public class PlayingRoomService(
 
         if (game.Teams.TryGetValue(teamId, out var team))
         {
-            game.Logs.Add($"Счет команды {game.Teams[teamId]} изменился на {score}");
             team.Score += score;
-            return new EditScoreResponse()
+            return new EditScoreResponse
             {
                 TeamId = teamId,
                 TeamName = team.TeamName,
@@ -31,7 +31,7 @@ public class PlayingRoomService(
         return IHubService.HubError.TeamNotFound;
     }
 
-    public async Task<Result<AnswerResponse, IHubService.HubError>> Answer(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
+    public async Task<Result<AnswerResponse, IHubService.HubError>> Answer(Guid gameId, Guid teamId, Cell cell)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
@@ -39,15 +39,15 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+        if (IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
-        
-        var field = game.Pack.Rounds[roundIdx].Field;
-        
-        if (!field.TryGetValue(category, out var value) ||
-            !value.TryGetValue(cost, out var question))
+
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+
+        if (!field.TryGetValue(cell.Category, out var value) ||
+            !value.TryGetValue(cell.Cost, out var question))
         {
             return IHubService.HubError.QuestionNotFound;
         }
@@ -56,17 +56,18 @@ public class PlayingRoomService(
         {
             return IHubService.HubError.YouHaveAlreadyTried;
         }
+
         await game.SyncLock.WaitAsync();
         try
         {
-            game.Logs.Add($"Команда {game.Teams[teamId]} отвечает");
-            return new AnswerResponse()
+            game.Logs.AddLog($"Команда {game.Teams[teamId]} отвечает");
+            return new AnswerResponse
             {
-                Category = category,
-                Cost = cost,
+                Category = cell.Category,
+                Cost = cell.Cost,
                 TeamId = teamId,
                 TeamName = game.Teams[teamId].TeamName,
-                Requested = question.Requested,
+                Requested = question.Requested
             };
         }
         finally
@@ -75,35 +76,37 @@ public class PlayingRoomService(
         }
     }
 
-    public async Task<Result<AcceptResponse, IHubService.HubError>> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category, int score)
+    public async Task<Result<AcceptResponse, IHubService.HubError>> Accept(Guid gameId, Guid teamId, Cell cell,
+        int score)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return error;
         }
-        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+
+        if (IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
 
-        var field = game.Pack.Rounds[roundIdx].Field;
-        
-        if (!field.TryGetValue(category, out var value) ||
-            !value.TryGetValue(cost, out var question))
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+
+        if (!field.TryGetValue(cell.Category, out var value) ||
+            !value.TryGetValue(cell.Cost, out var question))
         {
             return IHubService.HubError.QuestionNotFound;
         }
+
         await game.SyncLock.WaitAsync();
         try
         {
-            game.Blocked = new();
-            game.FieldState[roundIdx][category][cost] = true;
-            game.Logs.Add($"Команда {game.Teams[teamId]} ответила верно");
-            return new AcceptResponse()
+            game.Blocked = new List<Guid>();
+            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
+            return new AcceptResponse
             {
-                Category = category,
-                Cost = cost,
+                Category = cell.Category,
+                Cost = cell.Cost,
                 CorrectAnswer = question.CorrectAnswer,
                 Requested = question.Requested,
                 TeamName = game.Teams[teamId].TeamName,
@@ -115,10 +118,10 @@ public class PlayingRoomService(
         {
             game.SyncLock.Release();
         }
-        
     }
 
-    public async Task<Result<RejectResponse, IHubService.HubError>> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,  int score)
+    public async Task<Result<RejectResponse, IHubService.HubError>> Reject(Guid gameId, Guid teamId, Cell cell,
+        int score)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
@@ -130,13 +133,12 @@ public class PlayingRoomService(
         try
         {
             game.Blocked.Add(teamId);
-            game.Logs.Add($"Команда {game.Teams[teamId]} ответила неверно");
-            return new RejectResponse()
+            return new RejectResponse
             {
                 TeamId = teamId,
                 TeamName = game.Teams[teamId].TeamName,
-                Category = category,
-                Cost = cost,
+                Category = cell.Category,
+                Cost = cell.Cost,
                 Score = score
             };
         }
@@ -146,69 +148,70 @@ public class PlayingRoomService(
         }
     }
 
-    public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, Cell cell)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return error;
         }
-        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+
+        if (IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
 
-        var field = game.Pack.Rounds[roundIdx].Field;
-        
-        if (!field.TryGetValue(category, out var value) ||
-            !value.TryGetValue(cost, out var question))
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+        if (!field.TryGetValue(cell.Category, out var value) ||
+            !value.TryGetValue(cell.Cost, out var question))
         {
             return IHubService.HubError.QuestionNotFound;
         }
 
-        if (game.FieldState[roundIdx][category][cost])
+        if (game.FieldState[cell.RoundIdx][cell.Category][cell.Cost])
         {
             return IHubService.HubError.QuestionAlreadyPlayed;
         }
-        
-        return new AskAnswerResponse()
+
+        return new AskAnswerResponse
         {
             GameId = gameId,
-            Cost = cost,
-            Category = category
+            Cost = cell.Cost,
+            Category = cell.Category
         };
     }
 
-    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return error;
         }
-        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+
+        if (IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
 
-        var field = game.Pack.Rounds[roundIdx].Field;
-        
-        if (!field.TryGetValue(category, out var value) ||
-            !value.TryGetValue(cost, out var question))
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+
+        if (!field.TryGetValue(cell.Category, out var value) ||
+            !value.TryGetValue(cell.Cost, out var question))
         {
             return IHubService.HubError.QuestionNotFound;
         }
 
-        if (game.FieldState[roundIdx][category][cost])
+        if (game.FieldState[cell.RoundIdx][cell.Category][cell.Cost])
         {
             return IHubService.HubError.QuestionAlreadyPlayed;
         }
 
-        return new ReleaseResponse()
+        return new ReleaseResponse
         {
-            Category = category,
-            Cost = cost,
-            Requested = question.Requested,
+            Category = cell.Category,
+            Cost = cell.Cost,
+            Requested = question.Requested
         };
     }
 
@@ -219,18 +222,19 @@ public class PlayingRoomService(
         {
             return error;
         }
-        
-        if (nextRound < 0 || nextRound >= game.Pack.Rounds.Count)
+
+        if (IsValidRoundIdx(nextRound, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
+
         await game.SyncLock.WaitAsync();
 
         try
         {
             game.Pack.Rounds[nextRound].State = true;
 
-            return new StartRoundResponse()
+            return new StartRoundResponse
             {
                 GameId = gameId,
                 RoundIdx = nextRound
@@ -242,45 +246,46 @@ public class PlayingRoomService(
         }
     }
 
-    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         var result = await gameService.Get(gameId);
         if (result.TryGetFault(out var error, out var game))
         {
             return error;
         }
-        if (roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count)
+
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
 
-        var field = game.Pack.Rounds[roundIdx].Field;
-        
-        if (!field.TryGetValue(category, out var value) ||
-            !value.TryGetValue(cost, out var question))
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+
+        if (!field.TryGetValue(cell.Category, out var value) ||
+            !value.TryGetValue(cell.Cost, out var question))
         {
             return IHubService.HubError.QuestionNotFound;
         }
+
         await game.SyncLock.WaitAsync();
         try
         {
-            game.Blocked = new();
-            game.FieldState[roundIdx][category][cost] = true;
-            return new CloseResponse()
+            game.Blocked = new List<Guid>();
+            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
+            return new CloseResponse
             {
                 GameId = gameId,
-                Category = category,
+                Category = cell.Category,
                 CorrectAnswer = question.CorrectAnswer,
-                Cost = cost
+                Cost = cell.Cost
             };
         }
         finally
         {
             game.SyncLock.Release();
         }
-        
     }
-    
+
     public async Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
     {
         var result = await gameService.Get(gameId);
@@ -288,9 +293,15 @@ public class PlayingRoomService(
         {
             return error;
         }
-        return new CloseGameResponse()
+
+        return new CloseGameResponse
         {
-            GameId = gameId,
+            GameId = gameId
         };
+    }
+
+    private bool IsValidRoundIdx(int roundIdx, Game game)
+    {
+        return roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count;
     }
 }

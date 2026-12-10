@@ -1,6 +1,8 @@
 ﻿using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
+using Shared.Responses;
 
 namespace MusicJam.Runtime.Services.GameService;
 
@@ -63,7 +65,7 @@ public class GameServiceLoggerDecorator(
         logger.LogInformation(
             "Getting rounds names. GameId: {gameId}",
             gameId);
-        
+
         var result = await gameService.GetRounds(gameId);
         if (result.TryGetFault(out var error, out var state))
         {
@@ -76,6 +78,75 @@ public class GameServiceLoggerDecorator(
 
         logger.LogInformation(
             "Round names got successfully. GameId: {gameId}",
+            gameId);
+
+        return state;
+    }
+
+    public async Task<Result<CheckStateResponse, IHubService.HubError>> GetState(Guid gameId)
+    {
+        logger.LogInformation(
+            "Getting rounds state. GameId: {gameId}",
+            gameId);
+
+        var result = await gameService.GetState(gameId);
+        if (result.TryGetFault(out var error, out var state))
+        {
+            logger.LogWarning(
+                "Failed to get rounds states. GameId: {gameId} with Error: {Error}",
+                gameId,
+                error);
+            return error;
+        }
+
+        logger.LogInformation(
+            "Round states got successfully. GameId: {gameId}",
+            gameId);
+
+        return state;
+    }
+
+    public async Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId)
+    {
+        logger.LogInformation(
+            "Getting rounds logs. GameId: {gameId}",
+            gameId);
+
+        var result = await gameService.GetLogs(gameId);
+        if (result.TryGetFault(out var error, out var state))
+        {
+            logger.LogWarning(
+                "Failed to get rounds logs. GameId: {gameId} with Error: {Error}",
+                gameId,
+                error);
+            return error;
+        }
+
+        logger.LogInformation(
+            "Round logs got successfully. GameId: {gameId}",
+            gameId);
+
+        return state;
+    }
+
+    public async Task<Result<EditPackResponse, IHubService.HubError>> GetPack(Guid gameId)
+    {
+        logger.LogInformation(
+            "Getting pack without answers. GameId: {gameId}",
+            gameId);
+
+        var result = await gameService.GetPack(gameId);
+        if (result.TryGetFault(out var error, out var state))
+        {
+            logger.LogWarning(
+                "Failed to get pack without answers. GameId: {gameId} with Error: {Error}",
+                gameId,
+                error);
+            return error;
+        }
+
+        logger.LogInformation(
+            "Pack without answers got successfully. GameId: {gameId}",
             gameId);
 
         return state;

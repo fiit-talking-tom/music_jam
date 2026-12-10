@@ -6,10 +6,9 @@ using MusicJam.Runtime.Responses.AddToGame;
 using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
-using MusicJam.Studio.Extensions;
+using MusicJam.Runtime.Services.TeamService;
 using Shared.Auth;
 using Shared.Errors;
-using Shared.Extensions;
 using Shared.Responses;
 
 namespace MusicJam.Runtime.Controllers;
@@ -18,6 +17,7 @@ namespace MusicJam.Runtime.Controllers;
 [Route("/api/runtime/games")]
 public class GamesController(
     IGameService gameService,
+    ITeamService teamService,
     IApiErrorFactory<IHubService.HubError> apiErrorFactory)
     : ControllerBase
 {
@@ -35,6 +35,7 @@ public class GamesController(
         {
             return ErrorResponse(error);
         }
+
         return new CreateGameResponse { GameId = game.GameId };
     }
 
@@ -44,7 +45,7 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId) 
+    public async Task<ActionResult<GetGameResponse>> GetGame([FromRoute] Guid gameId)
     {
         if (!HttpContext.TryGetBindingByGameId(gameId, out _))
         {
@@ -75,12 +76,19 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<EditPackResponse>> GetPack([FromRoute] Guid gameId)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        var hostId = User.GetUserIdOrThrow();
+        if (!HttpContext.TryGetBindingByGameId(gameId, out _))
+        {
+            return ErrorResponse(IHubService.HubError.GameNotFound);
+        }
+
+        var result = await gameService.GetPack(gameId);
+        if (result.TryGetFault(out var error, out var pack))
         {
             return ErrorResponse(error);
         }
-        return game.Pack.ToEditResponseWithoutAnswers();
+
+        return pack;
     }
 
     [HttpGet("{gameId:guid}/rounds")]
@@ -89,17 +97,18 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<List<string>>> GetRounds([FromRoute] Guid gameId)
+    public async Task<ActionResult<List<string>>> GetRoundsTitles([FromRoute] Guid gameId)
     {
         var result = await gameService.GetRounds(gameId);
         if (result.TryGetFault(out var error, out var state))
         {
             return ErrorResponse(error);
         }
+
         return state;
     }
 
-    [HttpGet("{gameId:guid}/teams")]
+    [HttpGet("{gameId:guid}/statistic")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -107,24 +116,20 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<List<TeamResponse>>> GetStatistic([FromRoute] Guid gameId)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        if (!HttpContext.TryGetBindingByGameId(gameId, out _))
+        {
+            return ErrorResponse(IHubService.HubError.GameNotFound);
+        }
+
+        var result = await teamService.GetStatistic(gameId);
+        if (result.TryGetFault(out var error, out var responses))
         {
             return ErrorResponse(error);
         }
 
-        var response = game.Teams
-            .Select(x => new TeamResponse()
-            {
-                TeamId = x.Key,
-                TeamName = x.Value.TeamName,
-                Score = x.Value.Score
-            })
-            .OrderDescending()
-            .ToList();
-        return response;
+        return responses;
     }
-    
+
     [HttpGet("{gameId:guid}/state")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -133,25 +138,12 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<CheckStateResponse>> GetState([FromRoute] Guid gameId)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        var result = await gameService.GetState(gameId);
+        if (result.TryGetFault(out var error, out var response))
         {
             return ErrorResponse(error);
         }
 
-        var response = new CheckStateResponse()
-        {
-            Blocked = game.Blocked,
-            PlayedRounds = game.Pack.Rounds
-                .Select((x, i) => new {Round = x, Index = i})
-                .Where(x => x.Round.State)
-                .Select(x => x.Index)
-                .ToList(),
-            Rounds = game.Pack.Rounds
-                .Select((x, i) => new {Round = x, RoundIdx = i})
-                .Select(x => x.Round.ToState(game.FieldState, x.RoundIdx))
-                .ToList()
-        };
         return response;
     }
 
@@ -163,12 +155,13 @@ public class GamesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<List<string>>> GetLogs([FromRoute] Guid gameId)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        var result = await gameService.GetLogs(gameId);
+        if (result.TryGetFault(out var error, out var logs))
         {
             return ErrorResponse(error);
         }
-        return game.Logs;
+
+        return logs;
     }
 
     private ActionResult ErrorResponse(IHubService.HubError error)
@@ -176,9 +169,7 @@ public class GamesController(
         return error switch
         {
             IHubService.HubError.GameNotFound => apiErrorFactory.NotFound(error),
-            _ => apiErrorFactory.ServerError(error),
+            _ => apiErrorFactory.ServerError(error)
         };
     }
-
-   
 }

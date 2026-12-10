@@ -34,8 +34,7 @@ public sealed class WaitingRoomService(
         {
             return IHubService.HubError.GameNotFound;
         }
-        game.Logs.Add($"Команда {binding.TeamName} присоединилась к игре");
-        
+
         var existingBinding = await bindingsStorage.GetBinding(binding.SessionId);
         if (IsAlreadyInRoom(binding, existingBinding))
         {
@@ -45,12 +44,14 @@ public sealed class WaitingRoomService(
                 binding.GameId,
                 binding.Role);
 
-            return IHubService.HubError.AlreadyInRoom;
+            return IHubService.HubError.ConflictOfRole;
         }
 
         binding.Connections =
         [
-            .. binding.Connections,
+            .. binding.Connections
+                .Concat(existingBinding?.Connections ?? [])
+                .Distinct(),
             .. existingBinding?.Connections ?? []
         ];
 
@@ -58,7 +59,7 @@ public sealed class WaitingRoomService(
         {
             Role.Host => JoinAsHost(game, binding),
             Role.Viewer => JoinAsViewer(game, binding),
-            Role.Player => JoinAsPlayer(game, binding),
+            Role.Player => JoinAsPlayer(game, binding)
         };
 
         if (result.TryGetFault(out var joinError, out var joinResponse))
@@ -81,92 +82,6 @@ public sealed class WaitingRoomService(
         return joinResponse;
     }
 
-    private static Result<JoinResponse, IHubService.HubError> JoinAsHost(Game game, Binding binding)
-    {
-        if (binding.UserId != game.HostId)
-        {
-            return IHubService.HubError.NotHost;
-        }
-
-        lock (game.Lock)
-        {
-            game.HostSessionId = binding.SessionId;
-        }
-
-        return new JoinResponse
-        {
-            SessionId = binding.SessionId,
-            Role = Role.Host,
-        };
-    }
-
-    private static Result<JoinResponse, IHubService.HubError> JoinAsViewer(Game game, Binding binding)
-    {
-        lock (game.Lock)
-        {
-            game.Viewers.Add(binding.SessionId);
-        }
-
-        return new JoinResponse
-        {
-            SessionId = binding.SessionId,
-            Role = Role.Viewer,
-        };
-    }
-
-    private static Result<JoinResponse, IHubService.HubError> JoinAsPlayer(Game game, Binding binding)
-    {
-        lock (game.Lock)
-        {
-            var existing = game.Teams.Values.FirstOrDefault(t => t.SessionId == binding.SessionId);
-            if (existing is not null)
-            {
-                existing.State = TeamState.Ready;
-
-                return new JoinResponse
-                {
-                    SessionId = binding.SessionId,
-                    Role = Role.Player,
-                    Team = existing,
-                    TeamName = existing.TeamName,
-                    TeamId = existing.TeamId
-                };
-            }
-
-            if (game.State != GameState.Pending)
-            {
-                return IHubService.HubError.GameAlreadyStarted;
-            }
-
-            var name = binding.TeamName?.Trim();
-
-            var validateResult = ValidateTeamName(name, game);
-            if (validateResult.TryGetFault(out var validateError))
-            {
-                return validateError;
-            }
-
-            var team = new Team
-            {
-                TeamId = Guid.NewGuid(),
-                TeamName = name!,
-                State = TeamState.Ready,
-                SessionId = binding.SessionId
-            };
-
-            game.Teams.Add(team.TeamId, team);
-
-            return new JoinResponse
-            {
-                SessionId = binding.SessionId,
-                Role = Role.Player,
-                Team = team,
-                TeamName = team.TeamName,
-                TeamId = team.TeamId
-            };
-        }
-    }
-
     public async Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
         if (teamBinding.Role != Role.Player)
@@ -186,7 +101,7 @@ public sealed class WaitingRoomService(
             {
                 return IHubService.HubError.NotYourTeam;
             }
-            game.Logs.Add($"Команда {teamBinding.TeamName} ушла из игре");
+
             game.Teams.Remove(teamId);
             logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
@@ -282,6 +197,92 @@ public sealed class WaitingRoomService(
         return teamBinding;
     }
 
+    private static Result<JoinResponse, IHubService.HubError> JoinAsHost(Game game, Binding binding)
+    {
+        if (binding.UserId != game.HostId)
+        {
+            return IHubService.HubError.NotHost;
+        }
+
+        lock (game.Lock)
+        {
+            game.HostSessionId = binding.SessionId;
+        }
+
+        return new JoinResponse
+        {
+            SessionId = binding.SessionId,
+            Role = Role.Host
+        };
+    }
+
+    private static Result<JoinResponse, IHubService.HubError> JoinAsViewer(Game game, Binding binding)
+    {
+        lock (game.Lock)
+        {
+            game.Viewers.Add(binding.SessionId);
+        }
+
+        return new JoinResponse
+        {
+            SessionId = binding.SessionId,
+            Role = Role.Viewer
+        };
+    }
+
+    private static Result<JoinResponse, IHubService.HubError> JoinAsPlayer(Game game, Binding binding)
+    {
+        lock (game.Lock)
+        {
+            var existing = game.Teams.Values.FirstOrDefault(t => t.SessionId == binding.SessionId);
+            if (existing is not null)
+            {
+                existing.State = TeamState.Ready;
+
+                return new JoinResponse
+                {
+                    SessionId = binding.SessionId,
+                    Role = Role.Player,
+                    Team = existing,
+                    TeamName = existing.TeamName,
+                    TeamId = existing.TeamId
+                };
+            }
+
+            if (game.State != GameState.Pending)
+            {
+                return IHubService.HubError.GameAlreadyStarted;
+            }
+
+            var name = binding.TeamName?.Trim();
+
+            var validateResult = ValidateTeamName(name, game);
+            if (validateResult.TryGetFault(out var validateError))
+            {
+                return validateError;
+            }
+
+            var team = new Team
+            {
+                TeamId = Guid.NewGuid(),
+                TeamName = name!,
+                State = TeamState.Ready,
+                SessionId = binding.SessionId
+            };
+
+            game.Teams.Add(team.TeamId, team);
+
+            return new JoinResponse
+            {
+                SessionId = binding.SessionId,
+                Role = Role.Player,
+                Team = team,
+                TeamName = team.TeamName,
+                TeamId = team.TeamId
+            };
+        }
+    }
+
     private static Result<IHubService.HubError> ValidateTeamName(string? name, Game game)
     {
         if (string.IsNullOrEmpty(name))
@@ -320,14 +321,7 @@ public sealed class WaitingRoomService(
             return false;
         }
 
-        // если уже в другой игре или уже с другой ролью - надо лучше обдумать эти сценарии, пока так
-        if (binding.GameId != existingBinding.GameId || binding.Role != existingBinding.Role)
-        {
-            return true;
-        }
-
-        // если почему-то совпали id соединений (хотя, по идее, не должны)
-        return existingBinding.Connections.Contains(binding.Connections.First());
+        return binding.GameId != existingBinding.GameId || binding.Role != existingBinding.Role;
     }
 
     private static Binding EnrichBindingWithJoinResponse(Binding existingBinding, JoinResponse joinResponse)
@@ -335,6 +329,6 @@ public sealed class WaitingRoomService(
         return existingBinding with
         {
             TeamId = joinResponse.TeamId
-        }; 
+        };
     }
 }

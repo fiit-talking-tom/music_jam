@@ -33,7 +33,7 @@ public static class PackExtensions
         {
             PackId = pack.Id,
             Name = pack.Name,
-            Rounds = pack.Rounds.Select(x => x.ToResponse()).ToList()
+            Rounds = pack.Rounds.Select(x => x.ToResponse(true)).ToList()
         };
     }
     
@@ -43,7 +43,7 @@ public static class PackExtensions
         {
             PackId = pack.Id,
             Name = pack.Name,
-            Rounds = pack.Rounds.Select(x => x.ToResponseWithoutAnswers()).ToList()
+            Rounds = pack.Rounds.Select(x => x.ToResponse(false)).ToList()
         };
     }
 }

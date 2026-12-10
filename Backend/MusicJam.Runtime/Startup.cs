@@ -11,6 +11,7 @@ using MusicJam.Runtime.Middlewares;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Services.PlayingRoomService;
+using MusicJam.Runtime.Services.TeamService;
 using MusicJam.Runtime.Services.UsersService;
 using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
@@ -50,7 +51,7 @@ public class Startup(IConfiguration configuration)
                     ValidAudience = jwtSettings.Audience,
                     ValidateLifetime = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
-                    ValidateIssuerSigningKey = true,
+                    ValidateIssuerSigningKey = true
                 };
                 options.Events = new JwtBearerEvents
                 {
@@ -75,18 +76,18 @@ public class Startup(IConfiguration configuration)
         services.AddSingleton<IBindingsStorage, InMemoryBindingsStorage>();
         services.AddSingleton<IWaitingRoomService, WaitingRoomService>();
         services.AddSingleton<IInvitesStorage, InMemoryInvitesStorage>();
-        
+
+        services.AddScoped<ITeamService, TeamService>();
+        services.Decorate<ITeamService, TeamServiceLoggerDecorator>();
         services.AddScoped<IGameService, GameService>();
         services.Decorate<IGameService, GameServiceLoggerDecorator>();
         services.AddScoped<IUsersService, UsersService>();
         services.AddScoped<IInvitesService, InvitesService>();
         services.Decorate<IInvitesService, InvitesServiceLoggerDecorator>();
-        
+
         services.AddScoped<IPlayingRoomService, PlayingRoomService>();
         services.Decorate<IPlayingRoomService, PlayingRoomServiceLoggerDecorator>();
-
-        services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
-        services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
+        services.Decorate<IPlayingRoomService, PlayingRoomLogServiceDecorator>();
 
         services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
         services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));

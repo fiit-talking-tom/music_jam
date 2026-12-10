@@ -1,16 +1,22 @@
 ﻿using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
-using Shared.CommonModels.Packs;
+using Shared.Responses;
 
 namespace MusicJam.Runtime.Services.GameService;
 
 public interface IGameService
 {
-    
     public Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId);
-    
+
     public Task<Result<Game, IHubService.HubError>> Get(Guid gameId);
-    
+
     public Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId);
+
+    public Task<Result<CheckStateResponse, IHubService.HubError>> GetState(Guid gameId);
+
+    public Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId);
+
+    public Task<Result<EditPackResponse, IHubService.HubError>> GetPack(Guid gameId);
 }

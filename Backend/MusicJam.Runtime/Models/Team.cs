@@ -13,9 +13,8 @@ public sealed class Team
     public Guid TeamId { get; init; }
     public string TeamName { get; set; } = string.Empty;
     public TeamState State { get; set; }
-    
+
     public int Score { get; set; }
-    
-    [JsonIgnore]
-    public Guid SessionId { get; init; }
+
+    [JsonIgnore] public Guid SessionId { get; init; }
 }

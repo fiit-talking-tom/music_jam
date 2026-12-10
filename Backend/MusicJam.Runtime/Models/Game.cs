@@ -11,12 +11,13 @@ public enum GameState
 
 public sealed class Game
 {
+    public List<Guid> Blocked = new();
     public Guid GameId { get; init; }
     public Guid HostId { get; set; }
     public Guid HostSessionId { get; set; }
     public Pack Pack { get; set; }
     public GameState State { get; set; } = GameState.Pending;
-    public List<string> Logs { get; set; } = new();
+    public Log Logs { get; set; } = new();
     public GameInvite Invite { get; set; }
     public object Lock { get; } = new();
     public SemaphoreSlim SyncLock { get; } = new(1, 1);
@@ -26,8 +27,6 @@ public sealed class Game
     public List<Guid> Viewers { get; } = new();
 
     public List<Dictionary<string, Dictionary<int, bool>>> FieldState { get; set; } = new();
-
-    public List<Guid> Blocked = new();
 
     public Team? FindTeamBySession(Guid sessionId)
     {
@@ -45,5 +44,16 @@ public sealed class Game
         {
             return Viewers.Contains(sessionId);
         }
+    }
+
+    public void InitState(Pack pack)
+    {
+        FieldState = pack.Rounds
+            .Select(round => round.Field.ToDictionary(
+                category => category.Key,
+                category => category.Value.ToDictionary(
+                    question => question.Key,
+                    question => false)))
+            .ToList();
     }
 }

@@ -22,7 +22,7 @@ public sealed class SessionMiddleware(RequestDelegate next)
                 Secure = true,
                 SameSite = SameSiteMode.Lax,
                 Path = "/api/runtime",
-                MaxAge = TimeSpan.FromHours(12),
+                MaxAge = TimeSpan.FromHours(12)
             });
         }
 

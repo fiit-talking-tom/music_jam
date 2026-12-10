@@ -1,9 +1,12 @@
 using MusicJam.Runtime.Clients.StudioClient;
+using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.GameStorage;
+using MusicJam.Studio.Extensions;
 using Shared;
-using Shared.CommonModels.Packs;
+using Shared.Extensions;
+using Shared.Responses;
 using Game = MusicJam.Runtime.Models.Game;
 
 namespace MusicJam.Runtime.Services.GameService;
@@ -13,7 +16,6 @@ public class GameService(
     IGameStorage gameStorage,
     IInvitesService invitesService) : IGameService
 {
-    //сюда потом взаимодействия по раундам
     public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId)
     {
         var pack = await studioClient.GetPack(packId);
@@ -21,26 +23,18 @@ public class GameService(
         {
             return IHubService.HubError.PackNotFound;
         }
-        var fieldState = pack.Rounds
-            .Select(round => round.Field.ToDictionary(
-                category => category.Key,
-                category => category.Value.ToDictionary(
-                    question => question.Key,
-                    question => false)))
-            .ToList();
-        
+
         var gameId = Guid.NewGuid();
         var invite = await invitesService.CreateInvite(gameId);
-        
+
         var newGame = new Game
         {
             GameId = gameId,
             HostId = hostId,
             Pack = pack,
-            Invite = invite,
-            FieldState = fieldState
+            Invite = invite
         };
-
+        newGame.InitState(pack);
         await gameStorage.Add(newGame);
 
         return newGame;
@@ -54,7 +48,7 @@ public class GameService(
         {
             return IHubService.HubError.GameNotFound;
         }
-        
+
         return game;
     }
 
@@ -66,9 +60,55 @@ public class GameService(
         {
             return IHubService.HubError.GameNotFound;
         }
-        
+
         return game.Pack.Rounds
-            .Select( x => x.Name)
+            .Select(x => x.Name)
             .ToList();
+    }
+
+    public async Task<Result<CheckStateResponse, IHubService.HubError>> GetState(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        var response = new CheckStateResponse
+        {
+            Blocked = game.Blocked,
+            PlayedRounds = game.Pack.Rounds
+                .Select((x, i) => new { Round = x, Index = i })
+                .Where(x => x.Round.State)
+                .Select(x => x.Index)
+                .ToList(),
+            Rounds = game.Pack.Rounds
+                .Select((x, i) => new { Round = x, RoundIdx = i })
+                .Select(x => x.Round.ToState(game.FieldState, x.RoundIdx))
+                .ToList()
+        };
+        return response;
+    }
+
+    public async Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        return game.Logs.Logs;
+    }
+
+    public async Task<Result<EditPackResponse, IHubService.HubError>> GetPack(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        return game.Pack.ToEditResponseWithoutAnswers();
     }
 }

@@ -1,5 +1,4 @@
-﻿using MusicJam.Runtime.Responses;
-using MusicJam.Runtime.Responses.AddToGame;
+﻿using MusicJam.Runtime.Responses.AddToGame;
 using Shared;
 
 namespace MusicJam.Runtime.Services.UsersService;
@@ -8,7 +7,7 @@ public interface IUsersService
 {
     public enum UserError
     {
-        GameNotFound,
+        GameNotFound
     }
 
     Task<Result<CheckRoleResponse?, UserError>> GetRole(Guid gameId, Guid sessionId);

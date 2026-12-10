@@ -46,7 +46,7 @@ public class UsersController(
         return error switch
         {
             IUsersService.UserError.GameNotFound => apiErrorFactory.NotFound(error),
-            _ => apiErrorFactory.ServerError(error),
+            _ => apiErrorFactory.ServerError(error)
         };
     }
 }
