@@ -136,8 +136,21 @@ const PlayerGamePage = () => {
           onClick={handleReply}
           disabled={question === null || isBlocked}
         >
-          {Array.from({ length: 8 }, (_, i) => (
-            <span key={i} className={styles.label}>ОТВЕТИТЬ</span>
+          {[4, 3, 4].map((count, row) => (
+            <span key={row} className={styles.row}>
+              {Array.from({ length: count }, (_, i) => (
+                <span
+                  key={i}
+                  className={[
+                    styles.label,
+                    row === 1 && i === 1 ? styles.labelAccent : "",
+                    row === 2 && i > 0 ? styles.labelDesktopHidden : "",
+                  ].join(" ")}
+                >
+                  ОТВЕТИТЬ
+                </span>
+              ))}
+            </span>
           ))}
         </button>
         <Table/>

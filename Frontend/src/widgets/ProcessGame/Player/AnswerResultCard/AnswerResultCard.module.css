@@ -134,3 +134,10 @@
     .requested { font-size: 1rem; }
     .outcomeText strong { font-size: 1.25rem; }
 }
+
+@media (max-width: 30rem) {
+    .result {
+        margin-top: 1rem;
+    }
+
+}

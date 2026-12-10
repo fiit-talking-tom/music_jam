@@ -131,3 +131,9 @@
     overflow-wrap: anywhere;
     text-transform: uppercase;
 }
+
+@media (max-width: 30rem) {
+    .card {
+        margin-inline: 1rem;
+    }
+}
