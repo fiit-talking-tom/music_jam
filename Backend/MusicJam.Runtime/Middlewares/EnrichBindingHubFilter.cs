@@ -17,9 +17,7 @@ public class EnrichBindingHubFilter : IHubFilter
         }
 
         var sessionId = httpContext.GetSessionIdOrThrow();
-
         var bindingsStorage = invocationContext.ServiceProvider.GetRequiredService<IBindingsStorage>();
-
         var binding = await bindingsStorage.GetBinding(sessionId);
         if (binding is not null)
         {

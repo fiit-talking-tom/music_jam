@@ -1,17 +1,15 @@
 import styles from "./GameInfoCard.module.css";
 import { useParams } from "react-router-dom";
 import { useInviteInfoGame } from "@/entities/game";
-import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const GameInfoCard = () => {
   const { gameId } = useParams<{ gameId: string }>();
-  const { data : inviteInfo, error, isLoading, isError } = useInviteInfoGame(gameId ?? "");
+  const { data : inviteInfo } = useInviteInfoGame(gameId);
   const copy = (text: string) => {
     navigator.clipboard?.writeText(text);
   };
 
-  if (isLoading) return <section className={styles.card}>Загрузка…</section>;
-  if (isError || !inviteInfo) return <section className={styles.errorInfoGame}><h2>{getErrorMessage(error)}</h2></section>;
+  if (!inviteInfo) return null;
 
   return (
     <section className={styles.card}>
@@ -66,7 +64,7 @@ export const GameInfoCard = () => {
             <button
               type="button"
               className={styles.copyButton}
-              onClick={() => copy(inviteInfo!.inviteCode)}
+              onClick={() => copy(inviteInfo.inviteCode)}
               aria-label="Скопировать код приглашения"
             >
               Копировать
@@ -86,7 +84,7 @@ export const GameInfoCard = () => {
             <button
               type="button"
               className={styles.copyButton}
-              onClick={() => copy(inviteInfo!.inviteLink)}
+              onClick={() => copy(inviteInfo.inviteLink)}
               aria-label="Скопировать ссылку-приглашение"
             >
               Копировать

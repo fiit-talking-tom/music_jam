@@ -17,7 +17,10 @@ public static class HttpContextExtensions
         throw new InvalidOperationException("Отсутствует game.sid");
     }
 
-    public static Binding? GetBindingOrDefault(this HttpContext context) => context.Features.Get<Binding>();
+    public static Binding? GetBindingOrDefault(this HttpContext context)
+    {
+        return context.Features.Get<Binding>();
+    }
 
     public static bool TryGetBindingByGameId(
         this HttpContext context,
@@ -36,5 +39,7 @@ public static class HttpContextExtensions
     }
 
     public static bool IsValidBindingByGameId(this HttpContext context, Guid gameId)
-        => context.GetBindingOrDefault()?.GameId == gameId;
+    {
+        return context.GetBindingOrDefault()?.GameId == gameId;
+    }
 }

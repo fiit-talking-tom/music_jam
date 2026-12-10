@@ -1,5 +1,5 @@
 ﻿using MusicJam.Studio.Infrastructure.Entities;
-using Pack = MusicJam.Studio.Models.Packs.Pack;
+using Pack = Shared.CommonModels.Packs.Pack;
 
 
 namespace MusicJam.Studio.Storages;

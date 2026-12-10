@@ -2,7 +2,7 @@
 using MusicJam.Studio.Extensions;
 using MusicJam.Studio.Infrastructure.Data;
 using DbQuestion = MusicJam.Studio.Infrastructure.Entities.Question;
-using Question = MusicJam.Studio.Models.Packs.Question;
+using Question = Shared.CommonModels.Packs.Question;
 
 namespace MusicJam.Studio.Storages.QuestionStorage;
 
@@ -102,7 +102,7 @@ public class QuestionStorage(AppDbContext db) : IQuestionStorage
 
     public async Task<bool> HasUsages(Guid questionId)
     {
-        return await db.QuestionUsages
+        return await db.RoundQuestions
             .AnyAsync(x => x.QuestionId == questionId);
     }
     

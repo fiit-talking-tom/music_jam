@@ -1,5 +1,6 @@
 ﻿using MusicJam.Studio.Models.Packs;
-using Question = MusicJam.Studio.Models.Packs.Question;
+using Shared.CommonModels.Packs;
+using Question = Shared.CommonModels.Packs.Question;
 
 namespace MusicJam.Studio.Storages.RoundStorage;
 
