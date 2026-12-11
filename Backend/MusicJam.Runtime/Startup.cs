@@ -1,39 +1,82 @@
 ﻿using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using Elastic.Channels;
+using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.DataStreams;
+using Elastic.Serilog.Sinks;
+using Elastic.Transport;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Runtime.Clients.StudioClient;
-using MusicJam.Runtime.Factories.HubErrorFactory;
+using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Middlewares;
-using MusicJam.Runtime.Services.GameService;
-using MusicJam.Runtime.Services.InvitesService;
-using MusicJam.Runtime.Services.UsersService;
-using MusicJam.Runtime.Services.WaitingRoomService;
-using MusicJam.Runtime.Storages.BindingsStorage;
-using MusicJam.Runtime.Storages.GameStorage;
-using MusicJam.Runtime.Storages.InvitesStorage;
+using Serilog;
 using Shared;
 using Shared.Auth;
-using Shared.Errors;
+using Shared.Telemetry;
 
 namespace MusicJam.Runtime;
 
-public class Startup(IConfiguration configuration)
+public class Startup(
+    IConfiguration configuration,
+    IWebHostEnvironment env)
 {
     private IConfiguration Configuration { get; } = configuration;
 
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddHttpContextAccessor();
-
+        services
+            .AddHttpContextAccessor()
+            .ConfigureSettings(configuration)
+            .AddServices()
+            .AddStorages()
+            .AddTelemetry(configuration)
+            .AddControllerOptions()
+            .AddHubOptions()
+            .AddFactories();
+        
         services.AddOptions<EnvironmentSettings>().BindConfiguration(EnvironmentSettings.SectionName);
+        ConfigureAuthentication(services);
+        ConfigureClient(services);
+        ConfigureSerilog(services);
+        services.AddAuthorization();
 
+        services.AddHttpContextAccessor();
+        services.AddTransient<ForwardAccessTokenHandler>();
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        app
+            .UseSerilogRequestLogging()
+            .UseMiddleware<SessionMiddleware>()
+            .UseMiddleware<EnrichBindingContextMiddleware>()
+            .UseRouting()
+            .UseAuthentication()
+            .UseAuthorization()
+            .UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+                endpoints.MapHub<GameHub>(GameHub.Path);
+            })
+            .UseOpenTelemetryPrometheusScrapingEndpoint();
+    }
+
+    private void ConfigureClient(IServiceCollection services)
+    {
+        services.AddHttpClient<IStudioClient, StudioClient>(client =>
+            {
+                var studioUrl = Configuration["Services:Studio"]
+                                ?? throw new InvalidOperationException("Не задан адрес Studio: Services:Studio");
+                client.BaseAddress = new Uri(studioUrl);
+            })
+            .AddHttpMessageHandler<ForwardAccessTokenHandler>();
+    }
+    
+    private void ConfigureAuthentication(IServiceCollection services)
+    {
         var jwtSettings = new JwtSettings();
         Configuration.GetSection(nameof(JwtSettings)).Bind(jwtSettings);
-
         services
             .AddAuthentication(options =>
             {
@@ -60,52 +103,39 @@ public class Startup(IConfiguration configuration)
                     }
                 };
             });
-        services.AddAuthorization();
-
-        services.AddControllers()
-            .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
-                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
-
-
-        services.AddSignalR(options => { options.AddFilter<EnrichBindingHubFilter>(); })
-            .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
-                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
-        services.AddSingleton<IGameStorage, GameStorage>();
-        services.AddSingleton<IBindingsStorage, InMemoryBindingsStorage>();
-        services.AddSingleton<IWaitingRoomService, WaitingRoomService>();
-        services.AddSingleton<IInvitesStorage, InMemoryInvitesStorage>();
-        services.AddScoped<IGameService, GameService>();
-        services.Decorate<IGameService, GameServiceLoggerDecorator>();
-        services.AddScoped<IUsersService, UsersService>();
-        services.AddScoped<IInvitesService, InvitesService>();
-        services.Decorate<IInvitesService, InvitesServiceLoggerDecorator>();
-
-        services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
-        services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
-
-        services.AddHttpContextAccessor();
-        services.AddTransient<ForwardAccessTokenHandler>();
-        services.AddHttpClient<IStudioClient, StudioClient>(client =>
-            {
-                var studioUrl = Configuration["Services:Studio"]
-                                ?? throw new InvalidOperationException("Не задан адрес Studio: Services:Studio");
-                client.BaseAddress = new Uri(studioUrl);
-            })
-            .AddHttpMessageHandler<ForwardAccessTokenHandler>();
     }
-
-    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    
+    private void ConfigureSerilog(IServiceCollection services)
     {
-        app
-            .UseMiddleware<SessionMiddleware>()
-            .UseMiddleware<EnrichBindingContextMiddleware>()
-            .UseRouting()
-            .UseAuthentication()
-            .UseAuthorization()
-            .UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-                endpoints.MapHub<GameHub>(GameHub.Path);
-            });
+        var elasticUrl = configuration["Elastic:Url"];
+        var elasticUsername = configuration["Elastic:Username"] ?? "elastic";
+        var elasticPassword = configuration["Elastic:Password"] ?? string.Empty;
+
+        services.AddSerilog((_, lc) =>
+        {
+            lc.Enrich.FromLogContext()
+                .Enrich.WithProperty("Environment", env.EnvironmentName)
+                .Enrich.WithProperty("Service", RuntimeActivitySource.Name)
+                .ReadFrom.Configuration(configuration);
+
+            if (!string.IsNullOrEmpty(elasticUrl))
+                lc.WriteTo.Elasticsearch([new Uri(elasticUrl)], opts =>
+                    {
+                        opts.DataStream =
+                            new DataStreamName("logs", "musicjam", env.EnvironmentName.ToLowerInvariant());
+                        opts.BootstrapMethod = BootstrapMethod.Silent;
+                        opts.ConfigureChannel = channelOpts =>
+                        {
+                            channelOpts.BufferOptions = new BufferOptions
+                            {
+                                ExportMaxConcurrency = 10
+                            };
+                        };
+                    },
+                    transport =>
+                    {
+                        transport.Authentication(new BasicAuthentication(elasticUsername, elasticPassword));
+                    });
+        });
     }
 }

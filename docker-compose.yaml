@@ -40,6 +40,14 @@ services:
         condition: service_started
       musicjam-runtime:
         condition: service_started
+    environment:
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
+    networks:
+      - shared
+      - default
 
   musicjam-studio:
     build:
@@ -60,10 +68,17 @@ services:
       ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
       ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
       ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
       RabbitMq__Host: "rabbitmq"
       RabbitMq__User: "${RABBITMQ_USER}"
       RabbitMq__Pass: "${RABBITMQ_PASS}"
       UploadTrackSettings__TempDirectory: "/app/temp_uploads"
+    networks:
+      - shared
+      - default
     volumes:
       - temp_uploads:/app/temp_uploads
 
@@ -80,6 +95,9 @@ services:
       JwtSettings__SecretKey: "${JWT_SECRET}"
       JwtSettings__Issuer: "${JWT_ISSUER}"
       JwtSettings__Audience: "${JWT_AUDIENCE}"
+    networks:
+      - shared
+      - default
 
   operation-worker:
     build:
@@ -99,6 +117,11 @@ services:
     volumes:
       - temp_uploads:/app/temp_uploads
 
+networks:
+  shared:
+    name: musicjam-shared
+    external: true
+  
 volumes:
   postgres_data:
   temp_uploads:
