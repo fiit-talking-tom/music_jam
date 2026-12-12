@@ -24,7 +24,7 @@ const PackCardList = () => {
 
   const handleGameButtonClick = async (packId: string) => {
     if (activeGame?.packId === packId) {
-      const screen = activeGame.gameStatus === "InProgress" ? "playing" : "waiting-room";
+      const screen = activeGame.gameStatus === "pending" ? "waiting-room" : "playing";
       navigate(`/games/${activeGame.gameId}/${screen}`);
       return;
     }

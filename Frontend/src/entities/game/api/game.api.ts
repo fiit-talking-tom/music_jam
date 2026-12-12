@@ -41,7 +41,7 @@ export const gameApi = {
     return mapGameState(data);
   },
   getActiveGame: async () => {
-    const { data } = await http.get<ActiveGameInfo | null>(`/runtime/games/active`);
-    return data;
+    const { data, status } = await http.get<ActiveGameInfo | null>(`/runtime/games/active`);
+    return status === 204 ? null : data;
   }
 }

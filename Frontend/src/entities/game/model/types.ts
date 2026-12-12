@@ -66,7 +66,7 @@ export type GameStateDto = Omit<GameState, 'rounds'> & {
   rounds: RoundStateDto[];
 };
 
-export type GameStatus = 'Pending' | 'InProgress' | 'Finished';
+export type GameStatus = 'pending' | 'inProgress' | 'finished';
 
 export type ActiveGameInfo = {
   gameId : string;
