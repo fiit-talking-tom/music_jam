@@ -1,13 +1,14 @@
 ﻿using System.Diagnostics;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.AddToGame;
 using Shared;
 using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Services.UsersService;
 
-public class UsersServiceLoggingDecorator(
+public class UsersServiceLoggerDecorator(
     IUsersService userService,
-    ILogger<UsersServiceLoggingDecorator> logger) : IUsersService
+    ILogger<UsersServiceLoggerDecorator> logger) : IUsersService
 {
     public async Task<Result<CheckRoleResponse?, IUsersService.UserError>> GetRole(Guid gameId, Guid sessionId)
     {

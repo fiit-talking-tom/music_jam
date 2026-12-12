@@ -1,16 +1,18 @@
 ﻿using System.Diagnostics;
 using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses;
+using MusicJam.Runtime.Responses.AddToGame;
+using MusicJam.Runtime.Services.HubService;
 using Shared;
 using Shared.Telemetry;
 
 namespace MusicJam.Runtime.Services.WaitingRoomService;
 
-public class WaitingRoomServiceLoggingDecorator(
+public class WaitingRoomServiceLoggerDecorator(
     IWaitingRoomService waitingRoomService,
-    ILogger<WaitingRoomServiceLoggingDecorator> logger) : IWaitingRoomService
+    ILogger<WaitingRoomServiceLoggerDecorator> logger) : IWaitingRoomService
 {
-    public async Task<Result<JoinResponse, IWaitingRoomService.WaitingRoomError>> Join(Binding binding)
+    public async Task<Result<JoinResponse, IHubService.HubError>> Join(Binding binding)
     {
         using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.WaitingRoomServiceActivity.Join}");
         activity?.SetTag("game.id", binding.GameId);
@@ -36,7 +38,7 @@ public class WaitingRoomServiceLoggingDecorator(
         return game;
     }
 
-    public async Task<Result<Binding, IWaitingRoomService.WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
+    public async Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
         using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.WaitingRoomServiceActivity.LeaveTeam}");
         activity?.SetTag("game.id", teamBinding.GameId);
@@ -85,7 +87,7 @@ public class WaitingRoomServiceLoggingDecorator(
         return disconnected;
     }
 
-    public async Task<Result<Binding, IWaitingRoomService.WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
+    public async Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId)
     {
         using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.WaitingRoomServiceActivity.KickTeam}");
         activity?.SetTag("game.id", hostBinding.GameId);

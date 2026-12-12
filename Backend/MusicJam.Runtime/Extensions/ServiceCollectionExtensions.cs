@@ -8,6 +8,8 @@ using Elastic.Transport;
 using MusicJam.Runtime.Factories.HubErrorFactory;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
+using MusicJam.Runtime.Services.PlayingRoomService;
+using MusicJam.Runtime.Services.TeamService;
 using MusicJam.Runtime.Services.UsersService;
 using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
@@ -30,14 +32,20 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
-        services.AddSingleton<IWaitingRoomService, WaitingRoomService>()
-            .Decorate<IWaitingRoomService, WaitingRoomServiceLoggingDecorator>()
+        services
+            .AddScoped<IWaitingRoomService, WaitingRoomService>()
+            .Decorate<IWaitingRoomService, WaitingRoomServiceLoggerDecorator>()
             .AddScoped<IGameService, GameService>()
-            .Decorate<IGameService, GameServiceLoggingDecorator>()
+            .Decorate<IGameService, GameServiceLoggerDecorator>()
             .AddScoped<IUsersService, UsersService>()
-            .Decorate<IUsersService, UsersServiceLoggingDecorator>()
+            .Decorate<IUsersService, UsersServiceLoggerDecorator>()
             .AddScoped<IInvitesService, InvitesService>()
-            .Decorate<IInvitesService, InvitesServiceLoggingDecorator>();
+            .Decorate<IInvitesService, InvitesServiceLoggingDecorator>()
+            .AddScoped<IPlayingRoomService, PlayingRoomService>()
+            .Decorate<IPlayingRoomService, PlayingRoomServiceLoggerDecorator>()
+            .AddScoped<ITeamService, TeamService>()
+            .Decorate<ITeamService, TeamServiceLoggerDecorator>();
+
         return services;
     }
 
@@ -53,7 +61,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
         var jaegerEndpoint = configuration["Jaeger:Endpoint"];
-        
+
         services.AddOpenTelemetry()
             .ConfigureResource(r => r.AddService("MusicJam.Runtime"))
             .WithTracing(tracing =>
@@ -62,14 +70,14 @@ public static class ServiceCollectionExtensions
                     .AddAspNetCoreInstrumentation()
                     .AddSource(RuntimeActivitySource.Name)
                     .AddHttpClientInstrumentation();
-                    if (!string.IsNullOrWhiteSpace(jaegerEndpoint))
+                if (!string.IsNullOrWhiteSpace(jaegerEndpoint))
+                {
+                    tracing.AddOtlpExporter(options =>
                     {
-                        tracing.AddOtlpExporter(options =>
-                        { 
-                            options.Endpoint = new Uri(jaegerEndpoint); 
-                            options.Protocol = OtlpExportProtocol.HttpProtobuf;
-                        });
-                    }
+                        options.Endpoint = new Uri(jaegerEndpoint);
+                        options.Protocol = OtlpExportProtocol.HttpProtobuf;
+                    });
+                }
             })
             .WithMetrics(metrics => metrics
                 .AddPrometheusExporter()

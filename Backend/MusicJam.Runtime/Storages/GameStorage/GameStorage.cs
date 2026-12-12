@@ -18,4 +18,10 @@ public sealed class GameStorage : IGameStorage
         var game = _games.GetValueOrDefault(gameId);
         return Task.FromResult(game);
     }
+
+    public Task<Game?> Delete(Guid gameId)
+    {
+        _games.TryRemove(gameId, out var game);
+        return Task.FromResult(game);
+    }
 }

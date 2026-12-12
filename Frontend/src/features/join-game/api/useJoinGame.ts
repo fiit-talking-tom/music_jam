@@ -2,6 +2,7 @@ import type { Team } from "@/entities/team/model/types";
 import { useEffect, useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import type { Role } from "@/features/auth";
+import toast from "react-hot-toast";
 import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const useJoinRoom = (
