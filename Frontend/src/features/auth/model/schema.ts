@@ -4,6 +4,7 @@ export const authSchema = z.object({
   username: z.string(),
   email: z.string(),
   password: z.string(),
+  isPrivacyPolicyAccepted : z.boolean(),
 })
 
 export type AuthRequest = z.infer<typeof authSchema>;

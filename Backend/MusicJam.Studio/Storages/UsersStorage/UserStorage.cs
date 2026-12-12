@@ -17,11 +17,8 @@ internal class UserStorage(AppDbContext db) : IUserStorage
 
     public async Task<User?> GetUserById(Guid userId)
     {
-        var entity = await db.Users.FirstOrDefaultAsync(user => user.Id == userId);
-
-        return entity is null
-            ? null
-            : ToModel(entity);
+        var entity = await db.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        return entity is null ? null : ToModel(entity);
     }
 
     public async Task<User> SaveUser(User user)

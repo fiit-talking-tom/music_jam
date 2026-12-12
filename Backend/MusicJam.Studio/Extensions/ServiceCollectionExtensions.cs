@@ -1,19 +1,35 @@
-﻿using Amazon.S3;
+﻿using System.Buffers;
+using System.Text.Json.Serialization;
+using Amazon.S3;
+using Microsoft.AspNetCore.Mvc.Formatters;
+using MassTransit;
 using Microsoft.Extensions.Options;
-using MusicJam.Studio.Configurations;
+using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.QuestionsService;
-using MusicJam.Studio.Services.TokenService;
+using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
+using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
 using MusicJam.Studio.Storages.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
+using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
 using MusicJam.Studio.Storages.UsersStorage;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using Shared;
 using Shared.Auth;
+using Shared.Configurations;
 using Shared.Errors;
+using Shared.Telemetry;
 
 namespace MusicJam.Studio.Extensions;
 
@@ -24,11 +40,15 @@ public static class ServiceCollectionExtensions
         services
             .AddScoped<IAuthService, AuthService>()
             .Decorate<IAuthService, AuthServiceLoggingDecorator>()
-            .AddScoped<ITokenService, JwtTokenService>()
+            .AddScoped<ITokensService, TokensService>()
             .AddScoped<IQuestionsService, QuestionsService>()
+            .Decorate<IQuestionsService, QuestionServiceLoggingDecorator>()
             .AddScoped<IPacksService, PacksService>()
-            .AddScoped<ITracksService, TracksService>();
-
+            .Decorate<IPacksService, PacksServiceLoggingDecorator>()
+            .AddScoped<ITracksService, TracksService>()
+            .Decorate<ITracksService, TracksServiceLoggingDecorator>()
+            .AddScoped<IAgreementsService, AgreementsService>()
+            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>();
         return services;
     }
 
@@ -39,7 +59,9 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITrackStorage, TrackStorage>()
             .AddScoped<IQuestionStorage, QuestionStorage>()
             .AddScoped<IRoundStorage, RoundStorage>()
-            .AddScoped<IPackStorage, PackStorage>();
+            .AddScoped<IPackStorage, PackStorage>()
+            .AddScoped<ITokensStorage, RefreshTokensStorage>()
+            .AddScoped<IAgreementsStorage, AgreementsStorage>();
         return services;
     }
 
@@ -75,8 +97,66 @@ public static class ServiceCollectionExtensions
     {
         services
             .Configure<ObjectStorageSettings>(configuration.GetSection(nameof(ObjectStorageSettings)))
-            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)));
+            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)))
+            .Configure<UploadTrackSettings>(configuration.GetSection(nameof(UploadTrackSettings)));
 
+        return services;
+    }
+
+    public static IServiceCollection AddMassTransit(this IServiceCollection services)
+    {
+        services
+            .AddOptions<RabbitMqTransportOptions>()
+            .BindConfiguration(Constants.RabbitMq.ConfigSectionPath);
+
+        services.AddMassTransit(x => { x.UsingRabbitMq(); });
+
+        return services;
+    }
+    
+    public static IServiceCollection AddTelemetry(this IServiceCollection services, IConfiguration configuration)
+    {
+        var jaegerEndpoint = configuration["Jaeger:Endpoint"];
+        services.AddOpenTelemetry()
+            .ConfigureResource(r => r.AddService("MusicJam.Studio"))
+            .WithTracing(tracing =>
+            {
+                tracing
+                    .AddAspNetCoreInstrumentation()
+                    .AddSource(StudioActivitySource.Name)
+                    .AddSource("Npgsql")
+                    .AddHttpClientInstrumentation();
+                if (!string.IsNullOrWhiteSpace(jaegerEndpoint))
+                {
+                    tracing.AddOtlpExporter(options =>
+                    {
+                        options.Endpoint = new Uri(jaegerEndpoint);
+                        options.Protocol = OtlpExportProtocol.HttpProtobuf;
+                    });
+                }
+            })
+            .WithMetrics(metrics => metrics
+                .AddPrometheusExporter()
+                .AddHttpClientInstrumentation()
+                .AddMeter("Npgsql")
+                .AddAspNetCoreInstrumentation());
+        return services;
+    }
+    
+    public static IServiceCollection AddControllerOptions(this IServiceCollection services)
+    {
+        services.AddControllers(options =>
+            {
+                options.OutputFormatters.Insert(0, new
+                    NewtonsoftJsonOutputFormatter(new JsonSerializerSettings
+                    {
+                        ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                        Converters = { new StringEnumConverter() }
+                    }, ArrayPool<char>.Shared, options));
+                options.RespectBrowserAcceptHeader = true;
+            })
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         return services;
     }
 }

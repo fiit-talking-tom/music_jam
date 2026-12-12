@@ -4,7 +4,6 @@ using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Requests;
 using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Services.GameService;
-using MusicJam.Studio.Constants;
 using Shared.Auth;
 using Shared.Errors;
 

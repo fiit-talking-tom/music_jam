@@ -8,7 +8,6 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context, IBindingsStorage bindingsStorage)
     {
         var sessionId = context.GetSessionIdOrThrow();
-
         var binding = await bindingsStorage.GetBinding(sessionId);
         if (binding is not null)
         {

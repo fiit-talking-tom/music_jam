@@ -11,18 +11,27 @@ services:
       Environment__SslEnabled: true
       Environment__Domain: "test.musicjam.fun"
 
+  operation-worker:
+    profiles:
+      - worker
+    image: ghcr.io/fiit-talking-tom/musicjam-operation-worker:${IMAGE_TAG}
+
   nginx:
     image: nginx:1.27
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+      - "3000:3000"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - certbot_www:/var/www/certbot:ro
       - certbot_certs:/etc/letsencrypt:ro
     depends_on:
       - musicjam-gateway
+    networks:
+      - default
+      - shared
 
   certbot:
     image: certbot/certbot
@@ -31,6 +40,11 @@ services:
       - certbot_certs:/etc/letsencrypt
     entrypoint: >
       sh -c "trap exit TERM; while :; do certbot renew; sleep 12h; done"
+
+networks:
+  shared:
+    name: musicjam-shared
+    external: true
 
 volumes:
   certbot_www:

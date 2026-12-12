@@ -15,13 +15,6 @@ public sealed class WaitingRoomService(
 {
     public async Task<Result<JoinResponse, WaitingRoomError>> Join(Binding binding)
     {
-        logger.LogInformation(
-            "Start processing join game. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}, ConnectionId: {ConnectionId}",
-            binding.SessionId,
-            binding.GameId,
-            binding.Role,
-            binding.Connections.First());
-
         var validateResult = ValidateBinding(binding);
         if (validateResult.TryGetFault(out var validateError))
         {
@@ -38,11 +31,9 @@ public sealed class WaitingRoomService(
         if (IsAlreadyInRoom(binding, existingBinding))
         {
             logger.LogWarning(
-                "User already in room. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}",
-                binding.SessionId,
+                "User already in room. GameId: {GameId}, Role: {Role}",
                 binding.GameId,
                 binding.Role);
-
             return WaitingRoomError.AlreadyInRoom;
         }
 
@@ -69,13 +60,7 @@ public sealed class WaitingRoomService(
         lock (game.Lock)
         {
             joinResponse.Teams = game.Teams.Values.ToList();
-            logger.LogInformation("Teams count = {Count}", joinResponse.Teams.Count);
         }
-
-        logger.LogInformation(
-            "Join finished successfully. SessionId: {SessionId}",
-            binding.SessionId);
-
         return joinResponse;
     }
 
@@ -167,6 +152,7 @@ public sealed class WaitingRoomService(
 
     public async Task<Result<Binding, WaitingRoomError>> LeaveTeam(Binding teamBinding, Guid teamId)
     {
+
         if (teamBinding.Role != Role.Player)
         {
             return WaitingRoomError.NotYourTeam;
@@ -186,7 +172,6 @@ public sealed class WaitingRoomService(
             }
 
             game.Teams.Remove(teamId);
-            logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
 
         await bindingsStorage.DeleteBinding(teamBinding.SessionId);
@@ -196,27 +181,13 @@ public sealed class WaitingRoomService(
 
     public async Task<DisconnectedTeam?> Disconnect(string connectionId)
     {
-        logger.LogInformation("Start disconnect. ConnectionId: {ConnectionId}", connectionId);
-
         var binding = await bindingsStorage.RemoveConnection(connectionId);
         if (binding is null)
         {
-            logger.LogInformation("Binding is null");
             return null;
         }
-
-        if (binding.Connections.Count != 0)
-        {
-            logger.LogInformation("Connections count != 0. Count: {Count}", binding.Connections.Count);
-            return null;
-        }
-
-        await bindingsStorage.DeleteBinding(binding.SessionId);
-
-        logger.LogInformation(
-            "Delete binding. ConnectionId: {ConnectionId}, SessionId: {SessionId}",
-            connectionId,
-            binding.SessionId);
+        
+        await bindingsStorage.AddOrUpdate(binding);
 
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
@@ -233,20 +204,16 @@ public sealed class WaitingRoomService(
             }
 
             team.State = TeamState.Disconnected;
-
-            logger.LogInformation("Team disconnected. TeamId: {TeamId}", team.TeamId);
-
+            
             return new DisconnectedTeam(game.GameId, team);
         }
     }
 
     public async Task<Result<Binding, WaitingRoomError>> KickTeam(Binding hostBinding, Guid teamId)
     {
-        logger.LogInformation("Start kick team. TeamId: {TeamId}", teamId);
 
         if (!hostBinding.IsHost())
         {
-            logger.LogWarning("Forbidden to kick team: you are not host");
             return WaitingRoomError.Forbidden;
         }
 
@@ -274,9 +241,6 @@ public sealed class WaitingRoomService(
         }
 
         await LeaveTeam(teamBinding, teamId);
-
-        logger.LogInformation("Team has been kicked. TeamId: {TeamId}", kickedTeam.TeamId);
-
         return teamBinding;
     }
 

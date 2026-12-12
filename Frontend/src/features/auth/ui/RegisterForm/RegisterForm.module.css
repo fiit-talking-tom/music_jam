@@ -52,6 +52,25 @@
     justify-content: center;
 }
 
+.submitBtn {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    margin: 0 2rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    background: var(--color-primary);
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+.submitBtn:disabled {
+    background-color: var(--color-text-muted);
+}
+
 .textAccent {
     color: var(--color-primary);
     text-decoration: none;
@@ -62,6 +81,107 @@
 .textAccent:hover {
     opacity: 0.8;
     text-decoration: underline;
+}
+
+.terms,
+.privacyPolicy {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-align: left;
+}
+
+.terms {
+    margin: 0 0 0.75rem;
+}
+
+.privacyPolicy {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.privacyPolicy input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.1rem 0 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.terms a,
+.privacyPolicy a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+.terms a:hover,
+.privacyPolicy a:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+
+/* Нативный input остаётся в DOM (клавиатура, скринридеры, форма), но не виден */
+.checkboxInput {
+    position: absolute;
+    opacity: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    pointer-events: none;
+}
+
+/* Сам квадрат */
+.checkboxBox {
+    position: relative;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.05rem;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 0.35rem;
+    transition:
+            background-color 0.2s,
+            border-color 0.2s,
+            box-shadow 0.2s;
+}
+
+/* Галочка из двух границ */
+.checkboxBox::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 0.3rem;
+    height: 0.6rem;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -50%) rotate(45deg) scale(0);
+    transition: transform 0.15s ease-out;
+}
+
+.privacyPolicy:hover .checkboxBox {
+    border-color: var(--color-primary);
+}
+
+.checkboxInput:checked + .checkboxBox {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.checkboxInput:checked + .checkboxBox::after {
+    transform: translate(-50%, -50%) rotate(45deg) scale(1);
+}
+
+.checkboxInput:focus-visible + .checkboxBox {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 @media (max-width: 768px) {
@@ -76,4 +196,6 @@
     .authCard h1 { font-size: 1.45rem; margin-bottom: 1.25rem; }
     .formGroup { margin-bottom: 1.1rem; }
     .formGroup label { font-size: 0.9rem; }
+    .terms,
+    .privacyPolicy { font-size: 0.8rem; }
 }
