@@ -84,7 +84,7 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (IsValidRoundIdx(cell.RoundIdx, game))
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
@@ -155,7 +155,7 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (IsValidRoundIdx(cell.RoundIdx, game))
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
@@ -188,7 +188,7 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (IsValidRoundIdx(cell.RoundIdx, game))
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
@@ -222,7 +222,7 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (IsValidRoundIdx(nextRound, game))
+        if (!IsValidRoundIdx(nextRound, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
