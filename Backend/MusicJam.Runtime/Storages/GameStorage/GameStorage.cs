@@ -9,17 +9,13 @@ public sealed class GameStorage : IGameStorage
 
     public Task<bool> Add(Game game)
     {
-        return Task.FromResult(_games.TryAdd(game.GameId, game));
+        var added = _games.TryAdd(game.GameId, game);
+        return Task.FromResult(added);
     }
 
     public Task<Game?> Get(Guid gameId)
     {
-        return Task.FromResult(_games.GetValueOrDefault(gameId));
-    }
-
-    public async Task<Game?> Delete(Guid gameId)
-    {
-        await Task.CompletedTask;
-        return _games.TryRemove(gameId, out var game) ? game : null;
+        var game = _games.GetValueOrDefault(gameId);
+        return Task.FromResult(game);
     }
 }

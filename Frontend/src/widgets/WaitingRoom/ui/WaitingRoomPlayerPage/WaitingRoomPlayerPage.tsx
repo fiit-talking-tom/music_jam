@@ -1,11 +1,9 @@
 import styles from "./WaitingRoomPlayerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
-import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
-import Header from "@/widgets/Header/ui/Header.tsx";
 import { useNavigate } from "react-router";
 import { useLeaveGame } from "@/features/join-game/api/useLeaveGame.ts";
 import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
@@ -57,7 +55,6 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   if (error || !isReady) {
     return (
       <>
-        <Header />
         <WaitingRoomStatus error={error} />
       </>
     );
@@ -65,10 +62,19 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
 
   return (
     <>
-      <Header />
       <main className={styles.container}>
         <div className={styles.footer}>
-          <h1>Зал ожидания</h1>
+          <div className={styles.titleGroup}>
+            <button
+              type="button"
+              className={styles.back}
+              onClick={() => navigate("/")}
+              aria-label="Назад"
+            >
+              <img src="/BackButton.svg" alt="BackPacks"/>
+            </button>
+            <h1>Зал ожидания</h1>
+          </div>
           <button
             type="button"
             className={styles.close}
@@ -86,8 +92,6 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
             teams={teams}
             myTeamId={currentTeam?.teamId}
           />
-
-          <GameCover />
         </div>
       </main>
     </>

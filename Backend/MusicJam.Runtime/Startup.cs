@@ -1,41 +1,73 @@
 ﻿using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Runtime.Clients.StudioClient;
-using MusicJam.Runtime.Factories.HubErrorFactory;
+using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Middlewares;
-using MusicJam.Runtime.Services.GameService;
-using MusicJam.Runtime.Services.InvitesService;
-using MusicJam.Runtime.Services.PlayingRoomService;
-using MusicJam.Runtime.Services.TeamService;
-using MusicJam.Runtime.Services.UsersService;
-using MusicJam.Runtime.Services.WaitingRoomService;
-using MusicJam.Runtime.Storages.BindingsStorage;
-using MusicJam.Runtime.Storages.GameStorage;
-using MusicJam.Runtime.Storages.InvitesStorage;
-using Shared;
+using Serilog;
 using Shared.Auth;
-using Shared.Errors;
 
 namespace MusicJam.Runtime;
 
-public class Startup(IConfiguration configuration)
+public class Startup(
+    IConfiguration configuration,
+    IWebHostEnvironment env)
 {
     private IConfiguration Configuration { get; } = configuration;
 
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddHttpContextAccessor();
+        services
+            .AddHttpContextAccessor()
+            .ConfigureSettings(configuration)
+            .AddServices()
+            .AddStorages()
+            .AddTelemetry(configuration)
+            .AddSerilog(configuration, env)
+            .AddControllerOptions()
+            .AddHubOptions()
+            .AddFactories();
 
-        services.AddOptions<EnvironmentSettings>().BindConfiguration(EnvironmentSettings.SectionName);
+        ConfigureAuthentication(services);
+        ConfigureClient(services);
+        services.AddAuthorization();
 
+        services.AddTransient<ForwardAccessTokenHandler>();
+    }
+
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+    {
+        app
+            .UseSerilogRequestLogging()
+            .UseMiddleware<SessionMiddleware>()
+            .UseMiddleware<EnrichBindingContextMiddleware>()
+            .UseRouting()
+            .UseAuthentication()
+            .UseAuthorization()
+            .UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+                endpoints.MapHub<GameHub>(GameHub.Path);
+            })
+            .UseOpenTelemetryPrometheusScrapingEndpoint();
+    }
+
+    private void ConfigureClient(IServiceCollection services)
+    {
+        services.AddHttpClient<IStudioClient, StudioClient>(client =>
+            {
+                var studioUrl = Configuration["Services:Studio"]
+                                ?? throw new InvalidOperationException("Не задан адрес Studio: Services:Studio");
+                client.BaseAddress = new Uri(studioUrl);
+            })
+            .AddHttpMessageHandler<ForwardAccessTokenHandler>();
+    }
+
+    private void ConfigureAuthentication(IServiceCollection services)
+    {
         var jwtSettings = new JwtSettings();
         Configuration.GetSection(nameof(JwtSettings)).Bind(jwtSettings);
-
         services
             .AddAuthentication(options =>
             {
@@ -61,60 +93,6 @@ public class Startup(IConfiguration configuration)
                         return Task.CompletedTask;
                     }
                 };
-            });
-        services.AddAuthorization();
-
-        services.AddControllers()
-            .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
-                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
-
-
-        services.AddSignalR(options => { options.AddFilter<EnrichBindingHubFilter>(); })
-            .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
-                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
-        services.AddSingleton<IGameStorage, GameStorage>();
-        services.AddSingleton<IBindingsStorage, InMemoryBindingsStorage>();
-        services.AddSingleton<IWaitingRoomService, WaitingRoomService>();
-        services.AddSingleton<IInvitesStorage, InMemoryInvitesStorage>();
-
-        services.AddScoped<ITeamService, TeamService>();
-        services.Decorate<ITeamService, TeamServiceLoggerDecorator>();
-        services.AddScoped<IGameService, GameService>();
-        services.Decorate<IGameService, GameServiceLoggerDecorator>();
-        services.AddScoped<IUsersService, UsersService>();
-        services.AddScoped<IInvitesService, InvitesService>();
-        services.Decorate<IInvitesService, InvitesServiceLoggerDecorator>();
-
-        services.AddScoped<IPlayingRoomService, PlayingRoomService>();
-        services.Decorate<IPlayingRoomService, PlayingRoomServiceLoggerDecorator>();
-        services.Decorate<IPlayingRoomService, PlayingRoomLogServiceDecorator>();
-
-        services.AddScoped(typeof(IApiErrorFactory<>), typeof(ApiErrorFactory<>));
-        services.AddScoped(typeof(IHubErrorFactory<>), typeof(HubErrorFactory<>));
-
-        services.AddHttpContextAccessor();
-        services.AddTransient<ForwardAccessTokenHandler>();
-        services.AddHttpClient<IStudioClient, StudioClient>(client =>
-            {
-                var studioUrl = Configuration["Services:Studio"]
-                                ?? throw new InvalidOperationException("Не задан адрес Studio: Services:Studio");
-                client.BaseAddress = new Uri(studioUrl);
-            })
-            .AddHttpMessageHandler<ForwardAccessTokenHandler>();
-    }
-
-    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-    {
-        app
-            .UseMiddleware<SessionMiddleware>()
-            .UseMiddleware<EnrichBindingContextMiddleware>()
-            .UseRouting()
-            .UseAuthentication()
-            .UseAuthorization()
-            .UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-                endpoints.MapHub<GameHub>(GameHub.Path);
             });
     }
 }

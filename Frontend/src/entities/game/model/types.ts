@@ -23,6 +23,7 @@ export type GameDto = GameShort & {
 
 export type GameInviteInfo = {
   gameId: string;
+  packName : string;
   inviteCode : string;
   inviteLink : string;
 }

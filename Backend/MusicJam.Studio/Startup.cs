@@ -1,20 +1,17 @@
-﻿using System.Buffers;
-using System.Text;
+﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Studio.Extensions;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Serialization;
-using System.Text.Json.Serialization;
 using MusicJam.Studio.Infrastructure.Data;
+using Serilog;
 using Shared.Auth;
 
 namespace MusicJam.Studio;
 
-public class Startup(IConfiguration configuration)
+public class Startup(
+    IConfiguration configuration,
+    IWebHostEnvironment env)
 {
     public void ConfigureServices(IServiceCollection services)
     {
@@ -25,21 +22,25 @@ public class Startup(IConfiguration configuration)
             .AddObjectStorage()
             .AddServices()
             .AddStorages()
+            .AddTelemetry(configuration)
+            .AddSerilog(configuration, env)
+            .AddControllerOptions()
             .AddFactories();
 
-        services.AddControllers(options =>
-        {
-            options.OutputFormatters.Insert(0, new
-                NewtonsoftJsonOutputFormatter(new JsonSerializerSettings
-                {
-                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
-                    Converters = { new StringEnumConverter() }
-                }, ArrayPool<char>.Shared, options));
-            options.RespectBrowserAcceptHeader = true;
-        })
-        .AddJsonOptions(options =>
-            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        services.AddAuthorization();
+        ConfigureAuthentication(services);
+        ConfigureDbContext(services);
+    }
 
+    private void ConfigureDbContext(IServiceCollection services)
+    {
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
+                .UseSnakeCaseNamingConvention());
+    }
+
+    private void ConfigureAuthentication(IServiceCollection services)
+    {
         var jwtSettings = new JwtSettings();
         configuration.GetSection(nameof(JwtSettings)).Bind(jwtSettings);
 
@@ -62,20 +63,17 @@ public class Startup(IConfiguration configuration)
                         }
                     };
                 });
-        services.AddAuthorization();
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
-                .UseSnakeCaseNamingConvention()
-                .EnableSensitiveDataLogging());
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
         app
+            .UseSerilogRequestLogging()
             .UseRouting()
             .UseAuthentication()
             .UseAuthorization()
-            .UseEndpoints(endpoints => { endpoints.MapControllers(); });
+            .UseEndpoints(endpoints => { endpoints.MapControllers(); })
+            .UseOpenTelemetryPrometheusScrapingEndpoint();
     }
 
     private static TokenValidationParameters GetTokenValidationParameters(JwtSettings jwtSettings) => new()

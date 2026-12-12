@@ -23,7 +23,7 @@ export const useJoinRoom = (
         setCurrentTeam(team);
         setIsJoined(true);
       })
-      .catch((e) => console.log(getErrorMessage(e)));
+      .catch((e) => toast.error(getErrorMessage(e)));
 
     return () => {
       if (currentTeam) {

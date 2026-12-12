@@ -16,13 +16,6 @@ public sealed class WaitingRoomService(
 {
     public async Task<Result<JoinResponse, IHubService.HubError>> Join(Binding binding)
     {
-        logger.LogInformation(
-            "Start processing join game. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}, ConnectionId: {ConnectionId}",
-            binding.SessionId,
-            binding.GameId,
-            binding.Role,
-            binding.Connections.First());
-
         var validateResult = ValidateBinding(binding);
         if (validateResult.TryGetFault(out var validateError))
         {
@@ -39,8 +32,7 @@ public sealed class WaitingRoomService(
         if (IsAlreadyInRoom(binding, existingBinding))
         {
             logger.LogWarning(
-                "User already in room. SessionId: {SessionId}, GameId: {GameId}, Role: {Role}",
-                binding.SessionId,
+                "User already in room. GameId: {GameId}, Role: {Role}",
                 binding.GameId,
                 binding.Role);
 
@@ -72,11 +64,6 @@ public sealed class WaitingRoomService(
             joinResponse.Teams = game.Teams.Values.ToList();
             logger.LogInformation("Teams count = {Count}", joinResponse.Teams.Count);
         }
-
-        logger.LogInformation(
-            "Join finished successfully. SessionId: {SessionId}",
-            binding.SessionId);
-
         return joinResponse;
     }
 
@@ -101,7 +88,6 @@ public sealed class WaitingRoomService(
             }
 
             game.Teams.Remove(teamId);
-            logger.LogInformation("Teams count = {Count}", game.Teams.Count);
         }
 
         await bindingsStorage.DeleteBinding(teamBinding.SessionId);
