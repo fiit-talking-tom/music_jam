@@ -233,6 +233,7 @@ public class PlayingRoomService(
         try
         {
             game.Pack.Rounds[nextRound].State = true;
+            game.State = GameState.InProgress;
 
             return new StartRoundResponse
             {
