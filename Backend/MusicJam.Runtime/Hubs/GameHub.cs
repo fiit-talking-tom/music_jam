@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Factories.HubErrorFactory;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.PlayingRoomService;
 using MusicJam.Runtime.Services.WaitingRoomService;
@@ -48,5 +49,17 @@ public sealed partial class GameHub(
         await bindingsStorage.AddOrUpdate(binding);
 
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(binding.GameId));
+    }
+    
+    public async Task<CloseGameResponse> CloseGame(Guid gameId)
+    {
+        var result = await roomService.CloseGame(gameId);
+        if (result.TryGetFault(out var error, out var closeGameResponse))
+        {
+            throw hubErrorFactory.Create(error);
+        }
+
+        await Clients.Group(GroupName(gameId)).CloseGame(closeGameResponse);
+        return closeGameResponse;
     }
 }

@@ -138,16 +138,4 @@ public sealed partial class GameHub
         await Clients.Group(GroupName(gameId)).CloseQuestion(closeResponse);
         return closeResponse;
     }
-
-    public async Task<CloseGameResponse> CloseGame(Guid gameId)
-    {
-        var result = await roomService.CloseGame(gameId);
-        if (result.TryGetFault(out var error, out var closeGameResponse))
-        {
-            throw hubErrorFactory.Create(error);
-        }
-
-        await Clients.Group(GroupName(gameId)).CloseGame(closeGameResponse);
-        return closeGameResponse;
-    }
 }
