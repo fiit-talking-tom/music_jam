@@ -38,17 +38,14 @@ public sealed partial class GameHub(
 
     public async Task ConnectGame()
     {
-        var sessionId = Context.GetSessionIdOrThrow();
-        var binding = await bindingsStorage.GetBinding(sessionId);
+        var binding = Context.GetBindingOrDefault();
         if (binding is null)
         {
             throw hubErrorFactory.Create(IHubService.HubError.GameNotFound);
         }
 
-        if (binding.Connections.Add(Context.ConnectionId))
-        {
-            await bindingsStorage.AddOrUpdate(binding);
-        }
+        binding.Connections.Add(Context.ConnectionId);
+        await bindingsStorage.AddOrUpdate(binding);
 
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(binding.GameId));
     }
