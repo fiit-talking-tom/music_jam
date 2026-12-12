@@ -14,10 +14,9 @@
 }
 
 .content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    align-items: start;
-    gap: clamp(1.5rem, 4vw, 4rem);
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
 }
 
 .content > * {
