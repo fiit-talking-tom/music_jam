@@ -39,7 +39,7 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (IsValidRoundIdx(cell.RoundIdx, game))
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
         {
             return IHubService.HubError.RoundNotFound;
         }
@@ -301,8 +301,8 @@ public class PlayingRoomService(
         };
     }
 
-    private bool IsValidRoundIdx(int roundIdx, Game game)
+    private static bool IsValidRoundIdx(int roundIdx, Game game)
     {
-        return roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count;
+        return roundIdx >= 0 && roundIdx < game.Pack.Rounds.Count;
     }
 }
