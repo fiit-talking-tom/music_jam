@@ -1,5 +1,6 @@
 .item {
-    min-height: 5.125rem;
+    width: 100%;
+    max-width: 30rem;
     padding: 1.125rem;
 
     display: flex;
@@ -51,7 +52,7 @@
     place-items: center;
 
     border-radius: 50%;
-    background: #282828;
+    background: white;
     color: white;
 }
 
@@ -62,7 +63,7 @@
 }
 
 .currentUser {
-    margin-left: auto;
+    margin-right: auto;
     padding: 0.3125rem 0.75rem;
 
     border-radius: 1.25rem;

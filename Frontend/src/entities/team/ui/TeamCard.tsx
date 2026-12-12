@@ -22,7 +22,7 @@ export const TeamCard = ({ team, isCurrentUser, onKick }: Props) => {
       )}
 
       <div className={styles.teamIcon}>
-        <span>♟</span>
+        <img src="/UserIcon.svg" alt="Команда" />
       </div>
 
       <span className={styles.name}>

@@ -1,11 +1,9 @@
 import styles from "./PlayerPage.module.css";
 import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
-import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useParams } from "react-router-dom";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
-import Header from "@/widgets/Header/ui/Header.tsx";
 import { useNavigate } from "react-router";
 import { useLeaveGame } from "@/features/join-game/api/useLeaveGame.ts";
 import { useKicked } from "@/features/join-game/api/useKicked.ts";
@@ -28,14 +26,21 @@ const PlayerPage = ({ teamName } : Props) => {
     if (ok) navigate("/");
   }
 
-  // Пока пусть будет, в будущем у этого компонента будет 2 варианта работы, или с возможностью редактирования для админа, или просто как информация для ознакмоления для зрителей и игроков
-
   return (
     <>
-      <Header />
       <main className={styles.container}>
         <div className={styles.footer}>
-          <h1>Зал ожидания</h1>
+          <div className={styles.titleGroup}>
+            <button
+              type="button"
+              className={styles.back}
+              onClick={() => navigate("/")}
+              aria-label="Назад"
+            >
+              <img src="/BackButton.svg" alt="BackPacks"/>
+            </button>
+            <h1>Зал ожидания</h1>
+          </div>
           <button
             type="button"
             className={styles.close}
@@ -53,8 +58,6 @@ const PlayerPage = ({ teamName } : Props) => {
             teams={teams}
             myTeamId={currentTeam?.teamId}
           />
-
-          <GameCover />
         </div>
       </main>
     </>
