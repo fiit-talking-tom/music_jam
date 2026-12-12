@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import type { Role } from "@/features/auth";
 import toast from "react-hot-toast";
+import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const useJoinRoom = (
   gameId: string,
@@ -19,7 +20,7 @@ export const useJoinRoom = (
     connection
       .invoke<Team>('JoinGame', gameId, role, teamName)
       .then((team) => setCurrentTeam(team))
-      .catch(toast.error);
+      .catch((err) => toast.error(getErrorMessage(err)));
 
     return () => {
       if (currentTeam) {
