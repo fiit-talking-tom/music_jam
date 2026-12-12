@@ -92,7 +92,7 @@ public static class ServiceCollectionExtensions
         {
             lc.Enrich.FromLogContext()
                 .Enrich.WithProperty("Environment", env.EnvironmentName)
-                .Enrich.WithProperty("Service", StudioActivitySource.Name)
+                .Enrich.WithProperty("Service", RuntimeActivitySource.Name)
                 .ReadFrom.Configuration(configuration);
 
             if (!string.IsNullOrEmpty(elasticSettings.Url))
