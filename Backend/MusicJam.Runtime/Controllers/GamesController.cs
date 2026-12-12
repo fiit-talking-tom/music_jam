@@ -170,6 +170,8 @@ public class GamesController(
         return error switch
         {
             IHubService.HubError.GameNotFound => apiErrorFactory.NotFound(error),
+            IHubService.HubError.AlreadyInAnotherRoom => apiErrorFactory.Conflict(error),
+            IHubService.HubError.GameAlreadyCreated => apiErrorFactory.Conflict(error),
             _ => apiErrorFactory.ServerError(error)
         };
     }
