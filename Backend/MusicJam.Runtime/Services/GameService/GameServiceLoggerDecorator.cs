@@ -12,14 +12,14 @@ public class GameServiceLoggerDecorator(
     ILogger<GameService> logger)
     : IGameService
 {
-    public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId)
+    public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Binding? binding, Guid packId)
     {
         logger.LogInformation(
             "Starting new game creation. HostId: {HostId}, PackId: {PackId}",
             hostId,
             packId);
 
-        var result = await gameService.Create(hostId, packId);
+        var result = await gameService.Create(hostId, binding, packId);
         if (result.TryGetFault(out var error, out var game))
         {
             logger.LogWarning(
