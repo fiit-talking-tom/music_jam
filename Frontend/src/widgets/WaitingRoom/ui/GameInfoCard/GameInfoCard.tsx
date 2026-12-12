@@ -77,10 +77,7 @@ export const GameInfoCard = () => {
       <div className={styles.mode}>
         <span className={styles.modeLabel}>Режим игры:</span>
         <div className={styles.modeValue}>
-          <span className={styles.modeTitle}>С ведущим</span>
-          <span className={styles.modeHint}>
-            Игрой управляет ведущий
-          </span>
+          <span className={styles.modeTitle}>Игрой управляет ведущий</span>
         </div>
       </div>
     </section>
