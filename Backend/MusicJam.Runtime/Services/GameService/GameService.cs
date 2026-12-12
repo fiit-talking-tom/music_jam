@@ -1,8 +1,10 @@
 using MusicJam.Runtime.Clients.StudioClient;
+using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses.Games;
 using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.InvitesService;
+using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Studio.Extensions;
 using Shared;
@@ -15,7 +17,8 @@ namespace MusicJam.Runtime.Services.GameService;
 public class GameService(
     IStudioClient studioClient,
     IGameStorage gameStorage,
-    IInvitesService invitesService) : IGameService
+    IInvitesService invitesService,
+    IBindingsStorage bindingsStorage) : IGameService
 {
     public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId)
     {
@@ -115,15 +118,30 @@ public class GameService(
 
     public async Task<Result<CloseGameResponse, IHubService.HubError>> Close(Guid gameId)
     {
-        var result = await Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        var game = await gameStorage.Delete(gameId);
+        if (game is not null)
         {
-            return error;
+            await DeleteAllGameBindings(game);
         }
 
-        return new CloseGameResponse
+        return new CloseGameResponse { GameId = gameId };
+    }
+
+    private async Task DeleteAllGameBindings(Game game)
+    {
+        List<Team> teams;
+        List<Guid> viewerSessionIds;
+        Guid hostSessionId;
+
+        lock (game.Lock)
         {
-            GameId = gameId
-        };
+            teams = game.Teams.Values.ToList();
+            viewerSessionIds = game.Viewers.ToList();
+            hostSessionId = game.HostId;
+        }
+
+        await bindingsStorage.DeleteBindings(viewerSessionIds);
+        await bindingsStorage.DeleteBindings(teams.Select(team => team.SessionId));
+        await bindingsStorage.DeleteBinding(hostSessionId);
     }
 }

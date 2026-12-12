@@ -16,4 +16,10 @@ public sealed class GameStorage : IGameStorage
     {
         return Task.FromResult(_games.GetValueOrDefault(gameId));
     }
+
+    public async Task<Game?> Delete(Guid gameId)
+    {
+        await Task.CompletedTask;
+        return _games.TryRemove(gameId, out var game) ? game : null;
+    }
 }
