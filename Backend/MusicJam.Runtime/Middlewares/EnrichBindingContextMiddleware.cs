@@ -3,7 +3,9 @@ using MusicJam.Runtime.Storages.BindingsStorage;
 
 namespace MusicJam.Runtime.Middlewares;
 
-public class EnrichBindingContextMiddleware(RequestDelegate next)
+public class EnrichBindingContextMiddleware(
+    RequestDelegate next,
+    ILogger<EnrichBindingContextMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context, IBindingsStorage bindingsStorage)
     {
@@ -12,6 +14,7 @@ public class EnrichBindingContextMiddleware(RequestDelegate next)
         var binding = await bindingsStorage.GetBinding(sessionId);
         if (binding is not null)
         {
+            logger.LogInformation("Found not null binding and put it in features");
             context.Features.Set(binding);
         }
 

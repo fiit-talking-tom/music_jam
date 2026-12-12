@@ -4,7 +4,7 @@ using MusicJam.Runtime.Storages.BindingsStorage;
 
 namespace MusicJam.Runtime.Middlewares;
 
-public class EnrichBindingHubFilter : IHubFilter
+public class EnrichBindingHubFilter(ILogger<EnrichBindingHubFilter> logger) : IHubFilter
 {
     public async ValueTask<object?> InvokeMethodAsync(
         HubInvocationContext invocationContext,
@@ -13,6 +13,7 @@ public class EnrichBindingHubFilter : IHubFilter
         var httpContext = invocationContext.Context.GetHttpContext();
         if (httpContext is null)
         {
+            logger.LogInformation("HttpContext is null");
             return await next(invocationContext);
         }
 
@@ -21,6 +22,7 @@ public class EnrichBindingHubFilter : IHubFilter
         var binding = await bindingsStorage.GetBinding(sessionId);
         if (binding is not null)
         {
+            logger.LogInformation("Found not null binding and put it in features");
             httpContext.Features.Set(binding);
         }
 
