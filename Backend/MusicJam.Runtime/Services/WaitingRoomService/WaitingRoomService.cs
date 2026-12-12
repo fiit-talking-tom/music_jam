@@ -47,9 +47,11 @@ public sealed class WaitingRoomService(
             return IHubService.HubError.ConflictOfRole;
         }
 
-        binding.Connections = binding.Connections
-            .Concat(existingBinding?.Connections ?? [])
-            .ToHashSet();
+        binding.Connections =
+        [
+            .. binding.Connections,
+            .. existingBinding?.Connections ?? []
+        ];
 
         var result = binding.Role switch
         {
