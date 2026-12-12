@@ -56,6 +56,7 @@ public class GamesController(
         var response = new GetGameResponse
         {
             GameId = game.GameId,
+            PackName = game.Pack.Name,
             InviteCode = game.Invite.Code,
             InviteLink = game.Invite.Link
         };
