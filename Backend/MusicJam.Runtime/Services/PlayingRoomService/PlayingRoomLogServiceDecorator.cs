@@ -80,11 +80,6 @@ public class PlayingRoomLogServiceDecorator(
         return roomService.CloseQuestion(gameId, cell);
     }
 
-    public Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
-    {
-        return roomService.CloseGame(gameId);
-    }
-
     private async Task<Result<IHubService.HubError>> WriteLog(Guid gameId, string message)
     {
         var game = await gameStorage.Get(gameId);

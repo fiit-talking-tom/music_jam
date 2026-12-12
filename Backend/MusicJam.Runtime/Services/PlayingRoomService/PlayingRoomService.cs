@@ -286,20 +286,6 @@ public class PlayingRoomService(
         }
     }
 
-    public async Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
-    {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
-        {
-            return error;
-        }
-
-        return new CloseGameResponse
-        {
-            GameId = gameId
-        };
-    }
-
     private bool IsValidRoundIdx(int roundIdx, Game game)
     {
         return roundIdx < 0 || roundIdx >= game.Pack.Rounds.Count;

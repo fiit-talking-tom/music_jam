@@ -1,5 +1,6 @@
 ﻿using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Responses.Games;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
 using Shared.Responses;
@@ -150,5 +151,29 @@ public class GameServiceLoggerDecorator(
             gameId);
 
         return state;
+    }
+
+    public async Task<Result<CloseGameResponse, IHubService.HubError>> Close(Guid gameId)
+    {
+        logger.LogInformation(
+            "Close question. GameId: {gameId}",
+            gameId);
+
+        var result = await gameService.Close(gameId);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            logger.LogInformation(
+                "Failed to close question. GameId: {gameId} with error = {StatusCode}",
+                gameId,
+                error);
+
+            return error;
+        }
+
+        logger.LogInformation(
+            "Successfully closed question. GameId: {gameId}",
+            gameId);
+
+        return response;
     }
 }

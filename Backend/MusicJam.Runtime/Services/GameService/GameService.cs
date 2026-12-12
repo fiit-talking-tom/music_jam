@@ -1,5 +1,6 @@
 using MusicJam.Runtime.Clients.StudioClient;
 using MusicJam.Runtime.Responses.Games;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.GameStorage;
@@ -110,5 +111,19 @@ public class GameService(
         }
 
         return game.Pack.ToEditResponseWithoutAnswers();
+    }
+
+    public async Task<Result<CloseGameResponse, IHubService.HubError>> Close(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return error;
+        }
+
+        return new CloseGameResponse
+        {
+            GameId = gameId
+        };
     }
 }

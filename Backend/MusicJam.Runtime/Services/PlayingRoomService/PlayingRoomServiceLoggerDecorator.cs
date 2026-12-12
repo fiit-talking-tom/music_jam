@@ -187,25 +187,4 @@ public class PlayingRoomServiceLoggerDecorator(
             gameId);
         return response;
     }
-
-    public async Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
-    {
-        logger.LogInformation(
-            "Close question. GameId: {gameId}",
-            gameId);
-        var result = await roomService.CloseGame(gameId);
-        if (result.TryGetFault(out var error, out var response))
-        {
-            logger.LogInformation(
-                "Failed to close question. GameId: {gameId} with error = {StatusCode}",
-                gameId,
-                error);
-            return error;
-        }
-
-        logger.LogInformation(
-            "Successfully closed question. GameId: {gameId}",
-            gameId);
-        return response;
-    }
 }

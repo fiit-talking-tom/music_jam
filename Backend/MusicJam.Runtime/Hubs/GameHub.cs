@@ -2,6 +2,7 @@
 using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Factories.HubErrorFactory;
 using MusicJam.Runtime.Responses.ProcessGame;
+using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.PlayingRoomService;
 using MusicJam.Runtime.Services.WaitingRoomService;
@@ -10,6 +11,7 @@ using MusicJam.Runtime.Storages.BindingsStorage;
 namespace MusicJam.Runtime.Hubs;
 
 public sealed partial class GameHub(
+    IGameService gameService,
     IPlayingRoomService roomService,
     IWaitingRoomService waitingRoomService,
     IHubErrorFactory<IHubService.HubError> hubErrorFactory,
@@ -53,7 +55,7 @@ public sealed partial class GameHub(
     
     public async Task<CloseGameResponse> CloseGame(Guid gameId)
     {
-        var result = await roomService.CloseGame(gameId);
+        var result = await gameService.Close(gameId);
         if (result.TryGetFault(out var error, out var closeGameResponse))
         {
             throw hubErrorFactory.Create(error);
