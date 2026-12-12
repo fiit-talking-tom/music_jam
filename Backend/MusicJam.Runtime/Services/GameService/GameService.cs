@@ -164,7 +164,7 @@ public class GameService(
         {
             teams = game.Teams.Values.ToList();
             viewerSessionIds = game.Viewers.ToList();
-            hostSessionId = game.HostId;
+            hostSessionId = game.HostSessionId;
         }
 
         await bindingsStorage.DeleteBindings(viewerSessionIds);
