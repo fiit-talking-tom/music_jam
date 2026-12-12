@@ -16,6 +16,7 @@ import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
 import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
 import { useNavigate } from "react-router";
+import QuestionInfoCard from "@/widgets/ProcessGame/QuestionInfoCard/QuestionInfoCard.tsx";
 
 type ResultState = {
   isCorrect: boolean;
@@ -125,6 +126,11 @@ const PlayerGamePage = () => {
 
   return (
     <div className={styles.page}>
+      {question &&
+          <div className={styles.card}>
+              <QuestionInfoCard {...question} />
+          </div>
+      }
       <div className={styles.packName}>
         <span className={styles.score}>
           Мой счёт: {myScore}

@@ -79,6 +79,10 @@
     display: contents;
 }
 
+.card {
+    display: none;
+}
+
 @media (max-width: 48rem) {
     .replyBtn {
         flex-direction: column;
@@ -109,5 +113,9 @@
 
     .labelAccent {
         font-weight: 900;
+    }
+
+    .card {
+        display: flex;
     }
 }
