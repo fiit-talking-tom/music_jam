@@ -9,6 +9,7 @@ public interface IHubService
         TeamNotFound,
         QuestionNotFound,
         AlreadyInAnotherRoom,
+        GameAlreadyCreated,
         ConflictOfRole,
         NotHost,
         GameAlreadyStarted,

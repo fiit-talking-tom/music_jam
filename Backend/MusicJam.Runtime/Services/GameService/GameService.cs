@@ -20,8 +20,14 @@ public class GameService(
     IInvitesService invitesService,
     IBindingsStorage bindingsStorage) : IGameService
 {
-    public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId)
+    public async Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Binding? binding, Guid packId)
     {
+        var ensureResult = await EnsureCanCreateGame(binding, packId);
+        if (ensureResult.TryGetFault(out var ensureError))
+        {
+            return ensureError;
+        }
+
         var pack = await studioClient.GetPack(packId);
         if (pack is null)
         {
@@ -143,5 +149,29 @@ public class GameService(
         await bindingsStorage.DeleteBindings(viewerSessionIds);
         await bindingsStorage.DeleteBindings(teams.Select(team => team.SessionId));
         await bindingsStorage.DeleteBinding(hostSessionId);
+    }
+
+    private async Task<Result<IHubService.HubError>> EnsureCanCreateGame(Binding? binding, Guid packId)
+    {
+        if (binding is null)
+        {
+            return Result<IHubService.HubError>.Success();
+        }
+
+        var game = await gameStorage.Get(binding.GameId);
+        if (game is null)
+        {
+            // если биндинг есть, но такой игры нет - странный кейс, лучше удалить биндинг
+            await bindingsStorage.DeleteBinding(binding.SessionId);
+
+            return Result<IHubService.HubError>.Success();
+        }
+
+        if (game.Pack.Id == packId)
+        {
+            return IHubService.HubError.GameAlreadyCreated;
+        }
+
+        return IHubService.HubError.AlreadyInAnotherRoom;
     }
 }

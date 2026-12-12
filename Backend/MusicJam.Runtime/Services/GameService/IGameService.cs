@@ -9,7 +9,7 @@ namespace MusicJam.Runtime.Services.GameService;
 
 public interface IGameService
 {
-    public Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Guid packId);
+    public Task<Result<Game, IHubService.HubError>> Create(Guid hostId, Binding? binding, Guid packId);
 
     public Task<Result<Game, IHubService.HubError>> Get(Guid gameId);
 

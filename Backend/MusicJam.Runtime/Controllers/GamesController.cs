@@ -30,7 +30,8 @@ public class GamesController(
     public async Task<ActionResult<CreateGameResponse>> CreateGame([FromBody] CreateGameRequest request)
     {
         var hostId = User.GetUserIdOrThrow();
-        var result = await gameService.Create(hostId, request.PackId);
+        var binding = HttpContext.GetBindingOrDefault();
+        var result = await gameService.Create(hostId, binding, request.PackId);
         if (result.TryGetFault(out var error, out var game))
         {
             return ErrorResponse(error);
