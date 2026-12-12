@@ -2,7 +2,6 @@ import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
 import { GameCover } from "@/widgets/WaitingRoom/ui/GameCover/GameCover.tsx";
 import styles from "./WaitingRoomHostPage.module.css";
-import { Button } from "@/shared/ui/Button/Button.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
 import { useKickTeam } from "@/features/join-game/api/useKickTeam.ts";
@@ -12,16 +11,24 @@ import { useStartRound } from "@/features/game-process/api/useStartRound.ts";
 import { useRoundStartedListener } from "@/features/game-process/api/useRoundStartedListener.ts";
 import { WaitingRoomStatus } from "@/widgets/WaitingRoom/ui/WaitingRoomStatus/WaitingRoomStatus.tsx";
 import { useInviteInfoGame } from "@/entities/game";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog/ConfirmDialog.tsx";
+import { useState } from "react";
+import { useCloseGame } from "@/features/game-process/api/useCloseGame.ts";
+import { useNavigate } from "react-router";
 
 
 const WaitingRoomHostPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
+  const navigate = useNavigate();
   const { teams, isReady: teamsReady } = useRoomTeams();
   const { isJoined } = useJoinRoom(gameId!, "host", null);
   const { startRound } = useStartRound(gameId!);
   const { isSuccess: inviteReady, isError: inviteIsError, error: inviteError } =
     useInviteInfoGame(gameId, isJoined);
   const { kickTeam } = useKickTeam(gameId!);
+  const { closeGame } = useCloseGame(gameId!);
+  const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   useRoundStartedListener(gameId!);
 
@@ -37,6 +44,17 @@ const WaitingRoomHostPage = () => {
     );
   }
 
+  const handleCloseGame = async () => {
+    setIsClosing(true);
+    try {
+      const res = await closeGame();
+      if (res) navigate("/");
+    } finally {
+      setIsClosing(false);
+      setIsCloseDialogOpen(false);
+    }
+  };
+
   return (
     <>
       <Header />
@@ -48,12 +66,40 @@ const WaitingRoomHostPage = () => {
           <TeamList teams={teams} onKickTeam={kickTeam} />
           <GameCover />
         </div>
-
-        <Button
-          text={"Начать игру"}
-          onClick={async () => {
-            await startRound(0);
-          }}
+        <div className={styles.buttons}>
+          <div className={styles.start}>
+            <button
+              type="button"
+              className={styles.startGame}
+              onClick={async () => {
+                await startRound(0);
+              }}
+            >
+              <span className={styles.titleButton}>
+                Начать игру
+              </span>
+            </button>
+          </div>
+          <div className={styles.finish}>
+            <button
+              type="button"
+              className={styles.closeGame}
+              onClick={() => setIsCloseDialogOpen(true)}
+            >
+            <span className={styles.titleButton}>
+              Завершить игру
+            </span>
+            </button>
+          </div>
+        </div>
+        <ConfirmDialog
+          open={isCloseDialogOpen}
+          title="Завершить игру?"
+          description="Игра закончится для всех участников. Это действие нельзя отменить."
+          confirmText="Завершить"
+          isLoading={isClosing}
+          onConfirm={handleCloseGame}
+          onCancel={() => setIsCloseDialogOpen(false)}
         />
       </main>
     </>

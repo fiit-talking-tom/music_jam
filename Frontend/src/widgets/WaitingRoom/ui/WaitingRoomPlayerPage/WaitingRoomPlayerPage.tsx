@@ -12,6 +12,8 @@ import { useRoundStartedListener } from "@/features/game-process/api/useRoundSta
 import { useKicked } from "@/features/join-game/api/useKicked.ts";
 import { useInviteInfoGame } from "@/entities/game";
 import { WaitingRoomStatus } from "@/widgets/WaitingRoom/ui/WaitingRoomStatus/WaitingRoomStatus.tsx";
+import { useSignalR } from "@/features/signalr-connection";
+import { useEffect } from "react";
 
 type Props = {
   teamName : string;
@@ -20,6 +22,7 @@ type Props = {
 const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
+  const { connection } = useSignalR();
   const { teams, isReady : teamsReady } = useRoomTeams();
   const { currentTeam, isJoined } = useJoinRoom(gameId!, 'player', teamName);
   const { isSuccess: inviteReady, isError: inviteIsError, error: inviteError } =
@@ -28,6 +31,20 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   useRoundStartedListener(gameId!);
 
   useKicked();
+
+  useEffect(() => {
+    if (!connection) return;
+
+    const handleCloseGame = async () => {
+      navigate("/");
+    }
+
+    connection.on("CloseGame", handleCloseGame);
+
+    return () => {
+      connection.off("CloseGame", handleCloseGame);
+    };
+  }, [connection]);
 
   const handleLeave = async () => {
     const ok = await leaveTeam();

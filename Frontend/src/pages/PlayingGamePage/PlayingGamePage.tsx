@@ -1,4 +1,4 @@
-import { SignalRProvider } from "@/features/signalr-connection";
+import { SignalRProvider, useSignalR } from "@/features/signalr-connection";
 import { useParams } from "react-router-dom";
 import style from "@/pages/WaitingRoomPage/WaitingRoomPage.module.css";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
@@ -18,11 +18,6 @@ const PlayingGamePage = () => {
   const { data: roleResponse, isLoading: roleLoading, isError: roleError } = useCheckRole(gameId!);
   const { data : gameState, isLoading, isError } = useGameState(gameId);
   const { data: rounds, isLoading: roundsLoading, isError: roundsError } = useRoundsByGameId(gameId);
-  const connect = useConnectGame();
-
-  useEffect(() => {
-    connect();
-  }, [])
 
   if (!gameId) return <GameNotFound />;
   if (roleLoading || isLoading || roundsLoading || !gameState) return null; // или <Loader />
@@ -57,6 +52,14 @@ type ContentProps = {
 
 const PlayingGameContent = ({ gameId, gameState, rounds, role }: ContentProps) => {
   const view = usePackView(gameId, gameState, rounds, role);
+  const connect = useConnectGame();
+  const { state } = useSignalR();
+
+  useEffect(() => {
+    if (state === "connected") {
+      connect();
+    }
+  }, [state, connect]);
 
   return (
     <PackViewProvider view={view}>

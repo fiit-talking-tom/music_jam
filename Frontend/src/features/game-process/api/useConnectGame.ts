@@ -4,9 +4,13 @@ import { useSignalR } from "@/features/signalr-connection";
 export const useConnectGame = () => {
   const { connection, state } = useSignalR();
 
-  return useCallback(() => {
+  return useCallback(async () => {
     if (state !== "connected" || !connection) return;
 
-    void connection.send("ConnectGame");
+    try {
+      await connection.invoke("ConnectGame");
+    } catch (error) {
+      console.error("Failed to connect game:", error);
+    }
   }, [connection, state]);
 };
