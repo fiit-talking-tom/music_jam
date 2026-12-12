@@ -65,3 +65,11 @@ export type RoundStateDto = Omit<RoundState, 'questions'> & {
 export type GameStateDto = Omit<GameState, 'rounds'> & {
   rounds: RoundStateDto[];
 };
+
+export type GameStatus = 'Pending' | 'InProgress' | 'Finished';
+
+export type ActiveGameInfo = {
+  gameId : string;
+  packId : string;
+  gameStatus : GameStatus;
+}

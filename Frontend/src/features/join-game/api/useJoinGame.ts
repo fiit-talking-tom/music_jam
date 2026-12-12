@@ -27,7 +27,7 @@ export const useJoinRoom = (
 
     return () => {
       if (currentTeam) {
-        connection.invoke("LeaveGame", gameId, currentTeam.teamId).catch(() => {});
+        connection.invoke("LeaveTeam", gameId, currentTeam.teamId).catch(() => {});
       }
     };
   }, [connection, state, gameId, teamName, role]);

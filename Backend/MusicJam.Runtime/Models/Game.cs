@@ -2,7 +2,7 @@ using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Models;
 
-public enum GameState
+public enum GameStatus
 {
     Pending,
     InProgress,
@@ -16,7 +16,7 @@ public sealed class Game
     public Guid HostId { get; set; }
     public Guid HostSessionId { get; set; }
     public Pack Pack { get; set; }
-    public GameState State { get; set; } = GameState.Pending;
+    public GameStatus Status { get; set; } = GameStatus.Pending;
     public Log Logs { get; set; } = new();
     public GameInvite Invite { get; set; }
     public object Lock { get; } = new();

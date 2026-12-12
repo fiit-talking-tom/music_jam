@@ -85,7 +85,7 @@ public class GameServiceLoggerDecorator(
                 "Active game info got successfully. GameId: {GameId}, PackId: {PackId}, Status: {Status}",
                 activeGameInfo.GameId,
                 activeGameInfo.PackId,
-                activeGameInfo.GameState);
+                activeGameInfo.GameStatus);
         }
 
         return activeGameInfo;

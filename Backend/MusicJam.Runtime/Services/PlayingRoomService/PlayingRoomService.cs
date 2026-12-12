@@ -233,7 +233,7 @@ public class PlayingRoomService(
         try
         {
             game.Pack.Rounds[nextRound].State = true;
-            game.State = GameState.InProgress;
+            game.Status = GameStatus.InProgress;
 
             return new StartRoundResponse
             {
@@ -285,6 +285,20 @@ public class PlayingRoomService(
         {
             game.SyncLock.Release();
         }
+    }
+
+    public async Task<Result<CloseGameResponse, IHubService.HubError>> CloseGame(Guid gameId)
+    {
+        var result = await gameService.Get(gameId);
+        if (result.TryGetFault(out var error, out var game))
+        {
+            return error;
+        }
+
+        return new CloseGameResponse
+        {
+            GameId = gameId
+        };
     }
 
     private bool IsValidRoundIdx(int roundIdx, Game game)

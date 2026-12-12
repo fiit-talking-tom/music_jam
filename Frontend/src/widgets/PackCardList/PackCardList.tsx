@@ -6,47 +6,65 @@ import { Button } from "@/shared/ui/Button/Button.tsx";
 import { useStartGame } from "@/features/start-game/model/useStartGame.ts";
 import { DeleteButton } from "@/features/pack/ui/DeleteButton/DeleteButton";
 import { useDeletePack } from "@/features/pack";
+import { useActiveGame } from "@/entities/game";
 
 const PAGE_SIZE = 12;
 
 const PackCardList = () => {
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
-  const { data } = usePackCardList({ skip: page * PAGE_SIZE, take: PAGE_SIZE });
+  const { data : packCardList } = usePackCardList({ skip: page * PAGE_SIZE, take: PAGE_SIZE });
   const create = useStartGame();
   const deletePack = useDeletePack();
+  const { data : activeGame } = useActiveGame();
 
   useEffect(() => {
-    if (data && data.length === 0 && page > 0) setPage((p) => p - 1);
-  }, [data, page]);
+    if (packCardList && packCardList.length === 0 && page > 0) setPage((p) => p - 1);
+  }, [packCardList, page]);
 
-  const handleStartGame = async ({ packId } : { packId : string }) => {
+  const handleGameButtonClick = async (packId: string) => {
+    if (activeGame?.packId === packId) {
+      const screen = activeGame.gameStatus === "InProgress" ? "playing" : "waiting-room";
+      navigate(`/games/${activeGame.gameId}/${screen}`);
+      return;
+    }
+
     const { gameId } = await create.mutateAsync({ packId });
     navigate(`/games/${gameId}/waiting-room`);
-  }
+  };
 
-  const items = data ?? []
+  const items = packCardList ?? []
 
   return (
     <div className={styles.wrapper}>
       <ul className={styles.packList}>
-        {items.map((pack) => (
-          <PackCard
-            key={pack.packId}
-            pack={pack}
-            onClick={() => navigate(`/packs/${pack.packId}`)}
-            deleteButton={
-              <DeleteButton
-                isRound={true}
-                ariaLabel="Удалить пак"
-                title="Удалить пак?"
-                description={`Пак «${pack.name}» будет удалён без возможности восстановления.`}
-                onDelete={() => deletePack.mutateAsync(pack.packId)}
-              />
-            }
-            startButton={<Button text={"Запустить"} onClick={() => handleStartGame({ packId : pack.packId})}/>}
-          />
-        ))}
+        {items.map((pack) => {
+          const isActivePack = activeGame?.packId === pack.packId;
+          const isStartBlocked = !isActivePack && (activeGame !== null || create.isPending);
+          return (
+            <PackCard
+              key={pack.packId}
+              pack={pack}
+              onClick={() => navigate(`/packs/${pack.packId}`)}
+              deleteButton={
+                <DeleteButton
+                  isRound={true}
+                  ariaLabel="Удалить пак"
+                  title="Удалить пак?"
+                  description={`Пак «${pack.name}» будет удалён без возможности восстановления.`}
+                  onDelete={() => deletePack.mutateAsync(pack.packId)}
+                />
+              }
+              startButton={
+                <Button
+                  text={isActivePack ? "Вернуться в игру" : "Запустить"}
+                  disabled={isStartBlocked}
+                  onClick={() => handleGameButtonClick(pack.packId)}
+                />
+              }
+            />
+          )
+        })}
       </ul>
       <button
         className={styles.createPack}

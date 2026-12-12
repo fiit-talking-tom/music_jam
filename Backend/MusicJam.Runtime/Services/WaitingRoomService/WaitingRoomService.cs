@@ -234,7 +234,7 @@ public sealed class WaitingRoomService(
                 };
             }
 
-            if (game.State != GameState.Pending)
+            if (game.Status != GameStatus.Pending)
             {
                 return IHubService.HubError.GameAlreadyStarted;
             }

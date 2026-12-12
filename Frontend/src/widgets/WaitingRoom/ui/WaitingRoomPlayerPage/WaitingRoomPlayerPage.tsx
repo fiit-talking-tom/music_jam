@@ -24,13 +24,13 @@ const WaitingRoomPlayerPage = ({ teamName } : Props) => {
   const { currentTeam, isJoined } = useJoinRoom(gameId!, 'player', teamName);
   const { isSuccess: inviteReady, isError: inviteIsError, error: inviteError } =
     useInviteInfoGame(gameId, isJoined);
-  const { leaveGame, isLeaving } = useLeaveGame(gameId!, currentTeam?.teamId, isJoined);
+  const { leaveTeam, isLeaving } = useLeaveGame(gameId!, currentTeam?.teamId, isJoined);
   useRoundStartedListener(gameId!);
 
   useKicked();
 
   const handleLeave = async () => {
-    const ok = await leaveGame();
+    const ok = await leaveTeam();
     if (ok) navigate("/");
   }
 

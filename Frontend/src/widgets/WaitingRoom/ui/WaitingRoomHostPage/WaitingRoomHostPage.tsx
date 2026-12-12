@@ -53,7 +53,6 @@ const WaitingRoomHostPage = () => {
           text={"Начать игру"}
           onClick={async () => {
             await startRound(0);
-
           }}
         />
       </main>

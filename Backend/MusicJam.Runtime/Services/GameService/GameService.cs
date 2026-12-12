@@ -79,7 +79,7 @@ public class GameService(
         {
             GameId = game.GameId,
             PackId = game.Pack.Id,
-            GameState = game.State
+            GameStatus = game.Status
         };
     }
 

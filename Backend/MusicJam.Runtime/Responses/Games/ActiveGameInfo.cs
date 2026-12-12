@@ -8,5 +8,5 @@ public class ActiveGameInfo
 
     public Guid PackId { get; set; }
 
-    public GameState GameState { get; set; }
+    public GameStatus GameStatus { get; set; }
 }
