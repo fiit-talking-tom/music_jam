@@ -60,7 +60,6 @@ public class PlayingRoomService(
         await game.SyncLock.WaitAsync();
         try
         {
-            game.Logs.AddLog($"Команда {game.Teams[teamId]} отвечает");
             return new AnswerResponse
             {
                 Category = cell.Category,
