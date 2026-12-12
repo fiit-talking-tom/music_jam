@@ -33,7 +33,6 @@ public class Startup(
         ConfigureClient(services);
         services.AddAuthorization();
 
-        services.AddHttpContextAccessor();
         services.AddTransient<ForwardAccessTokenHandler>();
     }
 
