@@ -38,7 +38,7 @@ public sealed partial class GameHub
         return joinResponse;
     }
 
-    public async Task LeaveGame(Guid gameId, Guid teamId)
+    public async Task LeaveTeam(Guid gameId, Guid teamId)
     {
         if (!Context.TryGetBindingByGameId(gameId, out var binding))
         {
