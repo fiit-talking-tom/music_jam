@@ -69,7 +69,7 @@ public class GamesController(
         return response;
     }
 
-    [HttpGet]
+    [HttpGet("active")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
