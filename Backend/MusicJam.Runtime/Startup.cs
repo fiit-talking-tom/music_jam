@@ -1,9 +1,4 @@
 ﻿using System.Text;
-using Elastic.Channels;
-using Elastic.Ingest.Elasticsearch;
-using Elastic.Ingest.Elasticsearch.DataStreams;
-using Elastic.Serilog.Sinks;
-using Elastic.Transport;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using MusicJam.Runtime.Clients.StudioClient;
@@ -11,9 +6,7 @@ using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Middlewares;
 using Serilog;
-using Shared;
 using Shared.Auth;
-using Shared.Telemetry;
 
 namespace MusicJam.Runtime;
 
@@ -31,14 +24,13 @@ public class Startup(
             .AddServices()
             .AddStorages()
             .AddTelemetry(configuration)
+            .AddSerilog(configuration, env)
             .AddControllerOptions()
             .AddHubOptions()
             .AddFactories();
-        
-        services.AddOptions<EnvironmentSettings>().BindConfiguration(EnvironmentSettings.SectionName);
+
         ConfigureAuthentication(services);
         ConfigureClient(services);
-        ConfigureSerilog(services);
         services.AddAuthorization();
 
         services.AddHttpContextAccessor();
@@ -72,7 +64,7 @@ public class Startup(
             })
             .AddHttpMessageHandler<ForwardAccessTokenHandler>();
     }
-    
+
     private void ConfigureAuthentication(IServiceCollection services)
     {
         var jwtSettings = new JwtSettings();
@@ -103,39 +95,5 @@ public class Startup(
                     }
                 };
             });
-    }
-    
-    private void ConfigureSerilog(IServiceCollection services)
-    {
-        var elasticUrl = configuration["Elastic:Url"];
-        var elasticUsername = configuration["Elastic:Username"] ?? "elastic";
-        var elasticPassword = configuration["Elastic:Password"] ?? string.Empty;
-
-        services.AddSerilog((_, lc) =>
-        {
-            lc.Enrich.FromLogContext()
-                .Enrich.WithProperty("Environment", env.EnvironmentName)
-                .Enrich.WithProperty("Service", RuntimeActivitySource.Name)
-                .ReadFrom.Configuration(configuration);
-
-            if (!string.IsNullOrEmpty(elasticUrl))
-                lc.WriteTo.Elasticsearch([new Uri(elasticUrl)], opts =>
-                    {
-                        opts.DataStream =
-                            new DataStreamName("logs", "musicjam", env.EnvironmentName.ToLowerInvariant());
-                        opts.BootstrapMethod = BootstrapMethod.Silent;
-                        opts.ConfigureChannel = channelOpts =>
-                        {
-                            channelOpts.BufferOptions = new BufferOptions
-                            {
-                                ExportMaxConcurrency = 10
-                            };
-                        };
-                    },
-                    transport =>
-                    {
-                        transport.Authentication(new BasicAuthentication(elasticUsername, elasticPassword));
-                    });
-        });
     }
 }

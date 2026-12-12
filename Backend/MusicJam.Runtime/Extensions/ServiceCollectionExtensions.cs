@@ -1,8 +1,11 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.SignalR;
+using Elastic.Channels;
+using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.DataStreams;
+using Elastic.Serilog.Sinks;
+using Elastic.Transport;
 using MusicJam.Runtime.Factories.HubErrorFactory;
-using MusicJam.Runtime.Hubs;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Services.UsersService;
@@ -10,12 +13,14 @@ using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Runtime.Storages.InvitesStorage;
-using OpenTelemetry;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Serilog;
+using Shared;
 using Shared.Auth;
+using Shared.Configurations;
 using Shared.Errors;
 using Shared.Telemetry;
 
@@ -75,6 +80,46 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddSerilog(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IWebHostEnvironment env)
+    {
+        var elasticSettings = new ElasticSettings();
+        configuration.GetSection(nameof(ElasticSettings)).Bind(elasticSettings);
+
+        services.AddSerilog((_, lc) =>
+        {
+            lc.Enrich.FromLogContext()
+                .Enrich.WithProperty("Environment", env.EnvironmentName)
+                .Enrich.WithProperty("Service", StudioActivitySource.Name)
+                .ReadFrom.Configuration(configuration);
+
+            if (!string.IsNullOrEmpty(elasticSettings.Url))
+                lc.WriteTo.Elasticsearch([new Uri(elasticSettings.Url)], opts =>
+                    {
+                        opts.DataStream =
+                            new DataStreamName("logs", "musicjam", env.EnvironmentName.ToLowerInvariant());
+                        opts.BootstrapMethod = BootstrapMethod.Silent;
+                        opts.ConfigureChannel = channelOpts =>
+                        {
+                            channelOpts.BufferOptions = new BufferOptions
+                            {
+                                ExportMaxConcurrency = 10
+                            };
+                        };
+                    },
+                    transport =>
+                    {
+                        transport.Authentication(new BasicAuthentication(
+                            elasticSettings.Username,
+                            elasticSettings.Password));
+                    });
+        });
+
+        return services;
+    }
+
     public static IServiceCollection AddControllerOptions(this IServiceCollection services)
     {
         services.AddControllers()
@@ -82,7 +127,7 @@ public static class ServiceCollectionExtensions
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
         return services;
     }
-    
+
     public static IServiceCollection AddHubOptions(this IServiceCollection services)
     {
         services.AddSignalR()
@@ -94,7 +139,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection ConfigureSettings(this IServiceCollection services, IConfiguration configuration)
     {
         services
-            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)));
+            .Configure<JwtSettings>(configuration.GetSection(nameof(JwtSettings)))
+            .Configure<EnvironmentSettings>(configuration.GetSection(EnvironmentSettings.SectionName));
         return services;
     }
 
