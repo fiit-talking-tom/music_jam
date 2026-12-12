@@ -86,7 +86,7 @@ public static class ServiceCollectionExtensions
         IWebHostEnvironment env)
     {
         var elasticSettings = new ElasticSettings();
-        configuration.GetSection(nameof(ElasticSettings)).Bind(elasticSettings);
+        configuration.GetSection(ElasticSettings.SectionName).Bind(elasticSettings);
 
         services.AddSerilog((_, lc) =>
         {
