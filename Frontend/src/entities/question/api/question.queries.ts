@@ -19,9 +19,10 @@ export const useQuestions = () =>
       lastPage.length < QUESTIONS_PAGE ? undefined : allPages.length * QUESTIONS_PAGE,
   });
 
-export const useQuestion = (id: string) => {
+export const useQuestion = (id?: string) => {
   return useQuery({
-    queryKey: questionKeys.detail(id),
-    queryFn: () => questionApi.getById(id),
+    queryKey: questionKeys.detail(id!),
+    queryFn: () => questionApi.getById(id!),
+    enabled: !!id
   });
 };

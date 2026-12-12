@@ -1,7 +1,7 @@
 ﻿using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Models;
-using MusicJam.Runtime.Responses;
-using MusicJam.Runtime.Services.WaitingRoomService;
+using MusicJam.Runtime.Responses.AddToGame;
+using MusicJam.Runtime.Services.HubService;
 
 namespace MusicJam.Runtime.Hubs;
 
@@ -38,11 +38,11 @@ public sealed partial class GameHub
         return joinResponse;
     }
 
-    public async Task LeaveGame(Guid gameId, Guid teamId)
+    public async Task LeaveTeam(Guid gameId, Guid teamId)
     {
         if (!Context.TryGetBindingByGameId(gameId, out var binding))
         {
-            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+            throw hubErrorFactory.Create(IHubService.HubError.GameNotFound);
         }
 
         var result = await waitingRoomService.LeaveTeam(binding, teamId);
@@ -58,7 +58,7 @@ public sealed partial class GameHub
     {
         if (!Context.TryGetBindingByGameId(gameId, out var binding))
         {
-            throw hubErrorFactory.Create(IWaitingRoomService.WaitingRoomError.GameNotFound);
+            throw hubErrorFactory.Create(IHubService.HubError.GameNotFound);
         }
 
         var result = await waitingRoomService.KickTeam(binding, teamId);

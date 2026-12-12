@@ -9,7 +9,7 @@ public interface IInvitesService
     {
         InviteNotFound,
         InvalidCode,
-        InvalidLink,
+        InvalidLink
     }
 
     public Task<GameInvite> CreateInvite(Guid gameId);

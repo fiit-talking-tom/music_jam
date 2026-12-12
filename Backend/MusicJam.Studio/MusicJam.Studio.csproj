@@ -14,6 +14,7 @@
         <PackageReference Include="EFCore.NamingConventions" Version="8.0.3" />
         <PackageReference Include="Elastic.Serilog.Sinks" Version="9.0.0" />
         <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.4" />
+        <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.4" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.31" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.30" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.31" />
@@ -54,7 +55,12 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Responses\Packs\" />
         <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Responses\Packs\" />
     </ItemGroup>
 
 </Project>

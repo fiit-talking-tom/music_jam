@@ -83,7 +83,7 @@ public class Startup(
                     ValidAudience = jwtSettings.Audience,
                     ValidateLifetime = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey)),
-                    ValidateIssuerSigningKey = true,
+                    ValidateIssuerSigningKey = true
                 };
                 options.Events = new JwtBearerEvents
                 {

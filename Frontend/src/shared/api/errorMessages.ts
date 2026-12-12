@@ -38,6 +38,8 @@ const messages: Record<string, string> = {
 
 export function getErrorMessage(e: unknown): string {
   const code = (e as any)?.response?.data?.message ?? (e as any)?.message;
+  console.log((e as any)?.response?.data);
+  console.log("Код", code)
   return messages[code] ?? 'Что-то пошло не так';
 }
 

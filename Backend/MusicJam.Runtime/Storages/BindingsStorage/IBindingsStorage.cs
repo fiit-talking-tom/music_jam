@@ -11,4 +11,6 @@ public interface IBindingsStorage
     Task<Binding?> RemoveConnection(string connectionId);
 
     Task<Binding?> DeleteBinding(Guid sessionId);
+
+    Task DeleteBindings(IEnumerable<Guid> sessionIds);
 }

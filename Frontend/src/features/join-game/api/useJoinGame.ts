@@ -7,27 +7,31 @@ import { getErrorMessage } from "@/shared/api/errorMessages.ts";
 
 export const useJoinRoom = (
   gameId: string,
-  role : Role,
+  role: Role,
   teamName: string | null,
 ) => {
   const { connection, state } = useSignalR();
   const [currentTeam, setCurrentTeam] = useState<Team | null>(null);
+  const [isJoined, setIsJoined] = useState(false);
 
   useEffect(() => {
-    if (state !== 'connected' || !connection) return;
+    if (state !== "connected" || !connection) return;
     if (role === "player" && !teamName) return;
 
     connection
-      .invoke<Team>('JoinGame', gameId, role, teamName)
-      .then((team) => setCurrentTeam(team))
-      .catch((err) => toast.error(getErrorMessage(err)));
+      .invoke<Team | null>("JoinGame", gameId, role, teamName)
+      .then((team) => {
+        setCurrentTeam(team);
+        setIsJoined(true);
+      })
+      .catch((e) => toast.error(getErrorMessage(e)));
 
     return () => {
       if (currentTeam) {
-        connection.invoke('LeaveGame', gameId, currentTeam.teamId).catch(() => {});
+        connection.invoke("LeaveTeam", gameId, currentTeam.teamId).catch(() => {});
       }
     };
   }, [connection, state, gameId, teamName, role]);
 
-  return { currentTeam };
+  return { currentTeam, isJoined };
 };
