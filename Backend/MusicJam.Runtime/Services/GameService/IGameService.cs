@@ -13,6 +13,8 @@ public interface IGameService
 
     public Task<Result<Game, IHubService.HubError>> Get(Guid gameId);
 
+    public Task<Result<ActiveGameInfo?, IHubService.HubError>> GetActiveGameInfo(Binding? binding);
+
     public Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId);
 
     public Task<Result<CheckStateResponse, IHubService.HubError>> GetState(Guid gameId);

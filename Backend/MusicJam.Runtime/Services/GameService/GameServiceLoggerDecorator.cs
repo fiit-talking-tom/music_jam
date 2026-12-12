@@ -61,6 +61,36 @@ public class GameServiceLoggerDecorator(
         return game;
     }
 
+    public async Task<Result<ActiveGameInfo?, IHubService.HubError>> GetActiveGameInfo(Binding? binding)
+    {
+        logger.LogInformation("Getting active game info");
+
+        var result = await gameService.GetActiveGameInfo(binding);
+        if (result.TryGetFault(out var error, out var activeGameInfo))
+        {
+            logger.LogWarning(
+                "Failed to get active game info. Error: {Error}",
+                error);
+
+            return error;
+        }
+
+        if (activeGameInfo is null)
+        {
+            logger.LogInformation("No active game");
+        }
+        else
+        {
+            logger.LogInformation(
+                "Active game info got successfully. GameId: {GameId}, PackId: {PackId}, Status: {Status}",
+                activeGameInfo.GameId,
+                activeGameInfo.PackId,
+                activeGameInfo.GameState);
+        }
+
+        return activeGameInfo;
+    }
+
     public async Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId)
     {
         logger.LogInformation(

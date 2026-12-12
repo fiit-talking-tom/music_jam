@@ -69,6 +69,22 @@ public class GamesController(
         return response;
     }
 
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<ActiveGameInfo?>> GetActiveGameInfo()
+    {
+        var binding = HttpContext.GetBindingOrDefault();
+        var result = await gameService.GetActiveGameInfo(binding);
+        if (result.TryGetFault(out var error, out var activeGameInfo))
+        {
+            return ErrorResponse(error);
+        }
+
+        return activeGameInfo;
+    }
+
     [HttpGet("{gameId:guid}/pack")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

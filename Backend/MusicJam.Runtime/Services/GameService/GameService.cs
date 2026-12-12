@@ -62,6 +62,27 @@ public class GameService(
         return game;
     }
 
+    public async Task<Result<ActiveGameInfo?, IHubService.HubError>> GetActiveGameInfo(Binding? binding)
+    {
+        if (binding is null)
+        {
+            return Result<ActiveGameInfo?, IHubService.HubError>.Success(null);
+        }
+
+        var game = await gameStorage.Get(binding.GameId);
+        if (game is null)
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        return new ActiveGameInfo
+        {
+            GameId = game.GameId,
+            PackId = game.Pack.Id,
+            GameState = game.State
+        };
+    }
+
     public async Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId)
     {
         var game = await gameStorage.Get(gameId);
