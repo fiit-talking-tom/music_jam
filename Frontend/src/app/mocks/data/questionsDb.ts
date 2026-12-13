@@ -18,5 +18,4 @@ export const toCard = (q: Question): QuestionDtoCard => ({
   questionId: q.questionId,
   requested: q.requested,
   correctAnswer: q.correctAnswer,
-  usages: null,
 });

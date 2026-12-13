@@ -43,4 +43,12 @@ public sealed class InMemoryBindingsStorage : IBindingsStorage
         await Task.CompletedTask;
         return _bindings.TryRemove(sessionId, out var binding) ? binding : null;
     }
+
+    public async Task DeleteBindings(IEnumerable<Guid> sessionIds)
+    {
+        foreach (var sessionId in sessionIds)
+        {
+            await DeleteBinding(sessionId);
+        }
+    }
 }

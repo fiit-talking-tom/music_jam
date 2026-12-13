@@ -1,8 +1,7 @@
 using System.Net;
+using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Clients.StudioClient;
-
-using MusicJam.Studio.Models.Packs;
 
 public sealed class StudioClient(HttpClient httpClient) : IStudioClient
 {
