@@ -43,7 +43,6 @@
 }
 
 .codeBlock {
-    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-self: stretch;
@@ -95,11 +94,11 @@
 
 .inviteCode {
     color: var(--accent);
-    font-size: min(8rem, 18cqi);
+    font-size: clamp(2.5rem, 1.2rem + 5.5vw, 8rem);
     line-height: 1.1;
     font-weight: 400;
     letter-spacing: 0.02em;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .shareTitle {
@@ -214,14 +213,37 @@
         max-width: none;
         padding-right: 0;
         border-right: 0;
-        gap: 1.25rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1.875rem;
+        gap: 1.5rem;
     }
-}
 
-@media (max-width: 30rem) {
-    .shareButtons {
-        flex-direction: column;
-        gap: 0.75rem;
+    .packName {
+        font-size: 1.5rem;
+    }
+
+    .inviteCode {
+        font-size: 3rem;
+    }
+
+    .codeBlock {
+        padding: 0;
+        gap: 0.5rem;
+    }
+
+    .codeHeader {
+        font-size: 0.75rem;
+    }
+
+    .description h3,
+    .modeLabel,
+    .shareTitle {
+        font-size: 0.75rem;
+    }
+
+    .descriptionBox,
+    .modeTitle {
+        font-size: 0.875rem;
     }
 
     .modeHint {
@@ -234,8 +256,5 @@
 
     .mode {
         padding: 0.625rem 0.625rem 0.625rem 0;
-    }
-    .descriptionBox {
-        font-size: 1.125rem;
     }
 }
