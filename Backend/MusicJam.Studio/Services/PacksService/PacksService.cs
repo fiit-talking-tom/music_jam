@@ -7,6 +7,8 @@ using MusicJam.Studio.Responses.Packs;
 using MusicJam.Studio.Storages;
 using MusicJam.Studio.Storages.QuestionStorage;
 using Shared;
+using Shared.CommonModels.Packs;
+using Shared.Responses;
 
 namespace MusicJam.Studio.Services.PacksService;
 

@@ -1,4 +1,5 @@
 using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Responses.ProcessGame;
 
 namespace MusicJam.Runtime.Hubs;
 
@@ -8,5 +9,14 @@ public interface IGameClient
     Task TeamJoined(Team team);
     Task TeamLeft(Guid teamId);
     Task TeamUpdated(Team team);
+    Task Reject(RejectResponse rejectResponse);
+    Task StartRound(StartRoundResponse startRoundResponse);
+    Task Accept(AcceptResponse acceptResponse);
+    Task AskAnswer(AskAnswerResponse askAnswerResponse);
+    Task Answer(AnswerResponse answerResponse);
+    Task EditScoreTeamPlus(EditScoreResponse editScoreResponse);
+    Task CloseQuestion(CloseResponse closeResponse);
+    Task CloseGame(CloseGameResponse closeGameResponse);
+    Task ReleaseAnswer(ReleaseResponse releaseResponse);
     Task Kicked();
 }

@@ -6,4 +6,5 @@ public interface IGameStorage
 {
     Task<bool> Add(Game game);
     Task<Game?> Get(Guid gameId);
+    Task<Game?> Delete(Guid gameId);
 }

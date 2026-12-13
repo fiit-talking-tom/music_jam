@@ -1,11 +1,17 @@
 import { useHubEvent } from "@/features/signalr-connection";
 import type { Team } from "@/entities/team";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export const useRoomTeams = () => {
+export const useRoomTeams = (gameId? : string) => {
   const [teams, setTeams] = useState<Team[]>([]);
+  const [isReady, setIsReady] = useState(false);
 
-  useHubEvent<Team[]>("RoomState", setTeams);
+  useEffect(() => setTeams([]), [gameId]);
+
+  useHubEvent<Team[]>("RoomState", (state) => {
+    setTeams(state);
+    setIsReady(true);
+  });
 
   useHubEvent<Team>("TeamJoined", (team) => {
     setTeams((prev) => {
@@ -23,5 +29,5 @@ export const useRoomTeams = () => {
     );
   });
 
-  return { teams };
+  return { teams, isReady };
 };

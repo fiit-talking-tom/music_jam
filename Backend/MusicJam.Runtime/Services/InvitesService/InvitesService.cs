@@ -11,10 +11,9 @@ internal class InvitesService(
     IInvitesStorage invitesStorage)
     : IInvitesService
 {
-    private string BaseUrl => environmentSettings.Value.BaseUrl;
-
     private const int CodeLength = 6;
     private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private string BaseUrl => environmentSettings.Value.BaseUrl;
 
     public async Task<GameInvite> CreateInvite(Guid gameId)
     {
@@ -25,7 +24,7 @@ internal class InvitesService(
             InviteId = inviteId,
             GameId = gameId,
             Code = GenerateCode(),
-            Link = BuildInviteLink(inviteId),
+            Link = BuildInviteLink(inviteId)
         };
 
         await invitesStorage.SaveInvite(invite);
@@ -77,9 +76,18 @@ internal class InvitesService(
         return RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
     }
 
-    private string BuildAbsoluteWaitingRoomUrl(Guid gameId) => $"{BaseUrl}{BuildRelativeWaitingRoomUrl(gameId)}";
+    private string BuildAbsoluteWaitingRoomUrl(Guid gameId)
+    {
+        return $"{BaseUrl}{BuildRelativeWaitingRoomUrl(gameId)}";
+    }
 
-    private static string BuildRelativeWaitingRoomUrl(Guid gameId) => $"/games/{gameId}/waiting-room";
+    private static string BuildRelativeWaitingRoomUrl(Guid gameId)
+    {
+        return $"/games/{gameId}/waiting-room";
+    }
 
-    private string BuildInviteLink(Guid inviteId) => $"{BaseUrl}/api/runtime/invites/join-game/by-link?inviteId={inviteId}";
+    private string BuildInviteLink(Guid inviteId)
+    {
+        return $"{BaseUrl}/api/runtime/invites/join-game/by-link?inviteId={inviteId}";
+    }
 }

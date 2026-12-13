@@ -116,3 +116,8 @@
     font-weight: 400;
     cursor: pointer;
 }
+
+.start > button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

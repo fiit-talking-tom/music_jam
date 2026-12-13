@@ -3,7 +3,9 @@ using MusicJam.Runtime.Hubs;
 
 namespace MusicJam.Runtime.Middlewares;
 
-public sealed class SessionMiddleware(RequestDelegate next)
+public sealed class SessionMiddleware(
+    RequestDelegate next,
+    ILogger<SessionMiddleware> logger)
 {
     public Task InvokeAsync(HttpContext context)
     {
@@ -22,8 +24,10 @@ public sealed class SessionMiddleware(RequestDelegate next)
                 Secure = true,
                 SameSite = SameSiteMode.Lax,
                 Path = "/api/runtime",
-                MaxAge = TimeSpan.FromHours(12),
+                MaxAge = TimeSpan.FromHours(12)
             });
+
+            logger.LogInformation("Session has been created");
         }
 
         context.Items[SessionCookie.Name] = sessionId;
