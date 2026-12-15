@@ -16,6 +16,7 @@ import Modal from "@/shared/ui/Modal/Modal.tsx";
 import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
 import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
 import { useNavigate } from "react-router";
+import QuestionInfoCard from "@/widgets/ProcessGame/QuestionInfoCard/QuestionInfoCard.tsx";
 
 type ResultState = {
   isCorrect: boolean;
@@ -43,7 +44,9 @@ const PlayerGamePage = () => {
     if (!connection) return;
 
     const handleAskAnswer = (response: AskAnswerResponse) => {
+      console.log(response)
       setQuestion(response);
+      console.log(question);
     };
 
     const handleAnswer = (response: AnswerResponse) => {
@@ -125,6 +128,11 @@ const PlayerGamePage = () => {
 
   return (
     <div className={styles.page}>
+      {question &&
+          <div className={styles.card}>
+              <QuestionInfoCard {...question} />
+          </div>
+      }
       <div className={styles.packName}>
         <span className={styles.score}>
           Мой счёт: {myScore}
@@ -136,8 +144,21 @@ const PlayerGamePage = () => {
           onClick={handleReply}
           disabled={question === null || isBlocked}
         >
-          {Array.from({ length: 8 }, (_, i) => (
-            <span key={i} className={styles.label}>ОТВЕТИТЬ</span>
+          {[4, 3, 4].map((count, row) => (
+            <span key={row} className={styles.row}>
+              {Array.from({ length: count }, (_, i) => (
+                <span
+                  key={i}
+                  className={[
+                    styles.label,
+                    row === 1 && i === 1 ? styles.labelAccent : "",
+                    row === 2 && i > 0 ? styles.labelDesktopHidden : "",
+                  ].join(" ")}
+                >
+                  ОТВЕТИТЬ
+                </span>
+              ))}
+            </span>
           ))}
         </button>
         <Table/>
