@@ -21,7 +21,7 @@ public interface IHubService
         PackNotFound,
         QuestionAlreadyPlayed,
         Forbidden,
-        TeamBindingNotFound,
+        BindingNotFound,
         YouHaveAlreadyTried
     }
 }

@@ -1,5 +1,4 @@
 using MusicJam.Runtime.Models;
-using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Responses.AddToGame;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
@@ -14,7 +13,7 @@ public interface IWaitingRoomService
 
     Task<Result<Binding, IHubService.HubError>> LeaveTeam(Binding teamBinding, Guid teamId);
 
-    Task<DisconnectedTeam?> Disconnect(string connectionId);
+    Task<Result<Binding, IHubService.HubError>> Disconnect(string connectionId);
 
     Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId);
 }
