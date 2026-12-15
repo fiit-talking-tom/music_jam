@@ -1,6 +1,7 @@
 ﻿using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Storages.InvitesStorage;
 using Shared;
 
@@ -8,7 +9,8 @@ namespace MusicJam.Runtime.Services.InvitesService;
 
 internal class InvitesService(
     IOptions<EnvironmentSettings> environmentSettings,
-    IInvitesStorage invitesStorage)
+    IInvitesStorage invitesStorage,
+    IGameService gameService)
     : IInvitesService
 {
     private const int CodeLength = 6;
@@ -42,12 +44,8 @@ internal class InvitesService(
         }
 
         var invite = await invitesStorage.GetInviteByCode(code);
-        if (invite is null)
-        {
-            return IInvitesService.InviteError.InviteNotFound;
-        }
 
-        return BuildRelativeWaitingRoomUrl(invite.GameId);
+        return await GetGameUrl(invite, isAbsolute: true);
     }
 
     public async Task<Result<string, IInvitesService.InviteError>> JoinGameByLink(Guid inviteId)
@@ -58,12 +56,30 @@ internal class InvitesService(
         }
 
         var invite = await invitesStorage.GetInviteById(inviteId);
+
+        return await GetGameUrl(invite, isAbsolute: false);
+    }
+
+    private async Task<Result<string, IInvitesService.InviteError>> GetGameUrl(
+        GameInvite? invite,
+        bool isAbsolute)
+    {
         if (invite is null)
         {
             return IInvitesService.InviteError.InviteNotFound;
         }
 
-        return BuildAbsoluteWaitingRoomUrl(invite.GameId);
+        var result = await gameService.Get(invite.GameId);
+
+        if (result.TryGetFault(out _, out var game)
+            || game.Status is not (GameStatus.Pending or GameStatus.InProgress))
+        {
+            return IInvitesService.InviteError.GameNotFound;
+        }
+
+        var url = BuildGameUrl(game);
+
+        return isAbsolute ? $"{BaseUrl}{url}" : url;
     }
 
     private static bool IsValidCode(string code)
@@ -76,14 +92,13 @@ internal class InvitesService(
         return RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
     }
 
-    private string BuildAbsoluteWaitingRoomUrl(Guid gameId)
+    private string BuildGameUrl(Game game)
     {
-        return $"{BaseUrl}{BuildRelativeWaitingRoomUrl(gameId)}";
-    }
+        var roomName = game.Status == GameStatus.InProgress
+            ? "playing"
+            : "waiting-room";
 
-    private static string BuildRelativeWaitingRoomUrl(Guid gameId)
-    {
-        return $"/games/{gameId}/waiting-room";
+        return $"/games/{game.GameId}/{roomName}";
     }
 
     private string BuildInviteLink(Guid inviteId)
