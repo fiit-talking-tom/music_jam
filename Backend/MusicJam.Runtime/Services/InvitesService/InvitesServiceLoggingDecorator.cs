@@ -12,7 +12,8 @@ internal class InvitesServiceLoggingDecorator(
 {
     public async Task<GameInvite> CreateInvite(Guid gameId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.CreateInvite}");
+        using var activity = RuntimeActivitySource.Source.StartActivity(
+            $"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.CreateInvite}");
         activity?.SetTag("game.id", gameId);
         logger.LogInformation(
             "Starting new invite creation. GameId: {GameId}",
@@ -29,16 +30,17 @@ internal class InvitesServiceLoggingDecorator(
         return invite;
     }
 
-    public async Task<Result<string, IInvitesService.InviteError>> JoinGameByCode(string code)
+    public async Task<Result<string, IInvitesService.InviteError>> JoinGameByCode(Binding? binding, string code)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByCode}");
+        using var activity = RuntimeActivitySource.Source.StartActivity(
+            $"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByCode}");
         activity?.SetTag("code", code);
-        
+
         logger.LogInformation(
             "Attempting to join game with code. Code: {Code}",
             code);
 
-        var result = await invitesService.JoinGameByCode(code);
+        var result = await invitesService.JoinGameByCode(binding, code);
         if (result.TryGetFault(out var error, out var backUrl))
         {
             activity?.SetStatus(ActivityStatusCode.Error, error.ToString());
@@ -58,16 +60,17 @@ internal class InvitesServiceLoggingDecorator(
         return backUrl;
     }
 
-    public async Task<Result<string, IInvitesService.InviteError>> JoinGameByLink(Guid inviteId)
+    public async Task<Result<string, IInvitesService.InviteError>> JoinGameByLink(Binding? binding, Guid inviteId)
     {
-        using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByLink}");
+        using var activity = RuntimeActivitySource.Source.StartActivity(
+            $"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.InviteServiceActivity.JoinGameByLink}");
         activity?.SetTag("invite.id", inviteId);
-        
+
         logger.LogInformation(
             "Attempting to join game with link. InviteId: {InviteId}",
             inviteId);
 
-        var result = await invitesService.JoinGameByLink(inviteId);
+        var result = await invitesService.JoinGameByLink(binding, inviteId);
         if (result.TryGetFault(out var error, out var backUrl))
         {
             activity?.SetStatus(ActivityStatusCode.Error, error.ToString());
