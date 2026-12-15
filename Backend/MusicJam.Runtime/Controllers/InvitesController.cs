@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MusicJam.Runtime.Extensions;
 using MusicJam.Runtime.Responses;
 using MusicJam.Runtime.Services.InvitesService;
 using Shared.Errors;
@@ -25,7 +26,8 @@ public class InvitesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<BackUrlResponse>> JoinGameByCode([FromQuery] string code)
     {
-        var result = await invitesService.JoinGameByCode(code);
+        var binding = HttpContext.GetBindingOrDefault();
+        var result = await invitesService.JoinGameByCode(binding, code);
         return result.TryGetFault(out var error, out var waitingRoomUrl)
             ? ErrorResponse(error)
             : new BackUrlResponse { BackUrl = waitingRoomUrl };
@@ -38,7 +40,8 @@ public class InvitesController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> JoinGameByLink([FromQuery] Guid inviteId)
     {
-        var result = await invitesService.JoinGameByLink(inviteId);
+        var binding = HttpContext.GetBindingOrDefault();
+        var result = await invitesService.JoinGameByLink(binding, inviteId);
         return result.TryGetFault(out var error, out var waitingRoomUrl)
             ? ErrorResponse(error)
             : Redirect(waitingRoomUrl);

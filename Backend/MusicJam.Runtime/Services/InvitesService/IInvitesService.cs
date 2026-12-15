@@ -15,7 +15,7 @@ public interface IInvitesService
 
     public Task<GameInvite> CreateInvite(Guid gameId);
 
-    public Task<Result<string, InviteError>> JoinGameByCode(string code);
+    public Task<Result<string, InviteError>> JoinGameByCode(Binding? binding, string code);
 
-    public Task<Result<string, InviteError>> JoinGameByLink(Guid inviteId);
+    public Task<Result<string, InviteError>> JoinGameByLink(Binding? binding, Guid inviteId);
 }
