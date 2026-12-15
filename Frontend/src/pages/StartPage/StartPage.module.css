@@ -1,6 +1,8 @@
 .homePage {
     padding-inline: var(--page-padding);
     padding-block: clamp(1.75rem, 4vw, 4rem) 3rem;
+    padding-bottom: 1rem;
+    flex: 1;
 }
 
 .pageContainer {

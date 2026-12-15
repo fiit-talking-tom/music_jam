@@ -8,6 +8,7 @@
     width: 90%;
     height: auto;
     margin-inline: auto;
+    transform: translateY(2rem);
 }
 
 @media (max-width: 30rem) {
@@ -18,5 +19,6 @@
         max-width: none;
         margin-left: -50%;
         margin-top: -1.5rem;
+        transform: translateY(4rem);
     }
 }
