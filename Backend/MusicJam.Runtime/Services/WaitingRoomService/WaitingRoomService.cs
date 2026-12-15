@@ -64,6 +64,7 @@ public sealed class WaitingRoomService(
             joinResponse.Teams = game.Teams.Values.ToList();
             logger.LogInformation("Teams count = {Count}", joinResponse.Teams.Count);
         }
+
         return joinResponse;
     }
 
@@ -95,21 +96,29 @@ public sealed class WaitingRoomService(
         return teamBinding;
     }
 
-    public async Task<DisconnectedTeam?> Disconnect(string connectionId)
+    public async Task<Result<Binding, IHubService.HubError>> Disconnect(string connectionId)
     {
         logger.LogInformation("Start disconnect. ConnectionId: {ConnectionId}", connectionId);
 
         var binding = await bindingsStorage.RemoveConnection(connectionId);
         if (binding is null)
         {
-            logger.LogInformation("Binding is null");
-            return null;
+            logger.LogWarning(
+                "Binding with connectionId={ConnectionId} not found",
+                connectionId);
+
+            return IHubService.HubError.BindingNotFound;
         }
 
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
         {
-            return null;
+            logger.LogWarning(
+                "Game with id={GameId} from binding not found. ConnectionId={ConnectionId}",
+                binding.GameId,
+                connectionId);
+            
+            return IHubService.HubError.GameNotFound;
         }
 
         lock (game.Lock)
@@ -117,14 +126,18 @@ public sealed class WaitingRoomService(
             var team = game.Teams.Values.FirstOrDefault(t => t.SessionId == binding.SessionId);
             if (team is null)
             {
-                return null;
+                logger.LogInformation(
+                    "Team with binding not found. ConnectionId: {ConnectionId}",
+                    connectionId);
+                
+                return binding;
             }
 
             team.State = TeamState.Disconnected;
 
             logger.LogInformation("Team disconnected. TeamId: {TeamId}", team.TeamId);
 
-            return new DisconnectedTeam(game.GameId, team);
+            return binding;
         }
     }
 
@@ -158,7 +171,7 @@ public sealed class WaitingRoomService(
         var teamBinding = await bindingsStorage.GetBinding(kickedTeam.SessionId);
         if (teamBinding is null)
         {
-            return IHubService.HubError.TeamBindingNotFound;
+            return IHubService.HubError.BindingNotFound;
         }
 
         await LeaveTeam(teamBinding, teamId);

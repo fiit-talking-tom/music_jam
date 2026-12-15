@@ -65,26 +65,24 @@ public class WaitingRoomServiceLoggerDecorator(
         return leaveResult;
     }
 
-    public async Task<DisconnectedTeam?> Disconnect(string connectionId)
+    public async Task<Result<Binding, IHubService.HubError>> Disconnect(string connectionId)
     {
         using var activity = RuntimeActivitySource.Source.StartActivity($"{RuntimeActivitySource.Name}.{RuntimeActivitySource.Activity.WaitingRoomServiceActivity.Disconnect}");
         activity?.SetTag("connection.id", connectionId);
         
-        logger.LogInformation("Disconnect game with connection = {connectionId}",
+        logger.LogInformation(
+            "Disconnect game with connectionId={connectionId}",
             connectionId);
         
-        var disconnected = await waitingRoomService.Disconnect(connectionId);
-        if (disconnected is null)
+        var result = await waitingRoomService.Disconnect(connectionId);
+        if (result.TryGetValue(out var binding, out _))
         {
-            logger.LogInformation("Disconnect game with connection = {connectionId}: connection was not in a waiting room",
-                connectionId);
-            return null;
+            logger.LogInformation("Disconnect game with connection={connectionId} was successful. GameId: {gameId}",
+                connectionId,
+                binding.GameId);
         }
 
-        logger.LogInformation("Disconnect game with connection = {connectionId} was successful, game = {gameId}",
-            connectionId,
-            disconnected.GameId);
-        return disconnected;
+        return binding;
     }
 
     public async Task<Result<Binding, IHubService.HubError>> KickTeam(Binding hostBinding, Guid teamId)

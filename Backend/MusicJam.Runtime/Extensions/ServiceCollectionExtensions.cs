@@ -5,7 +5,9 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Serilog.Sinks;
 using Elastic.Transport;
+using Microsoft.AspNetCore.SignalR;
 using MusicJam.Runtime.Factories.HubErrorFactory;
+using MusicJam.Runtime.Middlewares;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Services.PlayingRoomService;
@@ -138,7 +140,7 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddHubOptions(this IServiceCollection services)
     {
-        services.AddSignalR()
+        services.AddSignalR(options => options.AddFilter<EnrichBindingHubFilter>())
             .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
         return services;

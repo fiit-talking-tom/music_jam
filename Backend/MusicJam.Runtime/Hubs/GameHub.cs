@@ -26,11 +26,7 @@ public sealed partial class GameHub(
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        if (await waitingRoomService.Disconnect(Context.ConnectionId) is { } disconnected)
-        {
-            await Clients.Group(GroupName(disconnected.GameId)).TeamUpdated(disconnected.Team);
-        }
-
+        await waitingRoomService.Disconnect(Context.ConnectionId);
         await base.OnDisconnectedAsync(exception);
     }
 
