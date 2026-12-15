@@ -1,4 +1,5 @@
-﻿using MusicJam.Runtime.Responses.AddToGame;
+﻿using MusicJam.Runtime.Models;
+using MusicJam.Runtime.Responses.AddToGame;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
@@ -10,20 +11,26 @@ public class TeamService(IGameService gameService) : ITeamService
     public async Task<Result<List<TeamResponse>, IHubService.HubError>> GetStatistic(Guid gameId)
     {
         var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
+        if (result.TryGetFault(out _, out var game))
         {
             return IHubService.HubError.GameNotFound;
         }
 
-        var response = game.Teams
-            .Select(x => new TeamResponse
-            {
-                TeamId = x.Key,
-                TeamName = x.Value.TeamName,
-                Score = x.Value.Score
-            })
+        var response = game.Teams.Values
+            .Select(ConvertToTeamResponse)
             .OrderDescending()
             .ToList();
+
         return response;
+    }
+
+    private static TeamResponse ConvertToTeamResponse(Team team)
+    {
+        return new TeamResponse
+        {
+            TeamId = team.TeamId,
+            TeamName = team.TeamName,
+            Score = team.Score
+        };
     }
 }
