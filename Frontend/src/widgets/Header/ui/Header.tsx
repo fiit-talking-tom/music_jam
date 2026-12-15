@@ -25,14 +25,12 @@ const Header = () => {
   const loginBtnSettings = {
     text: 'Войти',
     id: 'login-btn',
-    variant: 'outline',
     onClick: () => navigate('/login'),
   } as const;
 
   const registerBtnSettings = {
     text: 'Зарегистрироваться',
     id: 'register-btn',
-    variant: 'outline',
     onClick: () => navigate('/register'),
   } as const;
 
@@ -50,6 +48,12 @@ const Header = () => {
         {isUnauthorized
           ? (
             <div className={styles.authButtons}>
+              <img
+                className={styles.loginIcon}
+                src="/LogIn.svg"
+                alt="Войти в аккаунт"
+                onClick={() => navigate('/login')}
+              />
               <button { ...loginBtnSettings}>Войти</button>
               <button { ...registerBtnSettings}>Зарегистрироваться</button>
             </div>

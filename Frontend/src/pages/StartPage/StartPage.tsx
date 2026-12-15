@@ -7,14 +7,14 @@ import HeroSection from "@/widgets/HeroSection/HeroSection.tsx";
 const StartPage = () => {
   return (
     <Layout>
-      <Header />
+      <Header/>
       <main className={styles.homePage}>
         <div className={styles.pageContainer}>
-          <HeroSection />
-          {/*<CreateGameSection />*/}
+          <HeroSection/>
+          {/*<CreateGameSection/>*/}
         </div>
       </main>
-      <Footer />
+      <Footer/>
     </Layout>
   );
 }

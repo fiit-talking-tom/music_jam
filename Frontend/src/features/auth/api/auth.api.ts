@@ -4,6 +4,7 @@ import type { CurrentUserResponse } from "@/features/auth/model/types.ts";
 
 export const authApi = {
   register: async (data: AuthRequest) => {
+    console.log("Ты же зашел сука 2")
     const response = await http.post('/auth/register', data)
     return response.data;
   },

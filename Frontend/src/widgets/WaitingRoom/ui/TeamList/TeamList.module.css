@@ -81,3 +81,31 @@
     gap: 1.8rem;
     overflow-y: auto;
 }
+
+@media (max-width: 48rem) {
+    .container {
+        flex: 0 0 auto;
+        min-height: auto;
+        padding: 0;
+        gap: 1.25rem;
+    }
+
+    .scroll {
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    .list {
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .emptyListTeams {
+        flex: 0 0 auto;
+        padding: 1.5rem 0;
+    }
+}

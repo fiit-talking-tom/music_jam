@@ -1,92 +1,221 @@
-import Input from "@/shared/ui/Input/Input.tsx";
 import styles from "./RegisterForm.module.css";
 import { useForm } from "react-hook-form";
-import { type AuthRequest, authSchema } from "@/features/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRegister } from "@/features/auth";
+import { type AuthRequest, authSchema, useRegister } from "@/features/auth";
+import { useState } from "react";
+import bgDesktop from "@/shared/assets/RegistrationBG.svg";
+import bgMobile from "@/shared/assets/RegistrationBGMobile.svg";
+import { useNavigate } from "react-router";
+import { EyeIcon, LockIcon, MailIcon, UserIcon } from "@/shared/assets/AuthIcons";
+import { z } from "zod";
 
-const RegisterForm = () => {
-  const { register, handleSubmit, watch } = useForm<AuthRequest>({
-    resolver: zodResolver(authSchema),
+const registerSchema = authSchema
+  .extend({
+    confirmPassword: z.string()
+      .min(1, "Повторите пароль"),
+  })
+  .and(z.object({ confirmPassword: z.string() }))
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Пароли не совпадают",
+    path: ["confirmPassword"],
   });
 
-  const [username, email, password, isPrivacyPolicyAccepted] = watch(["username", "email", "password", "isPrivacyPolicyAccepted"]);
-  const isFilled = Boolean(username && email && password && isPrivacyPolicyAccepted);
+type RegisterFormValues = AuthRequest & { confirmPassword: string };
 
-  const { mutate } = useRegister();
+const RegisterForm = () => {
+  const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    mode: "onChange",
+  });
+
+  const { mutate, isPending } = useRegister();
 
   return (
     <div className={styles.authContainer}>
+      <picture>
+        <source media="(max-width: 30rem)" srcSet={bgMobile} />
+        <img className={styles.decor} src={bgDesktop} alt="" aria-hidden="true" />
+      </picture>
+
       <div className={styles.authCard}>
-        <h1 className={styles.textCenter}>Регистрация</h1>
-        <form onSubmit={handleSubmit((data) => mutate(data))}>
-          <div className={styles.formGroup}>
-            <label htmlFor="reg-name">Имя Фалимия</label>
-            <Input
-              id="reg-name"
-              placeholder="Иван Иванов"
-              maxLength={250}
-              {...register("username")}
-            />
-          </div>
+        <div className={styles.titleRow}>
+          <button
+            type="button"
+            className={styles.back}
+            onClick={() => navigate("/")}
+            aria-label="Назад"
+          >
+            <img src="/BackButton.svg" alt="Выход из формы регистрации"/>
+          </button>
+          <h1 className={styles.title}>Регистрация</h1>
+        </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="reg-email">Email</label>
-            <Input
-              id="reg-email"
-              type="email"
-              placeholder="mail@example.com"
-              maxLength={150}
-              {...register("email")}
-            />
-          </div>
+        <form
+          className={styles.form}
+          onSubmit={handleSubmit(({ confirmPassword, ...payload }) => {
+            mutate(payload);
+          })}
+          noValidate
+        >
+          <div className={styles.fields}>
+            <div className={styles.areaField}>
+              <div className={styles.field}>
+                <label htmlFor="reg-name" className={styles.srOnly}>Имя</label>
+                <UserIcon className={styles.icon} />
+                <input
+                  id="reg-name"
+                  className={styles.input}
+                  placeholder="Никнейм"
+                  maxLength={250}
+                  autoComplete="name"
+                  {...register("username")}
+                />
+              </div>
+              {errors.username && (
+                <p className={styles.errorText}>
+                  {errors.username.message}
+                </p>
+              )}
+            </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="reg-password">Пароль</label>
-            <Input
-              id="reg-password"
-              type="password"
-              placeholder="••••••••"
-              maxLength={100}
-              {...register("password")}
-            />
-          </div>
-          <p className={styles.terms}>
-            Нажимая "Зарегистрироваться", вы принимаете{" "}
-            <a href="/terms" target="_blank" rel="noreferrer">
-              Пользовательское соглашение
-            </a>
-          </p>
-          <label className={styles.privacyPolicy} htmlFor="privacyPolicy">
-            <input
-              type="checkbox"
-              id="privacyPolicy"
-              className={styles.checkboxInput}
-              {...register("isPrivacyPolicyAccepted")}
-            />
-            <span className={styles.checkboxBox} aria-hidden="true" />
-            <span>
-              Даю согласие на обработку персональных данных в соответствии с{" "}
-              <a href="/privacy-policy" target="_blank" rel="noreferrer">
-                Согласием на обработку персональных данных
+            <div className={styles.areaField}>
+              <div className={styles.field}>
+                <label htmlFor="reg-email" className={styles.srOnly}>Почта</label>
+                <MailIcon className={styles.icon} />
+                <input
+                  id="reg-email"
+                  className={styles.input}
+                  type="email"
+                  placeholder="Почта"
+                  maxLength={150}
+                  autoComplete="email"
+                  {...register("email")}
+                />
+              </div>
+              {errors.email && (
+                <p className={styles.errorText}>
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.areaField}>
+              <div className={styles.field}>
+                <label htmlFor="reg-password" className={styles.srOnly}>Пароль</label>
+                <LockIcon className={styles.icon} />
+                <input
+                  id="reg-password"
+                  className={styles.input}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Пароль"
+                  maxLength={100}
+                  autoComplete="new-password"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  className={styles.eyeBtn}
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                >
+                  <EyeIcon className={styles.icon} />
+                </button>
+              </div>
+              {errors.password && (
+                <p className={styles.errorText}>
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.areaField}>
+              <div className={styles.fieldWrap}>
+                <div
+                  className={`${styles.field} ${errors.confirmPassword ? styles.fieldError : ""}`}
+                >
+                  <label htmlFor="reg-password-confirm" className={styles.srOnly}>
+                    Повторите пароль
+                  </label>
+                  <LockIcon className={styles.icon} />
+                  <input
+                    id="reg-password-confirm"
+                    className={styles.input}
+                    type={showConfirm ? "text" : "password"}
+                    placeholder="Повторите пароль"
+                    maxLength={100}
+                    autoComplete="new-password"
+                    aria-invalid={!!errors.confirmPassword}
+                    aria-describedby={errors.confirmPassword ? "reg-confirm-error" : undefined}
+                    {...register("confirmPassword")}
+                  />
+                  <button
+                    type="button"
+                    className={styles.eyeBtn}
+                    onClick={() => setShowConfirm((v) => !v)}
+                    aria-label={showConfirm ? "Скрыть пароль" : "Показать пароль"}
+                  >
+                    <EyeIcon className={styles.icon} />
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p id="reg-confirm-error" className={styles.errorText} role="alert">
+                    {errors.confirmPassword.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <p className={styles.terms}>
+              Нажимая "Зарегистрироваться", вы принимаете{" "}
+              <a href="/terms" target="_blank" rel="noreferrer">
+                Пользовательское соглашение
               </a>
-            </span>
-          </label>
-          <div className={`${styles.btnWrapper} ${styles.mt3}`}>
+            </p>
+            {errors.isPrivacyPolicyAccepted && (
+              <p className={styles.errorText}>
+                {errors.isPrivacyPolicyAccepted.message}
+              </p>
+            )}
+            <label className={styles.privacyPolicy} htmlFor="privacyPolicy">
+              <input
+                type="checkbox"
+                id="privacyPolicy"
+                className={styles.checkboxInput}
+                {...register("isPrivacyPolicyAccepted")}
+              />
+              <span className={styles.checkboxBox} aria-hidden="true" />
+              <span>
+                Даю согласие на обработку персональных данных в соответствии с{" "}
+                <a href="/privacy-policy" target="_blank" rel="noreferrer">
+                  Согласием на обработку персональных данных
+                </a>
+              </span>
+            </label>
+          </div>
+
+          <div className={styles.actions}>
             <button
               id="reg-btn"
-              disabled={!isFilled}
-              className={styles.submitBtn}
               type="submit"
+              className={styles.submitBtn}
+              disabled={!isValid || isPending}
             >
               Зарегистрироваться
             </button>
-          </div>
 
-          <p className={`${styles.textCenter} ${styles.textMuted} ${styles.mt3}`}>
-            Уже есть аккаунт?
-            <a href="/login" className={styles.textAccent} data-link> Войти</a>
-          </p>
+            <p className={styles.loginText}>
+              Уже есть аккаунт?{" "}
+              <a href="/login" className={styles.loginLink} data-link>Войти</a>
+            </p>
+          </div>
         </form>
       </div>
     </div>
