@@ -267,7 +267,8 @@
 @media (max-width: 48rem) {
     .authContainer {
         padding: 1.2rem;
-        min-height: calc(100vh - 5rem);
+        min-height: 100vh;
+        box-sizing: border-box;
     }
 
     .authCard {

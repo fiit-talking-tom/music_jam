@@ -3,6 +3,7 @@ const messages: Record<string, string> = {
   UserNotFound: 'Пользователь не найден',
   WeakPassword: 'Слишком простой пароль',
   SameEmailAlreadyExists: 'Пользователь с такой почтой уже есть',
+  InvalidPassword: 'Неверный пароль',
 
   // Паки
   DuplicateCell: 'Что-то не то с некоторыми ячейками',
