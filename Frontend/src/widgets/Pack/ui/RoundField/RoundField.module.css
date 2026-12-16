@@ -1,0 +1,94 @@
+.field {
+    max-width: 100%;
+    overflow-x: auto;
+    color: #fff;
+    font-family: "Montserrat", sans-serif;
+}
+
+.gameTable {
+    border-collapse: separate;
+    border-spacing: 0.5rem;
+}
+
+.gameTable th,
+.gameTable td {
+    padding: 0;
+    height: 1px;
+    vertical-align: top;
+}
+
+.cornerCell {
+    width: 10.625rem;
+    text-align: center;
+    vertical-align: middle !important;
+    font-size: 1.5rem;
+    font-weight: 300;
+}
+
+.costTh,
+.cellTd,
+.addTh {
+    width: 8.75rem;
+}
+
+.thContent {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 4.0625rem;
+    display: flex;
+    align-items: center;
+    border: 0.0625rem solid #bab9d6;
+    border-radius: 0.3rem;
+    font-size: 1.615rem;
+    font-weight: 500;
+}
+
+.costMark {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    background: #f8f8f8;
+}
+
+.catTd {
+    width: 10.625rem;
+}
+
+.tdContent {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 4.0625rem;
+    display: flex;
+    align-items: center;
+    border: 0.0625rem solid #bab9d6;
+    border-radius: 0.3rem;
+}
+
+.handle {
+    flex-shrink: 0;
+    color: #bab9d6;
+    font-family: "Manrope", sans-serif;
+    font-size: 1.3125rem;
+    line-height: 1;
+}
+
+.catName {
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.addTd {
+    vertical-align: middle;
+}
+
+.inputCost {
+    min-height: 4.0625rem;
+    font-size: 1.615rem;
+}
+
+.inputCategory {
+    min-height: 4.0625rem;
+    font-size: 1.2rem;
+}

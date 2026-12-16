@@ -1,0 +1,131 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    expose:
+      - "5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  musicjam-gateway:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Backend/MusicJam.ApiGateway/Dockerfile
+    expose:
+      - "8080"
+    depends_on:
+      musicjam-studio:
+        condition: service_started
+      musicjam-runtime:
+        condition: service_started
+    networks:
+      - shared
+      - default
+
+  musicjam-studio:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Backend/MusicJam.Studio/Dockerfile
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      JwtSettings__SecretKey: "${JWT_SECRET}"
+      JwtSettings__Issuer: "${JWT_ISSUER}"
+      JwtSettings__Audience: "${JWT_AUDIENCE}"
+      ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
+      ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
+      ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER}"
+      RabbitMq__Pass: "${RABBITMQ_PASS}"
+      UploadTrackSettings__TempDirectory: "/app/temp_uploads"
+    networks:
+      - shared
+      - default
+    volumes:
+      - temp_uploads:/app/temp_uploads
+
+  musicjam-runtime:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Backend/MusicJam.Runtime/Dockerfile
+    expose:
+      - "8080"
+    depends_on:
+      musicjam-studio:
+        condition: service_started
+    environment:
+      JwtSettings__SecretKey: "${JWT_SECRET}"
+      JwtSettings__Issuer: "${JWT_ISSUER}"
+      JwtSettings__Audience: "${JWT_AUDIENCE}"
+      Jaeger__Endpoint: http://jaeger:4318/v1/traces
+      Elastic__Url: http://elasticsearch:9200
+      Elastic__Username: elastic
+      Elastic__Password: ${ELASTIC_PASSWORD}
+    networks:
+      - shared
+      - default
+
+  operation-worker:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Backend/OperationWorker.Host/Dockerfile
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__User: "${RABBITMQ_USER}"
+      RabbitMq__Pass: "${RABBITMQ_PASS}"
+      UploadTrackSettings__TempDirectory: "/app/temp_uploads"
+      ObjectStorageSettings__AccessKey: "${S3_ACCESS_KEY}"
+      ObjectStorageSettings__SecretKey: "${S3_SECRET_KEY}"
+      ObjectStorageSettings__BucketName: "${S3_BUCKET_NAME}"
+    volumes:
+      - temp_uploads:/app/temp_uploads
+
+networks:
+  shared:
+    name: musicjam-shared
+    external: true
+  
+volumes:
+  postgres_data:
+  temp_uploads:

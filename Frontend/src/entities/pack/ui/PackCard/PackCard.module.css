@@ -1,0 +1,123 @@
+.packCard {
+    --accent: #32c76a;
+    --line: #f8f8f8;
+
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.8125rem;
+    border-radius: 1.875rem;
+    outline: 0.0625rem solid var(--line);
+    outline-offset: -0.0625rem;
+    color: #fff;
+    font-family: "Montserrat", sans-serif;
+    cursor: pointer;
+}
+
+.header {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.iconSlot {
+    width: 1.875rem;
+    height: 1.875rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    color: var(--line);
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.stats {
+    align-self: stretch;
+    display: flex;
+    gap: 1.8125rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.stats > span {
+    flex: 1 1 0;
+    text-align: center;
+}
+
+.accent {
+    color: var(--accent);
+    font-weight: inherit;
+}
+
+.dates {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0 0.9rem;
+    border-radius: 0.625rem;
+    outline: 0.09rem solid var(--line);
+    outline-offset: -0.09rem;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.dateBlock:first-child {
+    padding-bottom: 0.7rem;
+    border-bottom: 0.045rem solid var(--line);
+}
+
+.dateTitle {
+    padding-bottom: 0.7rem;
+    border-bottom: 0.045rem solid var(--line);
+    font-weight: 600;
+}
+
+.dateBlock:not(:first-child) .dateTitle {
+    padding-top: 0.9rem;
+}
+
+.dateValue {
+    display: block;
+    padding-top: 0.7rem;
+    font-weight: 300;
+}
+
+.time {
+    font-weight: 400;
+}
+
+.start {
+    align-self: stretch;
+}
+
+.start > button {
+    width: 100%;
+    min-height: 3.125rem;
+    border: 0.03rem solid #bab9d6;
+    border-radius: 0.625rem;
+    background: rgba(50, 199, 106, 0.6);
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(1.25rem, 4vw, 1.65rem);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.start > button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
