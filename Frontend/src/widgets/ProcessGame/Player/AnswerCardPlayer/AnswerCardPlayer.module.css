@@ -117,9 +117,9 @@
 }
 
 .panelLabel {
-    font-size: 1.25rem;       /* было 0.875rem */
+    font-size: 1.25rem;
     font-weight: 300;
-    line-height: 1.26;        /* было 1.8 */
+    line-height: 1.26;
     letter-spacing: 0.008rem;
     color: var(--text-muted);
 }
@@ -130,4 +130,10 @@
     color: var(--accent);
     overflow-wrap: anywhere;
     text-transform: uppercase;
+}
+
+@media (max-width: 30rem) {
+    .card {
+        margin-inline: 1rem;
+    }
 }
