@@ -2,6 +2,8 @@ import type { Team } from "@/entities/team/model/types";
 import { useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import toast from "react-hot-toast";
+import { queryClient } from "@/shared/api/queryClient.ts";
+import { ratingKey } from "@/entities/team/api/team.queries.ts";
 
 export const useEditScore = (gameId: string) => {
   const { connection, state } = useSignalR();
@@ -25,6 +27,7 @@ export const useEditScore = (gameId: string) => {
       );
 
       setCurrentTeam(team);
+      await queryClient.invalidateQueries({ queryKey: ratingKey(gameId) });
       return team;
     } catch {
       toast.error("Не удалось изменить количество баллов");

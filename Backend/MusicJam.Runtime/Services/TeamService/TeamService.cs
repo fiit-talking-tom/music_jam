@@ -18,7 +18,8 @@ public class TeamService(IGameService gameService) : ITeamService
 
         var response = game.Teams.Values
             .Select(ConvertToTeamResponse)
-            .OrderDescending()
+            .OrderByDescending(t => t.Score)
+            .ThenBy(t => t.TeamName)
             .ToList();
 
         return response;
