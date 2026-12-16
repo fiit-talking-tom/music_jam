@@ -1,6 +1,7 @@
 services:
   rabbitmq:
     image: rabbitmq:4-alpine
+    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
@@ -30,6 +31,7 @@ services:
       retries: 10
 
   musicjam-gateway:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Backend/MusicJam.ApiGateway/Dockerfile
@@ -45,6 +47,7 @@ services:
       - default
 
   musicjam-studio:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Backend/MusicJam.Studio/Dockerfile
@@ -78,6 +81,7 @@ services:
       - temp_uploads:/app/temp_uploads
 
   musicjam-runtime:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Backend/MusicJam.Runtime/Dockerfile
@@ -99,6 +103,7 @@ services:
       - default
 
   operation-worker:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Backend/OperationWorker.Host/Dockerfile
