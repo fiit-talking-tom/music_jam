@@ -9,7 +9,7 @@ type ModalProps = {
   canClose?: boolean;
   children: ReactNode;
 }
-const Modal = ({ isOpen, title, onClose, canClose = true, children} : ModalProps) => {
+const Modal = ({ isOpen, onClose, canClose = true, children} : ModalProps) => {
   useEffect(() => {
     if (!isOpen || !canClose) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -18,7 +18,6 @@ const Modal = ({ isOpen, title, onClose, canClose = true, children} : ModalProps
   }, [isOpen, onClose, canClose]);
 
   if (!isOpen) return null;
-  console.log(title)
   return createPortal(
     <div className={styles.overlay} onClick={() => canClose && onClose()}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>

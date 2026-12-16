@@ -7,7 +7,6 @@ import Teams from "@/widgets/ProcessGame/Teams/ui/Teams.tsx";
 
 const HostGamePage = () => {
   const [activeTab, setActiveTab] = useState<Tab>('process');
-  console.log(activeTab)
   return (
     <div className={styles.page}>
       <GameNav active={activeTab} onChange={setActiveTab} />

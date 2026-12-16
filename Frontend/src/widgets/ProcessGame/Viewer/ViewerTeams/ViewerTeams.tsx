@@ -1,16 +1,11 @@
-import { useParams } from "react-router-dom";
 import styles from "./ViewerTeams.module.css";
-import { useRating } from "@/entities/team/api/team.queries.ts";
-import { useRatingSubscription } from "@/features/game-process/api/useRatingSubscription.tsx";
 import { TeamScoreCard } from "@/widgets/ProcessGame/Viewer/TeamScoreCard/TeamScoreCard.tsx";
+import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
 
 const TOP_COUNT = 5;
 
 const ViewerTeams = () => {
-  const { gameId } = useParams();
-  const { data: rating } = useRating(gameId!);
-
-  useRatingSubscription(gameId!);
+  const { rating } = usePackViewContext();
 
   if (!rating || rating.length === 0) {
     return (

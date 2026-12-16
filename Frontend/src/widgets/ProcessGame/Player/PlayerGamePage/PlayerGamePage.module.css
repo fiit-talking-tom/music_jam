@@ -2,6 +2,11 @@
     margin: 0 var(--page-padding) 1.25rem;
 }
 
+.options {
+    display: flex;
+    flex-direction: row;
+}
+
 .tabPanel {
     flex: 1;
     min-height: 0;
@@ -11,4 +16,22 @@
 
 .tabPanel[hidden] {
     display: none;
+}
+
+.myScore {
+    margin-left: auto;
+
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+
+    color: white;
+    font-size: 24px;
+    font-family: Montserrat, sans-serif;
+    font-weight: 500;
+    line-height: 21.78px;
+}
+
+.scoreValue {
+    color: #1DB954;
+    font-weight: 700;
 }
