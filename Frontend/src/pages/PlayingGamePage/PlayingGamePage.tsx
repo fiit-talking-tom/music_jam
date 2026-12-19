@@ -11,6 +11,9 @@ import { usePackView } from "@/widgets/ProcessGame/Table/modal/usePackView.ts";
 import type { PackRole } from "@/widgets/ProcessGame/Table/modal/types.ts";
 import { useConnectGame } from "@/features/game-process/api/useConnectGame.ts";
 import { useEffect } from "react";
+import { useRating } from "@/entities/team/api/team.queries.ts";
+import type { TeamRating } from "@/entities/team";
+import { useRatingSubscription } from "@/features/game-process/api/useRatingSubscription.tsx";
 
 const PlayingGamePage = () => {
   const { gameId } = useParams<{ gameId: string }>();
@@ -18,6 +21,7 @@ const PlayingGamePage = () => {
   const { data: roleResponse, isLoading: roleLoading, isError: roleError } = useCheckRole(gameId!);
   const { data : gameState, isLoading, isError } = useGameState(gameId);
   const { data: rounds, isLoading: roundsLoading, isError: roundsError } = useRoundsByGameId(gameId);
+  const { data : rating } = useRating(gameId!);
 
   if (!gameId) return <GameNotFound />;
   if (roleLoading || isLoading || roundsLoading || !gameState) return null; // или <Loader />
@@ -31,6 +35,7 @@ const PlayingGamePage = () => {
         gameId={gameId}
         gameState={gameState}
         rounds={rounds}
+        rating={rating}
         role={roleResponse.role}
       />
     </SignalRProvider>
@@ -47,13 +52,18 @@ type ContentProps = {
   gameId: string;
   gameState: GameState;
   rounds : string[]
+  rating? : TeamRating[]
   role: PackRole;
 };
 
-const PlayingGameContent = ({ gameId, gameState, rounds, role }: ContentProps) => {
-  const view = usePackView(gameId, gameState, rounds, role);
+const PlayingGameContent = ({ gameId, gameState, rounds, rating, role }: ContentProps) => {
+  const view = usePackView(gameId, gameState, rounds, rating, role);
   const connect = useConnectGame();
   const { state } = useSignalR();
+
+  useRatingSubscription(gameId, ({ teamId, score }) => {
+    view.updateTeamScore(teamId, score);
+  });
 
   useEffect(() => {
     if (state === "connected") {

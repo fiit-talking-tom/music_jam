@@ -1,198 +1,90 @@
 import styles from "./PlayerGamePage.module.css"
-import Table from "@/widgets/ProcessGame/Table/ui/Table/Table.tsx";
+import { useState } from "react";
+import GameNav from "@/widgets/ProcessGame/GameNav/ui/GameNav.tsx";
+import PlayerProcess from "@/widgets/ProcessGame/PlayerProcess/PlayerProcess.tsx";
+import Teams from "@/widgets/ProcessGame/Teams/ui/Teams.tsx";
+import type { Tab } from "@/widgets/ProcessGame/GameNav/modal/types.ts";
 import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
-import { useEffect, useState } from "react";
-import { useSignalR } from "@/features/signalr-connection";
-import type { AskAnswerResponse } from "@/features/game-process/api/useAskQuestion.ts";
 import { useParams } from "react-router-dom";
-import { useAnswer } from "@/features/game-process/api/useAnswer.ts";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
-import type {
-  AcceptResponse,
-  AnswerResponse,
-  CloseQuestionResponse, RejectResponse,
-} from "@/features/game-process/model/types.ts";
-import Modal from "@/shared/ui/Modal/Modal.tsx";
-import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
-import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
-import { useNavigate } from "react-router";
+import type { TeamRating } from "@/entities/team";
+import { useKicked } from "@/features/join-game/api/useKicked.ts";
 import QuestionInfoCard from "@/widgets/ProcessGame/QuestionInfoCard/QuestionInfoCard.tsx";
+import { usePlayerGame } from "@/features/game-process/api/usePlayerGame.ts";
+import { MobileTeamCard } from "@/widgets/ProcessGame/Player/MobileTeamCard/MobileTeamCard.tsx";
 
-type ResultState = {
-  isCorrect: boolean;
-  category: string;
-  cost: number;
-  teamName: string | null;
-  correctAnswer?: string;
-  score? : number;
+const pluralRules = new Intl.PluralRules("ru-RU");
+
+const getScoreWord = (score: number) => {
+  const forms: Record<Intl.LDMLPluralRule, string> = {
+    zero: "баллов",
+    one: "балл",
+    two: "балла",
+    few: "балла",
+    many: "баллов",
+    other: "баллов",
+  };
+
+  return forms[pluralRules.select(score)];
+};
+
+const getTeamResult = (rating: TeamRating[], teamId?: string | null) : { score : number, place : number} | null => {
+  const team = rating.find(t => t.teamId === teamId);
+
+  if (!team) return null;
+
+  const place = rating.findIndex(t => t.teamId === teamId) + 1;
+
+  return {
+    score: team.score,
+    place,
+  };
 };
 
 const PlayerGamePage = () => {
   const { gameId } = useParams();
-  const navigate = useNavigate();
-  const { selectedRoundIdx, blockedTeams } = usePackViewContext();
-  const { connection } = useSignalR();
+  const { rating } = usePackViewContext();
+  const [activeTab, setActiveTab] = useState<Tab>('process');
   const { data : role } = useCheckRole(gameId!);
-  const { answer } = useAnswer(gameId!);
+  const { question } = usePlayerGame();
 
-  const [question, setQuestion] = useState<AskAnswerResponse | null>(null);
-  const [answering, setAnswering] = useState<AnswerResponse | null>(null);
-  const [resultQuestion, setResultQuestion] = useState<ResultState | null>(null);
-  const [myScore, setMyScore] = useState<number>(0);
+  useKicked();
 
-  useEffect(() => {
-    if (!connection) return;
+  const teamResult = getTeamResult(rating, role?.teamId);
 
-    const handleAskAnswer = (response: AskAnswerResponse) => {
-      console.log(response)
-      setQuestion(response);
-      console.log(question);
-    };
-
-    const handleAnswer = (response: AnswerResponse) => {
-      setAnswering(response);
-      setQuestion(null);
-    };
-
-    const handleAccept = (response: AcceptResponse) => {
-      if (response.teamId === role?.teamId) setMyScore(prev => prev + response.score)
-
-      setResultQuestion({
-        isCorrect: true,
-        category: response.category,
-        cost: response.cost,
-        teamName: response.teamName,
-        correctAnswer: response.correctAnswer,
-        score: response.score,
-      });
-    }
-
-    const handleReject = (response : RejectResponse) => {
-      if (response.teamId === role?.teamId) setMyScore(prev => prev + Math.min(response.score, -response.score))
-      setResultQuestion({
-        isCorrect: false,
-        category: response.category,
-        cost: response.cost,
-        teamName: response.teamName,
-        score: response.score,
-      });
-      setQuestion({ gameId : gameId!, cost: response.cost, category: response.category });
-    }
-
-    const handleSkipQuestion = (response: CloseQuestionResponse) => {
-      setResultQuestion({
-        isCorrect: true,
-        category: response.category,
-        cost: response.cost,
-        correctAnswer: response.correctAnswer,
-        teamName : null,
-      });
-      setQuestion(null);
-    }
-
-    const handleCloseGame = async () => {
-      navigate("/");
-    }
-
-    connection.on("AskAnswer", handleAskAnswer);
-    connection.on("Answer", handleAnswer);
-    connection.on("Accept", handleAccept);
-    connection.on("Reject", handleReject);
-    connection.on("CloseQuestion", handleSkipQuestion);
-    connection.on("CloseGame", handleCloseGame);
-
-    return () => {
-      connection.off("AskAnswer", handleAskAnswer);
-      connection.off("Answer", handleAnswer);
-      connection.off("Accept", handleAccept);
-      connection.off("Reject", handleReject);
-      connection.off("CloseQuestion", handleSkipQuestion);
-      connection.off("CloseGame", handleCloseGame);
-    };
-  }, [connection]);
-
-  const closeModal = () => setAnswering(null);
-
-  const closeResult = () => {
-    setResultQuestion(null);
-    setAnswering(null);
-  };
-
-  const isBlocked = !!role?.teamId && blockedTeams.includes(role.teamId);
-
-  const handleReply = async () => {
-    if (!question || isBlocked) return;
-    await answer(role!.teamId!, selectedRoundIdx, question.cost, question.category);
-    setQuestion(null);
-  };
+  const myScore = teamResult?.score ?? 0;
+  const myPlace = teamResult?.place ?? "-";
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
+      <div className={styles.cardQuestion}>
         {question && <QuestionInfoCard {...question} />}
       </div>
-      <div className={styles.packName}>
-        <span className={styles.score}>
-          Мой счёт: {myScore}
+      <div className={styles.options}>
+        <GameNav active={activeTab} onChange={setActiveTab} />
+        <span className={styles.myScore}>
+          <span className={styles.scoreValue}>{myScore}</span>{" "}
+          {getScoreWord(myScore)} ({myPlace} место)
         </span>
       </div>
-      <div className={styles.game}>
-        <button
-          className={styles.replyBtn}
-          onClick={handleReply}
-          disabled={question === null || isBlocked}
-        >
-          {[4, 3, 4].map((count, row) => (
-            <span key={row} className={styles.row}>
-              {Array.from({ length: count }, (_, i) => (
-                <span
-                  key={i}
-                  className={[
-                    styles.label,
-                    row === 1 && i === 1 ? styles.labelAccent : "",
-                    row === 2 && i > 0 ? styles.labelDesktopHidden : "",
-                  ].join(" ")}
-                >
-                  ОТВЕТИТЬ
-                </span>
-              ))}
-            </span>
-          ))}
-        </button>
-        <Table/>
+
+      <div className={styles.tabPanel} role="tabpanel" hidden={activeTab !== "process"}>
+        <PlayerProcess />
       </div>
-      <Modal
-        isOpen={!!answering}
-        title="Отвечает команда"
-        onClose={closeModal}
-        canClose={true}
-      >
-        {answering && (
-          <AnswerCardPlayer
-            category={answering.category}
-            cost={answering.cost}
-            requested={answering.requested}
-            statusText={role?.teamId === answering.teamId ? 'ВЫ ОТВЕЧАЕТЕ' : answering.teamName}
-          />
-        )}
-      </Modal>
-      <Modal
-        isOpen={!!resultQuestion}
-        onClose={closeResult}
-        canClose={true}
-      >
-        {resultQuestion && (
-          <AnswerResultCard
-            isCorrect={resultQuestion.isCorrect}
-            category={resultQuestion.category}
-            cost={resultQuestion.cost}
-            requested={answering?.requested}
-            correctAnswer={resultQuestion.correctAnswer}
-            teamName={resultQuestion.teamName}
-            score={resultQuestion.score}
-          />
-        )}
-      </Modal>
+
+      {activeTab === 'teams' && (
+        <div className={styles.tabPanel} role="tabpanel">
+          <Teams />
+        </div>
+      )}
+      <div className={styles.scoreMyCommand}>
+        <MobileTeamCard
+          teamName={role!.teamName || ""}
+          score={myScore}
+          scoreWord={getScoreWord(myScore)}
+          place={myPlace}
+        />
+      </div>
     </div>
   );
 };

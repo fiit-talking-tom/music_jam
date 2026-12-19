@@ -2,7 +2,7 @@ import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewCo
 import styles from "./Table.module.css"
 import CellViewTable from "@/widgets/ProcessGame/Table/ui/CellViewTable/CellViewTable.tsx";
 import clsx from "clsx";
-import type { SelectedCell } from "@/widgets/ProcessGame/Process/ui/Process.tsx";
+import type { SelectedCell } from "@/widgets/ProcessGame/Host/Process/ui/Process.tsx";
 
 type TableProps = {
   onCellSelect?: (cell: SelectedCell) => void;
