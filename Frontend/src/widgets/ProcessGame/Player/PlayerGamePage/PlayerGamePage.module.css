@@ -117,5 +117,7 @@
 
     .card {
         display: flex;
+        margin-top: 1rem;
+        min-height: 7rem;
     }
 }

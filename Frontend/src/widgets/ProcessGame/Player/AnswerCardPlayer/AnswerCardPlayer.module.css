@@ -7,7 +7,7 @@
 
     box-sizing: border-box;
     width: 100%;
-    min-width: 54.5rem;
+    min-width: min(54.5rem, 100%);
     padding: 3.5rem 3.25rem 1.5rem;
     display: flex;
     flex-direction: column;
@@ -132,8 +132,46 @@
     text-transform: uppercase;
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
     .card {
-        margin-inline: 1rem;
+        min-width: 0;
+        padding: 1.5rem 1rem 1.25rem;
+        gap: 1.5rem;
+        border-radius: 1rem;
+    }
+
+    .category {
+        font-size: 1.125rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .cost {
+        flex-basis: auto;
+        font-size: 1.5rem;
+    }
+
+    .header {
+        gap: 0.75rem;
+    }
+
+    .body {
+        gap: 1.5rem;
+    }
+
+    .info {
+        flex-basis: 100%;
+        gap: 1.5rem;
+    }
+
+    .toName {
+        font-size: 1.125rem;
+    }
+
+    .panelLabel {
+        font-size: 1rem;
+    }
+
+    .panelStatus {
+        font-size: 1.5rem;
     }
 }

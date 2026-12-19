@@ -128,11 +128,9 @@ const PlayerGamePage = () => {
 
   return (
     <div className={styles.page}>
-      {question &&
-          <div className={styles.card}>
-              <QuestionInfoCard {...question} />
-          </div>
-      }
+      <div className={styles.card}>
+        {question && <QuestionInfoCard {...question} />}
+      </div>
       <div className={styles.packName}>
         <span className={styles.score}>
           Мой счёт: {myScore}

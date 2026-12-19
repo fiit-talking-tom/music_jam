@@ -22,7 +22,6 @@ const Modal = ({ isOpen, title, onClose, canClose = true, children} : ModalProps
   return createPortal(
     <div className={styles.overlay} onClick={() => canClose && onClose()}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        {/*{title && <h2>{title}</h2>}*/}
         {children}
       </div>
     </div>,
