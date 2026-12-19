@@ -124,7 +124,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         }
     }
 
-    public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, Cell cell)
+    public async Task<Result<AskQuestionResponse, IHubService.HubError>> AskQuestion(Guid gameId, Cell cell)
     {
         var gameResult = await gameService.Get(gameId);
         var game = gameResult.GetValueOrThrow();
@@ -139,7 +139,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
 
-            return new AskAnswerResponse
+            return new AskQuestionResponse
             {
                 GameId = gameId,
                 Cost = cell.Cost,

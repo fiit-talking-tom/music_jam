@@ -60,9 +60,9 @@ public class PlayingRoomLogServiceDecorator(
         return response;
     }
 
-    public Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, Cell cell)
+    public Task<Result<AskQuestionResponse, IHubService.HubError>> AskQuestion(Guid gameId, Cell cell)
     {
-        return roomService.AskAnswer(gameId, cell);
+        return roomService.AskQuestion(gameId, cell);
     }
 
     public Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
