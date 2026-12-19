@@ -11,6 +11,7 @@ using Shared.CommonModels.Packs;
 using Shared.Errors;
 using Shared.Responses;
 using Shared.Errors;
+using Shared.Extensions;
 
 namespace MusicJam.Studio.Controllers;
 
@@ -125,6 +126,22 @@ public class PacksController(
         }
 
         return NoContent();
+    }
+    
+    [HttpGet("{packId:guid}/full")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<bool>> CheckFullness([FromRoute] Guid packId)
+    {
+        var result = await packsService.GetPack(User.GetUserIdOrThrow(), packId);
+        if (result.TryGetFault(out var error, out var pack))
+        {
+            return ErrorResponse(error);
+        }
+
+        return pack.IsFull();
     }
 
     private ActionResult ErrorResponse(IPacksService.PackError error)

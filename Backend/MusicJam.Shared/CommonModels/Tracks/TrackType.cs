@@ -1,4 +1,4 @@
-﻿namespace MusicJam.Studio.Models.Tracks;
+﻿namespace Shared.CommonModels.Tracks;
 
 public enum TrackType
 {

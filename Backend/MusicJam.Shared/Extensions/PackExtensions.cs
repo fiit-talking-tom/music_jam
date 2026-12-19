@@ -1,30 +1,26 @@
-using MusicJam.Studio.Responses.Packs;
 using Shared.CommonModels.Packs;
-using Shared.Extensions;
 using Shared.Responses;
 
-namespace MusicJam.Studio.Extensions;
+namespace Shared.Extensions;
 
 public static class PackExtensions
 {
-    public static ShortPackResponse ToShortResponse(this Pack pack)
+    public static bool IsFull(this Pack pack)
     {
-        return new ShortPackResponse
+        var isFull = true;
+        foreach (var round in pack.Rounds)
         {
-            PackId = pack.Id,
-            Name = pack.Name
-        };
-    }
+            foreach (var category in round.Categories)
+            {
+                if (round.Field[category].Values
+                    .Any(question => question is null))
+                {
+                    isFull = false;
+                }
+            }
+        }
 
-    public static PackCardResponse ToCardResponse(this Pack pack)
-    {
-        return new PackCardResponse
-        {
-            PackId = pack.Id,
-            Name = pack.Name,
-            CreatedAtUtc = pack.CreatedAtUtc.ToString(),
-            UpdatedAtUtc = pack.UpdatedAtUtc.ToString()
-        };
+        return isFull;
     }
 
     public static EditPackResponse ToEditResponse(this Pack pack)
