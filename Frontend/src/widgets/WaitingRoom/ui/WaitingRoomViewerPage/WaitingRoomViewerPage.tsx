@@ -1,5 +1,4 @@
 import styles from "./WaitingRoomViewerPage.module.css";
-import { GameInfoCard } from "@/widgets/WaitingRoom/ui/GameInfoCard/GameInfoCard.tsx";
 import { TeamList } from "@/widgets/WaitingRoom/ui/TeamList/TeamList.tsx";
 import { useRoomTeams } from "@/features/join-game/api/useRoomTeams.ts";
 import { useJoinRoom } from "@/features/join-game/api/useJoinGame.ts";
@@ -10,6 +9,7 @@ import { useInviteInfoGame } from "@/entities/game";
 import { useSignalR } from "@/features/signalr-connection";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
+import { GameInfoWithQr } from "@/widgets/WaitingRoom/ui/GameInfoWithQr/GameInfoWithQr.tsx";
 
 const WaitingRoomViewerPage = () => {
   const { gameId } = useParams<{ gameId: string }>();
@@ -47,7 +47,7 @@ const WaitingRoomViewerPage = () => {
       <h1>Зал ожидания</h1>
 
       <div className={styles.content}>
-        <GameInfoCard />
+        <GameInfoWithQr />
         <TeamList teams={teams} />
       </div>
     </main>
