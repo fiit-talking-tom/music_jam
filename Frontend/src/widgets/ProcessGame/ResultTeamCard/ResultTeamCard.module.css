@@ -1,0 +1,161 @@
+.card {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 68.75rem;
+    min-height: 5.125rem;
+    padding: 1.121rem;
+
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+
+    border-radius: 1.92rem;
+    background: #29292c;
+    color: #fff;
+    font-family: "Montserrat", sans-serif;
+
+    box-shadow:
+            0 0.64rem 1.2rem rgba(0, 0, 0, 0.02),
+            0 0 0 0.04rem #cccccc,
+            -0.1rem 0 0 -0.06rem #d0d0d0,
+            0.1rem 0 0 -0.06rem #d0d0d0;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+            0 3.2rem 2.4rem -3.2rem #e6e6e6 inset,
+            0 -3.2rem 0.8rem -3.2rem #282828 inset,
+            0 3.2rem 0.8rem -3.2rem #282828 inset;
+}
+
+.winner {
+    max-width: 73.5rem;
+    padding: 0.83rem;
+    border-radius: 1.16rem;
+
+    background:
+            linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.04),
+                    rgba(255, 255, 255, 0.04)
+            ),
+            rgba(50, 199, 106, 0.42);
+
+    outline: 1px solid rgba(57, 227, 122, 0.65);
+    outline-offset: -1px;
+
+    box-shadow:
+            0 0 1.38rem 0.08rem rgba(57, 227, 122, 0.46) inset,
+            0 0.5rem 0.94rem rgba(0, 0, 0, 0.02),
+            0 0 0 0.03rem #cccccc;
+}
+
+.winner.current {
+    outline-color: rgba(57, 227, 122, 0.65);
+}
+
+.card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.card:not(.winner) {
+    max-width: 68.75rem;
+    padding: 1.121rem;
+    border-radius: 1.84rem;
+}
+
+.iconButton {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.iconButton:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.iconButton:active {
+    opacity: 0.6;
+}
+
+.iconButton:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline-offset: 2px;
+}
+
+.icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #282828;
+    overflow: hidden;
+}
+
+.avatar img {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+}
+
+.name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge {
+    padding: 0.3125rem 0.75rem;
+    border-radius: 1.25rem;
+    background: rgba(50, 199, 106, 0.15);
+    color: #32c76a;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.winner .badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.score {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+}
