@@ -19,7 +19,7 @@ using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
 using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
-using MusicJam.Studio.Storages.QuestionStorage;
+using MusicJam.Studio.Storages.Questions.QuestionStorage;
 using MusicJam.Studio.Storages.RoundStorage;
 using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
