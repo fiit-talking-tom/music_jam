@@ -34,3 +34,11 @@ export const usePackShorts = (params: PageParams) => {
       data.map(({ packId, name }) => ({packId, name})),
   })
 }
+
+export const useCheckPackIsFull = (id? : string) => {
+  return useQuery({
+    queryKey: packKeys.detail(id!),
+    queryFn: () => packApi.getCheckIsFull(id!),
+    enabled: !!id,
+  })
+}

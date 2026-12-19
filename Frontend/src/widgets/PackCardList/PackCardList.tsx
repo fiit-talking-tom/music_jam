@@ -1,4 +1,4 @@
-import { PackCard, usePackCardList } from "@/entities/pack";
+import { PackCard, useCheckPackIsFull, usePackCardList } from "@/entities/pack";
 import styles from "./PackCardList.module.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
@@ -7,6 +7,7 @@ import { useStartGame } from "@/features/start-game/model/useStartGame.ts";
 import { DeleteButton } from "@/features/pack/ui/DeleteButton/DeleteButton";
 import { useDeletePack } from "@/features/pack";
 import { useActiveGame } from "@/entities/game";
+import toast from "react-hot-toast";
 
 const PAGE_SIZE = 12;
 
@@ -28,7 +29,11 @@ const PackCardList = () => {
       navigate(`/games/${activeGame.gameId}/${screen}`);
       return;
     }
-
+    const { data : isFull } = useCheckPackIsFull(packId);
+    if (!isFull) {
+      toast.error("В паке есть пустые клетки");
+      return;
+    }
     const { gameId } = await create.mutateAsync({ packId });
     navigate(`/games/${gameId}/waiting-room`);
   };
