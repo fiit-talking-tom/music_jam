@@ -7,7 +7,6 @@ public static class PackExtensions
 {
     public static bool IsFull(this Pack pack)
     {
-        var isFull = true;
         foreach (var round in pack.Rounds)
         {
             foreach (var category in round.Field.Keys)
@@ -15,12 +14,11 @@ public static class PackExtensions
                 if (round.Field[category].Values
                     .Any(question => question is null))
                 {
-                    isFull = false;
+                    return false;
                 }
             }
         }
-
-        return isFull;
+        return true;
     }
 
     public static EditPackResponse ToEditResponse(this Pack pack)

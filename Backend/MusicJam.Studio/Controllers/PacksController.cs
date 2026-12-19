@@ -124,7 +124,7 @@ public class PacksController(
         return NoContent();
     }
     
-    [HttpGet("{packId:guid}/full")]
+    [HttpGet("{packId:guid}/is-full")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
