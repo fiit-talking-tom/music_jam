@@ -3,11 +3,11 @@ using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using Shared;
+using Shared.CommonModels.Packs;
 
 namespace MusicJam.Runtime.Services.PlayingRoomService;
 
-public class PlayingRoomService(
-    IGameService gameService) : IPlayingRoomService
+public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
 {
     public async Task<Result<EditScoreResponse, IHubService.HubError>> EditScore(int score, Guid gameId, Guid teamId)
     {
@@ -34,24 +34,11 @@ public class PlayingRoomService(
 
     public async Task<Result<AnswerResponse, IHubService.HubError>> Answer(Guid gameId, Guid teamId, Cell cell)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
-        {
-            return error;
-        }
+        var gameResult = await gameService.Get(gameId);
+        var game = gameResult.GetValueOrThrow();
 
-        if (!IsValidRoundIdx(cell.RoundIdx, game))
-        {
-            return IHubService.HubError.RoundNotFound;
-        }
-
-        var field = game.Pack.Rounds[cell.RoundIdx].Field;
-
-        if (!field.TryGetValue(cell.Category, out var value) ||
-            !value.TryGetValue(cell.Cost, out var question))
-        {
-            return IHubService.HubError.QuestionNotFound;
-        }
+        var questionResult = GetQuestion(game, cell);
+        var question = questionResult.GetValueOrThrow();
 
         if (game.Blocked.Contains(teamId))
         {
@@ -299,6 +286,25 @@ public class PlayingRoomService(
         {
             GameId = gameId
         };
+    }
+
+    private static Result<Question, IHubService.HubError> GetQuestion(Game game, Cell cell)
+    {
+        if (!IsValidRoundIdx(cell.RoundIdx, game))
+        {
+            return IHubService.HubError.RoundNotFound;
+        }
+
+        var field = game.Pack.Rounds[cell.RoundIdx].Field;
+
+        if (!field.TryGetValue(cell.Category, out var value)
+            || !value.TryGetValue(cell.Cost, out var question)
+            || question is null)
+        {
+            return IHubService.HubError.QuestionNotFound;
+        }
+
+        return question;
     }
 
     private static bool IsValidRoundIdx(int roundIdx, Game game)
