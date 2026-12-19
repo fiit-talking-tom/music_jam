@@ -104,7 +104,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         lock (game.Lock)
         {
             var questionResult = GetQuestion(game, cell);
-            var question = questionResult.GetValueOrThrow();
+            questionResult.EnsureSuccess();
 
             if (!game.Teams.TryGetValue(teamId, out var team))
             {
@@ -132,7 +132,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         lock (game.Lock)
         {
             var questionResult = GetQuestion(game, cell);
-            var question = questionResult.GetValueOrThrow();
+            questionResult.EnsureSuccess();
 
             if (IsQuestionAlreadyPlayed(game, cell))
             {
