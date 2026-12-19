@@ -1,16 +1,30 @@
-﻿using MusicJam.Studio.Models.Questions;
+﻿using MusicJam.Studio.Infrustructure.Entities;
+using MusicJam.Studio.Models.Questions;
+using MusicJam.Studio.Storages.Questions.RequestedItemsStorage;
 
 namespace MusicJam.Studio.Services.Questions.RequestedItemsService;
 
-internal class RequestedItemsService : IRequestedItemsService
+internal class RequestedItemsService(IRequestedItemsStorage requestedItemsStorage) : IRequestedItemsService
 {
-    public async Task<RequestedItem[]> GetRequestedItems()
+    public async Task<RequestedItem[]> GetRequestedItems(Guid userId)
     {
-        throw new NotImplementedException();
+        var items = await requestedItemsStorage.GetRequestedItems(userId);
+        return items
+            .Select(dto => new RequestedItem { Value = dto.Value })
+            .ToArray();
     }
 
-    public async Task<RequestedItem[]> UpsertRequestedItems()
+    public async Task<RequestedItem[]> UpsertRequestedItems(Guid userId, RequestedItem[] requestedItems)
     {
-        throw new NotImplementedException();
+        var items = requestedItems
+            .Select(item => new RequestedItemDto
+            {
+                Value = item.Value,
+                UserId = userId
+            })
+            .ToArray();
+
+        await requestedItemsStorage.SaveRequestedItems(items);
+        return requestedItems;
     }
 }
