@@ -17,18 +17,19 @@ public class PlayingRoomService(
             return error;
         }
 
-        if (game.Teams.TryGetValue(teamId, out var team))
+        if (!game.Teams.TryGetValue(teamId, out var team))
         {
-            team.Score += score;
-            return new EditScoreResponse
-            {
-                TeamId = teamId,
-                TeamName = team.TeamName,
-                Score = score
-            };
+            return IHubService.HubError.TeamNotFound;
         }
 
-        return IHubService.HubError.TeamNotFound;
+        team.Score += score;
+
+        return new EditScoreResponse
+        {
+            TeamId = teamId,
+            TeamName = team.TeamName,
+            Score = score
+        };
     }
 
     public async Task<Result<AnswerResponse, IHubService.HubError>> Answer(Guid gameId, Guid teamId, Cell cell)
