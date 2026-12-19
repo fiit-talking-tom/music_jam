@@ -13,7 +13,7 @@ public interface IQuestionStorage
     
     Task<Question?> GetQuestion(Guid userId, Guid questionId);
     
-    Task<Question?> UpdateQuestion(Guid userId, Question question);
+    Task<Question> UpdateQuestion(Guid userId, Question question);
 
     Task DeleteQuestion(Guid userId, Guid questionId);
 

@@ -51,19 +51,13 @@ public class QuestionStorage(AppDbContext db) : IQuestionStorage
         return question?.ToModel();
     }
 
-    public async Task<Question?> UpdateQuestion(Guid userId, Question question)
+    public async Task<Question> UpdateQuestion(Guid userId, Question question)
     {
-        var previousQuestion = await db.Questions
+        var previousQuestion = db.Questions
             .Include(q => q.QuestionTrack)
             .Include(q => q.AnswerTrack)
-            .Where(x => x.UserId == userId && x.Id == question.Id)
-            .FirstOrDefaultAsync();
-
-        if (previousQuestion is null)
-        {
-            return null;
-        }
-
+            .First(x => x.UserId == userId && x.Id == question.Id);
+        
         previousQuestion.Requested = question.Requested;
         previousQuestion.CorrectAnswer = question.CorrectAnswer;
         

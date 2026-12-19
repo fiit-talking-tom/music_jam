@@ -115,31 +115,17 @@ internal class QuestionsService(
             QuestionTrack = questionTrack,
             AnswerTrack = answerTrack,
         };
-
-        switch (mode)
-        {
-            case PatchMode.Cascade:
-                var updated = await questionStorage.UpdateQuestion(userId, question);
-                if (updated is null)
-                {
-                    return IQuestionsService.QuestionError.NotFound;
-                }
-
-                return updated;
-            case PatchMode.PatchCopy:
-                return await questionStorage.SaveQuestion(userId, question);
-            default:
-                throw new ArgumentOutOfRangeException(mode.ToString());
-        }
+        return  await questionStorage.UpdateQuestion(userId, question);
     }
 
-    private async Task<Result<Track, IQuestionsService.QuestionError>> ResolveTrack(
-        IFormFile? newFile,
-        Track previousTrack)
+    private async Task<Result<Track, IQuestionsService.QuestionError>> ResolveTrack(IFormFile? newFile, Track previousTrack)
     {
         if (newFile is null)
         {
-            return new Track { Id = previousTrack.Id };
+            return new Track
+            {
+                Id = previousTrack.Id 
+            };
         }
 
         var uploadResult = await tracksService.UploadTrack(newFile);
@@ -148,7 +134,10 @@ internal class QuestionsService(
             return IQuestionsService.QuestionError.InvalidTrack;
         }
 
-        return new Track { Id = uploaded.Id };
+        return new Track
+        {
+            Id = uploaded.Id
+        };
     }
 
     public async Task<Result<TrackResponse, IQuestionsService.QuestionError>> GetTrack(
