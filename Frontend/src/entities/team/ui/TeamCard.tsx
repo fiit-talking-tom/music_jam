@@ -9,7 +9,7 @@ interface Props {
 
 export const TeamCard = ({ team, isCurrentUser, onKick }: Props) => {
   return (
-    <div className={styles.item}>
+    <div className={`${styles.item} ${isCurrentUser ? styles.itemCurrent : ""}`}>
       {onKick && (
         <button
           type="button"
