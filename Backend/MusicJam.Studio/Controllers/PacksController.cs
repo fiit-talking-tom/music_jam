@@ -1,16 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MusicJam.Studio.Extensions;
-using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Requests.Packs;
-using MusicJam.Studio.Responses;
 using MusicJam.Studio.Responses.Packs;
 using MusicJam.Studio.Services.PacksService;
 using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.Errors;
 using Shared.Responses;
-using Shared.Errors;
 using Shared.Extensions;
 
 namespace MusicJam.Studio.Controllers;

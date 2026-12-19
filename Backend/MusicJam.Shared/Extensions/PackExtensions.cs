@@ -10,8 +10,9 @@ public static class PackExtensions
         var isFull = true;
         foreach (var round in pack.Rounds)
         {
-            foreach (var category in round.Categories)
+            foreach (var category in round.Field.Keys)
             {
+                Console.WriteLine(category);
                 if (round.Field[category].Values
                     .Any(question => question is null))
                 {
