@@ -12,7 +12,6 @@ public static class PackExtensions
         {
             foreach (var category in round.Field.Keys)
             {
-                Console.WriteLine(category);
                 if (round.Field[category].Values
                     .Any(question => question is null))
                 {
