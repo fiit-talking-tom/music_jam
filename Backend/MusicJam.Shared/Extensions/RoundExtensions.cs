@@ -93,7 +93,8 @@ public static class RoundExtensions
             QuestionId = question?.Id,
             Category = category,
             Cost = cost,
-            CorrectAnswer = showAnswer ? question.CorrectAnswer : null,
+            CorrectAnswer = showAnswer ? question?.CorrectAnswer : null,
         };
     }
+    
 }

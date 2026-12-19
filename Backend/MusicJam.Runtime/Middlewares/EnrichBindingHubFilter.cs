@@ -22,7 +22,7 @@ public class EnrichBindingHubFilter(ILogger<EnrichBindingHubFilter> logger) : IH
         var binding = await bindingsStorage.GetBinding(sessionId);
         if (binding is not null)
         {
-            logger.LogInformation("Found not null binding and put it in features");
+            logger.LogInformation("Socket Request: Found not null binding and put it in features");
             httpContext.Features.Set(binding);
         }
 
