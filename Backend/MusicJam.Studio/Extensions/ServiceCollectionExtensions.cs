@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
-using MusicJam.Studio.Services.QuestionsService;
+using MusicJam.Studio.Services.Questions.QuestionsService;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;

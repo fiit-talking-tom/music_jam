@@ -9,7 +9,7 @@ using Shared.CommonModels.Packs;
 using Shared.CommonModels.Tracks;
 using Shared.Telemetry;
 
-namespace MusicJam.Studio.Services.QuestionsService;
+namespace MusicJam.Studio.Services.Questions.QuestionsService;
 
 public class QuestionServiceLoggingDecorator(
     IQuestionsService questionsService,

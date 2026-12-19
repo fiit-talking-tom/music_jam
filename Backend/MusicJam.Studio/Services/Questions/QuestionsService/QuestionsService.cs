@@ -10,7 +10,7 @@ using Shared;
 using Shared.CommonModels.Packs;
 using Shared.CommonModels.Tracks;
 
-namespace MusicJam.Studio.Services.QuestionsService;
+namespace MusicJam.Studio.Services.Questions.QuestionsService;
 
 internal class QuestionsService(
     IQuestionStorage questionStorage,

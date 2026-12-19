@@ -4,7 +4,7 @@ using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Models.Tracks;
 using MusicJam.Studio.Requests.Questions;
 using MusicJam.Studio.Responses.Questions;
-using MusicJam.Studio.Services.QuestionsService;
+using MusicJam.Studio.Services.Questions.QuestionsService;
 using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.CommonModels.Tracks;
