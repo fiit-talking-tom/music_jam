@@ -16,7 +16,7 @@ export const packApi = {
     return data;
   },
   getCheckIsFull: async (id : string) => {
-    const { data } = await http.get<boolean>(`/packs/${id}/full`);
+    const { data } = await http.get<boolean>(`/packs/${id}/is-full`);
     return data;
   }
 }
