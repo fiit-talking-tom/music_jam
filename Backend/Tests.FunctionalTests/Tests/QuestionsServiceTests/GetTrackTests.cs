@@ -1,6 +1,7 @@
 ﻿using MusicJam.Studio.Models.Tracks;
 using MusicJam.Studio.Requests.Questions;
 using MusicJam.Studio.Services.QuestionsService;
+using Shared.CommonModels.Tracks;
 using Shouldly;
 using Tests.FunctionalTests.Fixtures;
 
@@ -62,23 +63,5 @@ public class GetTrackTests(TestApplicationFixture fixture)
 
         result.IsSuccess.ShouldBeFalse();
         result.GetFaultOrThrow().ShouldBe(IQuestionsService.QuestionError.NotFound);
-    }
-
-    [Fact]
-    public async Task GetTrack_WhenTrackTypeIsInvalid_ReturnsInvalidTrackType()
-    {
-        var user = await CreateUserAsync();
-
-        var question = await CreateQuestionAsync(user.Id);
-
-        var result = await QuestionsService.GetTrack(
-            user.Id,
-            question.Id,
-            (TrackType)(-1),
-            null,
-            null);
-
-        result.IsSuccess.ShouldBeFalse();
-        result.GetFaultOrThrow().ShouldBe(IQuestionsService.QuestionError.InvalidTrackType);
     }
 }

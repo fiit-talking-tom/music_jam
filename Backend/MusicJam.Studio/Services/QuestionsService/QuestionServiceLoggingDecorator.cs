@@ -6,6 +6,7 @@ using MusicJam.Studio.Responses;
 using MusicJam.Studio.Responses.Questions;
 using Shared;
 using Shared.CommonModels.Packs;
+using Shared.CommonModels.Tracks;
 using Shared.Telemetry;
 
 namespace MusicJam.Studio.Services.QuestionsService;
