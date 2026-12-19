@@ -35,14 +35,6 @@ const WaitingRoomViewerPage = () => {
     };
   }, [connection]);
 
-  if (teams && teams.length === 0) {
-    return (
-      <div>
-        Команд пока нет
-      </div>
-    )
-  }
-
   const error = inviteIsError ? inviteError : null;
   const isReady = isJoined && teamsReady && inviteReady;
 
