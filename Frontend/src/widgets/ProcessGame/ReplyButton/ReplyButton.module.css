@@ -24,6 +24,10 @@
     opacity: 0.5;
 }
 
+.row {
+    display: contents;
+}
+
 .label {
     flex-shrink: 0;
     white-space: nowrap;
@@ -32,4 +36,37 @@
     font-size: 2.5rem;
     font-weight: 600;
     line-height: 1.2;
+}
+
+@media (max-width: 40rem) {
+    .replyBtn {
+        flex-direction: column;
+        height: 12rem;
+        padding: 0;
+        border-radius: 1.0725rem
+    }
+
+    .row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.625rem;
+    }
+
+    .label {
+        font-size: 2.5rem;
+    }
+
+    .replyBtn:disabled {
+        background-color: #282828;
+        opacity: 1;
+    }
+
+    .replyBtn:disabled .label {
+        color: #3d3b3d;
+    }
+
+    .labelAccent {
+        font-weight: 900;
+    }
 }

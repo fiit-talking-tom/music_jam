@@ -35,3 +35,28 @@
     color: #1DB954;
     font-weight: 700;
 }
+
+.cardQuestion {
+    display: none;
+}
+
+.scoreMyCommand {
+    display: none;
+}
+
+@media (max-width: 48rem) {
+    .cardQuestion {
+        display: flex;
+        margin-block: 1rem;
+        min-height: 7rem;
+    }
+
+    .options {
+        display: none;
+    }
+
+    .scoreMyCommand {
+        display: block;
+        margin-top: 1rem;
+    }
+}

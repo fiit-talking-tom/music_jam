@@ -1,0 +1,98 @@
+.card {
+    box-sizing: border-box;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 72px;
+    padding: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border-radius: 20px;
+    background: #282828;
+    font-family: "Montserrat", sans-serif;
+    overflow: hidden;
+}
+
+.currentUser {
+    margin-right: auto;
+    padding: 0.3125rem 0.75rem;
+
+    border-radius: 1.25rem;
+    background: rgba(50, 199, 106, 0.15);
+
+    color: #32c76a;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #282828;
+    overflow: hidden;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.title {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.name {
+    display: block;
+    min-width: 0;
+    color: #F8F8F8;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.secondary {
+    color: #AAA8B1;
+}
+
+.score {
+    flex: 0 0 auto;
+    margin-left: 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 17px;
+    white-space: nowrap;
+}
+
+.scoreValue {
+    color: #1DB954;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.place {
+    color: #AAA8B1;
+    font-size: 12px;
+    font-weight: 400;
+}

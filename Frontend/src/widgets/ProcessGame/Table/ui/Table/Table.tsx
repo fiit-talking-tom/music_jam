@@ -11,7 +11,7 @@ type TableProps = {
 const Table = ({ onCellSelect } : TableProps) => {
   const { round, allRounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
   return (
-    <div>
+    <div className={styles.table}>
       <div className={styles.roundSwitcher} role="tablist">
         {allRounds.map((r, i) => (
           <button

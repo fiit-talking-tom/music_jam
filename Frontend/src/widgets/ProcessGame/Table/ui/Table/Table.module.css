@@ -98,3 +98,9 @@
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
+
+@media (max-width: 30rem) {
+    .table {
+        display: none;
+    }
+}

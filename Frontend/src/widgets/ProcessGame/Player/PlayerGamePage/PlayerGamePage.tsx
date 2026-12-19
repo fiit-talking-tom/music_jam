@@ -9,6 +9,9 @@ import { useParams } from "react-router-dom";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
 import type { TeamRating } from "@/entities/team";
 import { useKicked } from "@/features/join-game/api/useKicked.ts";
+import QuestionInfoCard from "@/widgets/ProcessGame/QuestionInfoCard/QuestionInfoCard.tsx";
+import { usePlayerGame } from "@/features/game-process/api/usePlayerGame.ts";
+import { MobileTeamCard } from "@/widgets/ProcessGame/Player/MobileTeamCard/MobileTeamCard.tsx";
 
 const pluralRules = new Intl.PluralRules("ru-RU");
 
@@ -43,6 +46,7 @@ const PlayerGamePage = () => {
   const { rating } = usePackViewContext();
   const [activeTab, setActiveTab] = useState<Tab>('process');
   const { data : role } = useCheckRole(gameId!);
+  const { question } = usePlayerGame();
 
   useKicked();
 
@@ -53,6 +57,9 @@ const PlayerGamePage = () => {
 
   return (
     <div className={styles.page}>
+      <div className={styles.cardQuestion}>
+        {question && <QuestionInfoCard {...question} />}
+      </div>
       <div className={styles.options}>
         <GameNav active={activeTab} onChange={setActiveTab} />
         <span className={styles.myScore}>
@@ -70,6 +77,14 @@ const PlayerGamePage = () => {
           <Teams />
         </div>
       )}
+      <div className={styles.scoreMyCommand}>
+        <MobileTeamCard
+          teamName={role!.teamName || ""}
+          score={myScore}
+          scoreWord={getScoreWord(myScore)}
+          place={myPlace}
+        />
+      </div>
     </div>
   );
 };
