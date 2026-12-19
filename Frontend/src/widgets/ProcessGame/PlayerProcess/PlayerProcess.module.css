@@ -1,0 +1,18 @@
+.packName {
+    display: flex;
+    cursor: pointer;
+    margin: 4rem 0 1rem 0;
+}
+
+.score {
+    font-size: 2rem;
+    color: var(--color-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.game {
+    display: flex;
+    flex-direction: column;
+    gap: 4.375rem;
+}

@@ -53,7 +53,6 @@ const AnswerCardHost = ({
   const handleSuccessAnswer = async () => {
     const result = await acceptAnswer(teamId, roundIdx, cost, category, score);
     if (!result) return;
-    console.log(score);
     await editScore(teamId, score);
 
     onAccepted();

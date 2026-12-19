@@ -1,0 +1,63 @@
+import styles from "./ViewerProcess.module.css";
+import Table from "@/widgets/ProcessGame/Table/ui/Table/Table.tsx";
+import ReplyButton from "@/widgets/ProcessGame/ReplyButton/ReplyButton.tsx";
+import { usePlayerGame } from "@/features/game-process/api/usePlayerGame.ts";
+import Modal from "@/shared/ui/Modal/Modal.tsx";
+import AnswerCardPlayer from "@/widgets/ProcessGame/Player/AnswerCardPlayer/AnswerCardPlayer.tsx";
+import AnswerResultCard from "@/widgets/ProcessGame/Player/AnswerResultCard/AnswerResultCard.tsx";
+
+const ViewerProcess = () => {
+  const {
+    role,
+    question,
+    answering,
+    resultQuestion,
+    isBlocked,
+    closeModal,
+    closeResult,
+  } = usePlayerGame();
+
+  return (
+    <>
+      <div className={styles.game}>
+        <ReplyButton disabled={question === null || isBlocked} />
+        <Table />
+      </div>
+
+      <Modal
+        isOpen={!!answering}
+        title="Отвечает команда"
+        onClose={closeModal}
+        canClose={true}
+      >
+        {answering && (
+          <AnswerCardPlayer
+            category={answering.category}
+            cost={answering.cost}
+            requested={answering.requested}
+            statusText={role?.teamId === answering.teamId ? 'ВЫ ОТВЕЧАЕТЕ' : answering.teamName}
+          />
+        )}
+      </Modal>
+      <Modal
+        isOpen={!!resultQuestion}
+        onClose={closeResult}
+        canClose={true}
+      >
+        {resultQuestion && (
+          <AnswerResultCard
+            isCorrect={resultQuestion.isCorrect}
+            category={resultQuestion.category}
+            cost={resultQuestion.cost}
+            requested={answering?.requested}
+            correctAnswer={resultQuestion.correctAnswer}
+            teamName={resultQuestion.teamName}
+            score={resultQuestion.score}
+          />
+        )}
+      </Modal>
+    </>
+  );
+};
+
+export default ViewerProcess;

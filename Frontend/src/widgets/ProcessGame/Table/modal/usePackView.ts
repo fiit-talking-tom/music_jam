@@ -9,8 +9,9 @@ import type { CellPatch, PackRole } from "@/widgets/ProcessGame/Table/modal/type
 import { useSignalR } from "@/features/signalr-connection";
 import { useCheckHost } from "@/features/auth/api/useCheckHost.ts";
 import type { GameState } from "@/entities/game";
+import type { TeamRating } from "@/entities/team";
 
-export const usePackView = (gameId: string, initialGameState : GameState, allRounds : string[], role: PackRole) => {
+export const usePackView = (gameId: string, initialGameState : GameState, allRounds : string[], initialRating : TeamRating[] = [], role: PackRole) => {
   const { connection, state } = useSignalR();
   const [game, setGame] = useState<GameState>(initialGameState);
   const [currentRound, setCurrentRound] = useState(0);
@@ -18,6 +19,7 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
   const [answeringTeam, setAnsweringTeam] = useState<string | null>(null);
   const [blockedTeams, setBlockedTeams] = useState(initialGameState.blocked);
   const [playedRounds, setPlayedRounds] = useState(initialGameState.playedRounds);
+  const [rating, setRating] = useState<TeamRating[]>(initialRating);
   const [countPlayedQuestions, setCountPlayedQuestions] = useState<number>(
     game.rounds
       .flatMap((r) => r.questions.flat())
@@ -40,6 +42,27 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     if (isRoundLocked(i)) return;
     setSelectedRoundIdx(i);
   };
+
+  const updateTeamScore = useCallback(
+    (teamId: string, delta: number) => {
+      setRating(prev =>
+        prev
+          .map(team =>
+            team.teamId === teamId
+              ? { ...team, score: team.score + delta }
+              : team
+          )
+          .sort((a, b) => b.score - a.score)
+      );
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (initialRating.length > 0) {
+      setRating(initialRating);
+    }
+  }, [initialRating]);
 
   const isLiveRoundView = selectedRoundIdx === currentRound;
 
@@ -93,6 +116,10 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setCountPlayedQuestions(0);
   };
 
+  const onTeamLeft = (teamId: string) => {
+    setRating(prev => prev.filter(team => team.teamId !== teamId));
+  };
+
   const replaceGameState = useCallback((next: GameState) => {
     setGame(next);
     setBlockedTeams(next.blocked);
@@ -111,12 +138,14 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     connection.on("Reject", onReject);
     connection.on("CloseQuestion", onClose);
     connection.on("StartRound", onStartRound);
+    connection.on("TeamLeft", onTeamLeft);
     return () => {
       connection.off("Answer", onAnswer);
       connection.off("Accept", onAccept);
       connection.off("Reject", onReject);
       connection.off("CloseQuestion", onClose);
       connection.off("StartRound", onStartRound);
+      connection.off("TeamLeft", onTeamLeft);
     };
   }, [connection, state]);
 
@@ -130,6 +159,10 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
 
     onAnswer, onAccept, onReject, onClose, onStartRound,
     replaceGameState,
+
+    rating,
+    setRating,
+    updateTeamScore,
   };
 };
 
