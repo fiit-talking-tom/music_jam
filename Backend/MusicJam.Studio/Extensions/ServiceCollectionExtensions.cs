@@ -57,7 +57,8 @@ public static class ServiceCollectionExtensions
             .Decorate<ITracksService, TracksServiceLoggingDecorator>()
             .AddScoped<IAgreementsService, AgreementsService>()
             .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>()
-            .AddScoped<IRequestedItemsService, RequestedItemsService>();
+            .AddScoped<IRequestedItemsService, RequestedItemsService>()
+            .Decorate<IRequestedItemsService, CachedRequestedItemsService>();
         return services;
     }
 
