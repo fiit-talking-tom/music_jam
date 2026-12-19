@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Shared.Auth;
 
-namespace MusicJam.Studio.Controllers;
+namespace MusicJam.Studio.Controllers.Questions;
 
 /// <summary>
 /// Контроллер для работы с вариантами для поля "Что назвать?" в вопросах

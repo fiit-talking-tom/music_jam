@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MusicJam.Studio.Extensions;
 using MusicJam.Studio.Models.Packs;
 using MusicJam.Studio.Models.Tracks;
 using MusicJam.Studio.Requests.Questions;
@@ -10,9 +9,8 @@ using Shared.Auth;
 using Shared.CommonModels.Packs;
 using Shared.CommonModels.Tracks;
 using Shared.Errors;
-using Shared.Errors;
 
-namespace MusicJam.Studio.Controllers;
+namespace MusicJam.Studio.Controllers.Questions;
 
 [ApiController]
 [Route("api/questions")]
