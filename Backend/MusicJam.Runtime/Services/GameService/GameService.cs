@@ -6,7 +6,6 @@ using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
-using MusicJam.Studio.Extensions;
 using Shared;
 using Shared.Extensions;
 using Shared.Responses;
