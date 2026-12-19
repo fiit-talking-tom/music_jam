@@ -88,14 +88,9 @@ public class PlayingRoomLogServiceDecorator(
             return IHubService.HubError.GameNotFound;
         }
 
-        await game.SyncLock.WaitAsync();
-        try
+        lock (game.Lock)
         {
             game.Logs.AddLog(message);
-        }
-        finally
-        {
-            game.SyncLock.Release();
         }
 
         return Result<IHubService.HubError>.Success();
