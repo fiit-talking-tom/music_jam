@@ -13,6 +13,7 @@ using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
 using MusicJam.Studio.Services.Questions.QuestionsService;
+using MusicJam.Studio.Services.Questions.RequestedItemsService;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
@@ -54,7 +55,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITracksService, TracksService>()
             .Decorate<ITracksService, TracksServiceLoggingDecorator>()
             .AddScoped<IAgreementsService, AgreementsService>()
-            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>();
+            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>()
+            .AddScoped<IRequestedItemsService, RequestedItemsService>();
         return services;
     }
 

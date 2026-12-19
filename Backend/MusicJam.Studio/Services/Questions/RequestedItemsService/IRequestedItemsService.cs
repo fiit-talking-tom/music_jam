@@ -4,7 +4,7 @@ namespace MusicJam.Studio.Services.Questions.RequestedItemsService;
 
 public interface IRequestedItemsService
 {
-    public RequestedItem[] GetRequestedItems();
+    public Task<RequestedItem[]> GetRequestedItems();
 
-    public RequestedItem[] UpsertRequestedItems();
+    public Task<RequestedItem[]> UpsertRequestedItems();
 }
