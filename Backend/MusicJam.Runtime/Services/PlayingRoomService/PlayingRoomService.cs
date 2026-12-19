@@ -11,11 +11,8 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
 {
     public async Task<Result<EditScoreResponse, IHubService.HubError>> EditScore(int score, Guid gameId, Guid teamId)
     {
-        var result = await gameService.Get(gameId);
-        if (result.TryGetFault(out var error, out var game))
-        {
-            return error;
-        }
+        var gameResult = await gameService.Get(gameId);
+        var game = gameResult.GetValueOrThrow();
 
         lock (game.Lock)
         {
