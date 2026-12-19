@@ -134,7 +134,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (game.FieldState[cell.RoundIdx][cell.Category][cell.Cost])
+            if (IsQuestionAlreadyPlayed(game, cell))
             {
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
@@ -158,7 +158,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (game.FieldState[cell.RoundIdx][cell.Category][cell.Cost])
+            if (IsQuestionAlreadyPlayed(game, cell))
             {
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
@@ -240,5 +240,10 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
     private static bool IsValidRoundIdx(int roundIdx, Game game)
     {
         return roundIdx >= 0 && roundIdx < game.Pack.Rounds.Count;
+    }
+
+    private static bool IsQuestionAlreadyPlayed(Game game, Cell cell)
+    {
+        return game.FieldState[cell.RoundIdx][cell.Category][cell.Cost];
     }
 }
