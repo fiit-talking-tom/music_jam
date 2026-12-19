@@ -1,3 +1,25 @@
+.emptyListPacks {
+    width: 100%;
+    min-height: calc(100vh - 10rem);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+    color: #f8f8f8;
+    font-family: "Montserrat", sans-serif;
+    margin-bottom: var(--page-padding);
+}
+
+.emptyTitle {
+    margin: 0;
+    max-width: 49.25rem;
+    font-size: clamp(1.5rem, 1rem + 1.75vw, 2.5rem);
+    line-height: 1.2;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 .wrapper {
     align-self: stretch;
     width: 100%;
