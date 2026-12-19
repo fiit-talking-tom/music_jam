@@ -1,5 +1,6 @@
 .container {
     width: 100%;
+    min-height: 100vh;
     padding: 1rem var(--page-padding);
     display: flex;
     flex-direction: column;
@@ -17,6 +18,8 @@
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
+    flex: 1;
+    min-height: 0;
 }
 
 .content > * {

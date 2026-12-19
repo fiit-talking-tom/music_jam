@@ -8,6 +8,7 @@ import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewCo
 import { useParams } from "react-router-dom";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
 import type { TeamRating } from "@/entities/team";
+import { useKicked } from "@/features/join-game/api/useKicked.ts";
 
 const pluralRules = new Intl.PluralRules("ru-RU");
 
@@ -42,6 +43,8 @@ const PlayerGamePage = () => {
   const { rating } = usePackViewContext();
   const [activeTab, setActiveTab] = useState<Tab>('process');
   const { data : role } = useCheckRole(gameId!);
+
+  useKicked();
 
   const teamResult = getTeamResult(rating, role?.teamId);
 

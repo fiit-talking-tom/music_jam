@@ -1,6 +1,7 @@
 .container {
     width: 100%;
-    padding: 1vw;
+    min-height: 100vh;
+    padding: 1rem var(--page-padding);
     display: flex;
     flex-direction: column;
     gap: clamp(2rem, 5vw, 5rem);

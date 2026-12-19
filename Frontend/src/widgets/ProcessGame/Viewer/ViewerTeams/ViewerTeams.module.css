@@ -1,8 +1,8 @@
 .teams {
     position: fixed;
-    bottom: 1.5rem;
+    bottom: 0.75rem;
     left: 0;
-    padding: var(--page-padding);
+    padding-inline: var(--page-padding);
 
     width: 100%;
     box-sizing: border-box;

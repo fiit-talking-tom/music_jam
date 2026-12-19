@@ -15,5 +15,5 @@
     display: flex;
     padding-top: var(--page-padding);
     flex-direction: column;
-    gap: 4.375rem;
+    gap: 2.375rem;
 }

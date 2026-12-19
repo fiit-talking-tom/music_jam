@@ -116,6 +116,10 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setCountPlayedQuestions(0);
   };
 
+  const onTeamLeft = (teamId: string) => {
+    setRating(prev => prev.filter(team => team.teamId !== teamId));
+  };
+
   const replaceGameState = useCallback((next: GameState) => {
     setGame(next);
     setBlockedTeams(next.blocked);
@@ -134,12 +138,14 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     connection.on("Reject", onReject);
     connection.on("CloseQuestion", onClose);
     connection.on("StartRound", onStartRound);
+    connection.on("TeamLeft", onTeamLeft);
     return () => {
       connection.off("Answer", onAnswer);
       connection.off("Accept", onAccept);
       connection.off("Reject", onReject);
       connection.off("CloseQuestion", onClose);
       connection.off("StartRound", onStartRound);
+      connection.off("TeamLeft", onTeamLeft);
     };
   }, [connection, state]);
 
