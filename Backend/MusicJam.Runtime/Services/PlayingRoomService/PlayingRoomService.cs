@@ -132,7 +132,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         lock (game.Lock)
         {
             var questionResult = GetQuestion(game, cell);
-            questionResult.EnsureSuccess();
+            var question = questionResult.GetValueOrThrow();
 
             if (IsQuestionAlreadyPlayed(game, cell))
             {
@@ -143,7 +143,8 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             {
                 GameId = gameId,
                 Cost = cell.Cost,
-                Category = cell.Category
+                Category = cell.Category,
+                Requested = question.Requested,
             };
         }
     }
