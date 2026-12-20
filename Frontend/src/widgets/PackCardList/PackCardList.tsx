@@ -46,35 +46,43 @@ const PackCardList = () => {
 
   return (
     <div className={styles.wrapper}>
-      <ul className={styles.packList}>
-        {items.map((pack) => {
-          const isActivePack = activeGame?.packId === pack.packId;
-          const isStartBlocked = !isActivePack && (activeGame !== null || create.isPending);
-          return (
-            <PackCard
-              key={pack.packId}
-              pack={pack}
-              onClick={() => navigate(`/packs/${pack.packId}`)}
-              deleteButton={
-                <DeleteButton
-                  isRound={true}
-                  ariaLabel="Удалить пак"
-                  title="Удалить пак?"
-                  description={`Пак «${pack.name}» будет удалён без возможности восстановления.`}
-                  onDelete={() => deletePack.mutateAsync(pack.packId)}
+      {items.length === 0
+      ? (
+          <div className={styles.emptyListPacks}>
+            <div className={styles.emptyTitle}>У вас пока нет паков</div>
+          </div>
+        )
+      : (
+          <ul className={styles.packList}>
+            {items.map((pack) => {
+              const isActivePack = activeGame?.packId === pack.packId;
+              const isStartBlocked = !isActivePack && (activeGame !== null || create.isPending);
+              return (
+                <PackCard
+                  key={pack.packId}
+                  pack={pack}
+                  onClick={() => navigate(`/packs/${pack.packId}`)}
+                  deleteButton={
+                    <DeleteButton
+                      isRound={true}
+                      ariaLabel="Удалить пак"
+                      title="Удалить пак?"
+                      description={`Пак «${pack.name}» будет удалён без возможности восстановления.`}
+                      onDelete={() => deletePack.mutateAsync(pack.packId)}
+                    />
+                  }
+                  startButton={
+                    <Button
+                      text={isActivePack ? "Вернуться в игру" : "Запустить"}
+                      disabled={isStartBlocked}
+                      onClick={() => handleGameButtonClick(pack.packId)}
+                    />
+                  }
                 />
-              }
-              startButton={
-                <Button
-                  text={isActivePack ? "Вернуться в игру" : "Запустить"}
-                  disabled={isStartBlocked}
-                  onClick={() => handleGameButtonClick(pack.packId)}
-                />
-              }
-            />
-          )
-        })}
-      </ul>
+              )
+            })}
+          </ul>
+        )}
       <button
         className={styles.createPack}
         aria-label="Создать пак"
