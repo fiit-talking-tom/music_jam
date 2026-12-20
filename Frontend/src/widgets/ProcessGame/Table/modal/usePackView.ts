@@ -99,8 +99,6 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
       state: "played",
       correctAnswer: res.correctAnswer,
     });
-
-    setCountPlayedQuestions(prev => prev + 1);
   };
 
   const onClose = () => {
