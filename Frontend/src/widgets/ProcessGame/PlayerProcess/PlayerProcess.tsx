@@ -18,11 +18,6 @@ const PlayerProcess = () => {
     closeResult,
   } = usePlayerGame();
 
-  const isMyTeamAnswered = role?.teamId === resultQuestion?.teamId;
-
-  const showResultModal =
-    !!resultQuestion && (resultQuestion.isCorrect || isMyTeamAnswered);
-
   return (
     <>
       <div className={styles.game}>
@@ -45,7 +40,7 @@ const PlayerProcess = () => {
         )}
       </Modal>
       <Modal
-        isOpen={showResultModal}
+        isOpen={!!resultQuestion && (resultQuestion.isCorrect || (!resultQuestion.isCorrect && resultQuestion.teamName === answering?.teamName))}
         onClose={closeResult}
       >
         {resultQuestion && (
