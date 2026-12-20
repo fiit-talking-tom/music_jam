@@ -1,6 +1,14 @@
-.emptyListPacks {
+.wrapper {
+    align-self: stretch;
     width: 100%;
-    min-height: calc(100vh - 10rem);
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.emptyListPacks {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -8,7 +16,6 @@
     text-align: center;
     color: #f8f8f8;
     font-family: "Montserrat", sans-serif;
-    margin-bottom: var(--page-padding);
 }
 
 .emptyTitle {
@@ -18,11 +25,6 @@
     line-height: 1.2;
     font-weight: 700;
     overflow-wrap: anywhere;
-}
-
-.wrapper {
-    align-self: stretch;
-    width: 100%;
 }
 
 .packList {
