@@ -40,7 +40,7 @@ const ViewerProcess = () => {
         )}
       </Modal>
       <Modal
-        isOpen={!!resultQuestion}
+        isOpen={!!resultQuestion && resultQuestion.isCorrect}
         onClose={closeResult}
         canClose={true}
       >
