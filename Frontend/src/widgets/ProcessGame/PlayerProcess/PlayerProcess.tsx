@@ -40,7 +40,7 @@ const PlayerProcess = () => {
         )}
       </Modal>
       <Modal
-        isOpen={!!resultQuestion}
+        isOpen={!!resultQuestion && (resultQuestion.isCorrect || (!resultQuestion.isCorrect && resultQuestion.teamName === answering?.teamName))}
         onClose={closeResult}
       >
         {resultQuestion && (
