@@ -29,7 +29,6 @@ const PlayerProcess = () => {
         isOpen={!!answering}
         title="Отвечает команда"
         onClose={closeModal}
-        canClose={true}
       >
         {answering && (
           <AnswerCardPlayer
@@ -43,7 +42,6 @@ const PlayerProcess = () => {
       <Modal
         isOpen={!!resultQuestion}
         onClose={closeResult}
-        canClose={true}
       >
         {resultQuestion && (
           <AnswerResultCard

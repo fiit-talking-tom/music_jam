@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import toast from "react-hot-toast";
-
-export type AskAnswerResponse = {
-  gameId: string;
-  cost: number;
-  category: string;
-}
+import type { AskAnswerResponse } from "@/features/game-process/model/types.ts";
 
 export const useAskQuestion = (gameId: string) => {
   const { connection, state } = useSignalR();
@@ -24,7 +19,7 @@ export const useAskQuestion = (gameId: string) => {
 
     try {
       const response = await connection.invoke<AskAnswerResponse>(
-        "AskAnswer",
+        "AskQuestion",
         gameId,
         roundIdx,
         cost,

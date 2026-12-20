@@ -7,8 +7,9 @@ import { useParams } from "react-router-dom";
 import { useCloseQuestion } from "@/features/game-process/api/useCloseQuestion.ts";
 import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
 import { useState } from "react";
+import { useReleaseQuestion } from "@/features/game-process/api/useReleaseQuestion.ts";
 
-export type Phase = "idle" | "question" | "paused" | "answer";
+export type Phase = "idle" | "question" | "paused" | "answer" | "closed";
 
 export type QuestionSectionProps = {
   questionId: string;
@@ -17,13 +18,15 @@ export type QuestionSectionProps = {
   phase: Phase;
   onStart: () => void;
   onSkip: () => void;
+  onClose: () => void;
 };
 
-const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }: QuestionSectionProps) => {
+const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip, onClose }: QuestionSectionProps) => {
   const { gameId } = useParams();
   const { selectedRoundIdx } = usePackViewContext();
   const { data : question, isLoading, isError } = useQuestion(questionId);
   const { askQuestion } = useAskQuestion(gameId!);
+  const { releaseQuestion } = useReleaseQuestion(gameId!);
   const { closeQuestion } = useCloseQuestion(gameId!)
 
   const [questionReady, setQuestionReady] = useState(false);
@@ -31,16 +34,26 @@ const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }:
 
   const canStart = questionReady && answerReady;
 
-  const handleStart = async () => {
-    if (!canStart) return;
-    await askQuestion(selectedRoundIdx, cost, category)
-    onStart();
-  }
+  const handleAction = async () => {
+    switch (phase) {
+      case "idle":
+        if (!canStart) return;
+        await askQuestion(selectedRoundIdx, cost, category);
+        onStart();
+        break;
 
-  const handleEnd = async () => {
-    await closeQuestion(selectedRoundIdx, cost, category)
-    onSkip();
-  }
+      case "question":
+      case "paused":
+        await releaseQuestion(selectedRoundIdx, cost, category);
+        onSkip();
+        break;
+
+      case "answer":
+        await closeQuestion(selectedRoundIdx, cost, category);
+        onClose();
+        break;
+    }
+  };
 
   if (isLoading) return <div className={styles.root}>Загрузка…</div>;
   if (isError || !question) return <div className={styles.root}>Не удалось загрузить вопрос</div>;
@@ -79,20 +92,34 @@ const QuestionSection = ({ questionId, category, cost, phase, onStart, onSkip }:
         />
       </div>
       <div className={styles.buttons}>
-        <button
-          className={styles.launch}
-          onClick={handleStart}
-          disabled={!canStart}
-        >
-          {canStart ? "Запустить" : "Загрузка треков…"}
-        </button>
-        <button
-          className={styles.skip}
-          onClick={handleEnd}
-        >
-          Пропустить вопрос
-        </button>
+        {phase === "closed"
+          ?
+            (
+              <div className={styles.playedQuestion}>
+                <span>Этот вопрос уже был сыгран</span>
+              </div>
+            )
+          :
+            (
+              <button
+                className={`${styles.launch} ${
+                  phase === "question" || phase === "paused"
+                    ? styles.showAnswer
+                    : phase === "answer"
+                      ? styles.finish
+                      : ""
+                }`}
+                onClick={handleAction}
+                disabled={phase === "idle" && !canStart}
+              >
+                {phase === "idle" && (canStart ? "Запустить вопрос" : "Загрузка треков…")}
+                {(phase === "question" || phase === "paused") && "Показать ответ"}
+                {phase === "answer" && "Завершить вопрос"}
+              </button>
+            )
+        }
       </div>
+
     </section>
   );
 };
