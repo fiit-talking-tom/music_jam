@@ -1,5 +1,5 @@
 import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
 import { useParams } from "react-router-dom";
 import { useAnswer } from "@/features/game-process/api/useAnswer.ts";
@@ -17,6 +17,7 @@ type ResultState = {
   isCorrect: boolean;
   category: string;
   cost: number;
+  teamId: string | null;
   teamName: string | null;
   correctAnswer?: string;
   score? : number;
@@ -41,6 +42,9 @@ export const usePlayerGame = () => {
   const [resultQuestion, setResultQuestion] = useState<ResultState | null>(null);
   const [myScore, setMyScore] = useState<number>(0);
 
+  const answeringRef = useRef<AnswerResponse | null>(null);
+  answeringRef.current = answering;
+
   useEffect(() => {
     if (!connection) return;
 
@@ -60,6 +64,7 @@ export const usePlayerGame = () => {
         isCorrect: true,
         category: response.category,
         cost: response.cost,
+        teamId: response.teamId,
         teamName: response.teamName,
         correctAnswer: response.correctAnswer,
         score: response.score,
@@ -67,15 +72,22 @@ export const usePlayerGame = () => {
     }
 
     const handleReject = (response : RejectResponse) => {
-      if (response.teamId === role?.teamId) setMyScore(prev => prev + Math.min(response.score, -response.score))
-      setResultQuestion({
-        isCorrect: false,
-        category: response.category,
-        cost: response.cost,
-        teamName: response.teamName,
-        score: response.score,
-      });
-      setQuestion({ gameId : gameId!, cost: response.cost, category: response.category });
+      const isMyTeam = response.teamId === role?.teamId;
+
+      if (isMyTeam) {
+        setMyScore(prev => prev + Math.min(response.score, -response.score));
+        setResultQuestion({
+          isCorrect: false,
+          category: response.category,
+          cost: response.cost,
+          teamId: response.teamId,
+          teamName: response.teamName,
+          score: response.score,
+        });
+      }
+
+      setAnswering(null);
+      setQuestion({ gameId: gameId!, cost: response.cost, category: response.category });
     }
 
     const handleOpenAnswer = (response: ReleaseAnswerResponse) => {
@@ -84,6 +96,7 @@ export const usePlayerGame = () => {
         category: response.category,
         cost: response.cost,
         correctAnswer: response.correctAnswer,
+        teamId: null,
         teamName : null,
       });
       setQuestion(null);
