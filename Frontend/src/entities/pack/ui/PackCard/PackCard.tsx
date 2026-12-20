@@ -4,6 +4,7 @@ import { type ReactNode} from "react";
 
 type PackCardProps = {
   pack: PackCardDto;
+  isActive?: boolean;
   onClick?: () => void;
   deleteButton?: ReactNode;
   startButton?: ReactNode;
@@ -20,16 +21,19 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString("ru-RU");
 const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
-export const PackCard = ({ pack, onClick, deleteButton, startButton }: PackCardProps) => {
+export const PackCard = ({ pack, isActive, onClick, deleteButton, startButton }: PackCardProps) => {
   return (
-    <div className={styles.packCard} onClick={onClick}>
+    <div
+      className={styles.packCard}
+      onClick={!isActive ? onClick : undefined}
+    >
       <div className={styles.header}>
         <span className={styles.iconSlot}>
-          <img src="/Edit.svg" alt="Edit"/>
+          {!isActive && <img src="/Edit.svg" alt="Edit"/>}
         </span>
         <h2 className={styles.name}>{pack.name}</h2>
         <div className={styles.iconSlot} onClick={(e) => e.stopPropagation()}>
-          {deleteButton}
+          {!isActive && deleteButton}
         </div>
       </div>
       <div className={styles.stats}>
