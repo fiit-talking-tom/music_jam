@@ -16,6 +16,6 @@ public interface IGameClient
     Task EditScoreTeamPlus(EditScoreResponse editScoreResponse);
     Task CloseQuestion(CloseResponse closeResponse);
     Task CloseGame(CloseGameResponse closeGameResponse);
-    Task ReleaseAnswer(ReleaseResponse releaseResponse);
+    Task ReleaseAnswer(ReleaseAnswerResponse releaseAnswerResponse);
     Task Kicked();
 }

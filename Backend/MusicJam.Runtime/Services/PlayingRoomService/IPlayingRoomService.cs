@@ -17,7 +17,7 @@ public interface IPlayingRoomService
 
     public Task<Result<AskQuestionResponse, IHubService.HubError>> AskQuestion(Guid gameId, Cell cell);
 
-    public Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell);
+    public Task<Result<ReleaseAnswerResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell);
 
     public Task<Result<StartRoundResponse, IHubService.HubError>> StartRound(Guid gameId, int roundIdx);
 

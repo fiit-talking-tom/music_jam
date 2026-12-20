@@ -149,7 +149,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         }
     }
 
-    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
+    public async Task<Result<ReleaseAnswerResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
     {
         var gameResult = await gameService.Get(gameId);
         var game = gameResult.GetValueOrThrow();
@@ -164,11 +164,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
 
-            return new ReleaseResponse
+            return new ReleaseAnswerResponse
             {
                 Category = cell.Category,
                 Cost = cell.Cost,
-                Requested = question.Requested
+                Requested = question.Requested,
+                CorrectAnswer = question.CorrectAnswer,
             };
         }
     }

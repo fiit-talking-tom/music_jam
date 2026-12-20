@@ -103,7 +103,7 @@ public sealed partial class GameHub
         return rejectResponse;
     }
 
-    public async Task<ReleaseResponse> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<ReleaseAnswerResponse> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
     {
         var cell = new Cell
         {
