@@ -54,6 +54,7 @@ const PackCardList = () => {
             <PackCard
               key={pack.packId}
               pack={pack}
+              isActive={isActivePack}
               onClick={() => navigate(`/packs/${pack.packId}`)}
               deleteButton={
                 <DeleteButton
