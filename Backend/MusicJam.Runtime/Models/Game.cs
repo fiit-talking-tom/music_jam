@@ -20,7 +20,6 @@ public sealed class Game
     public Log Logs { get; set; } = new();
     public GameInvite Invite { get; set; }
     public object Lock { get; } = new();
-    public SemaphoreSlim SyncLock { get; } = new(1, 1);
 
     public Dictionary<Guid, Team> Teams { get; } = new();
 

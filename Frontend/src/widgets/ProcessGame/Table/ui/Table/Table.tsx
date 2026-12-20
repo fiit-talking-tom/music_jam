@@ -5,7 +5,7 @@ import clsx from "clsx";
 import type { SelectedCell } from "@/widgets/ProcessGame/Host/Process/ui/Process.tsx";
 
 type TableProps = {
-  onCellSelect?: (cell: SelectedCell) => void;
+  onCellSelect?: (cell: SelectedCell, status : boolean) => void;
 };
 
 const Table = ({ onCellSelect } : TableProps) => {
@@ -69,8 +69,8 @@ const Table = ({ onCellSelect } : TableProps) => {
                       status: cell.state,
                     }}
                     onSelect={
-                      onCellSelect && cell.questionId && cell.correctAnswer === null
-                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost })
+                      onCellSelect && cell.questionId
+                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost }, cell.state === 'played')
                         : undefined
                     }
                   />

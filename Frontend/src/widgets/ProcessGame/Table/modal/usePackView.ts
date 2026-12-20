@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AcceptResponse,
   AnswerResponse,
-  CloseQuestionResponse,
-  RejectResponse, StartRoundResponse
+  RejectResponse,
+  ReleaseAnswerResponse,
+  StartRoundResponse
 } from "@/features/game-process/model/types.ts";
 import type { CellPatch, PackRole } from "@/widgets/ProcessGame/Table/modal/types.ts";
 import { useSignalR } from "@/features/signalr-connection";
@@ -99,11 +100,18 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setBlockedTeams((b) => [...b, res.teamId]);
   };
 
-  const onClose = (res: CloseQuestionResponse) => {
-    patchCell(res.cost, res.category, { state: "played", correctAnswer: res.correctAnswer });
+  const onRelease = (res: ReleaseAnswerResponse) => {
+    patchCell(res.cost, res.category, {
+      state: "played",
+      correctAnswer: res.correctAnswer,
+    });
+
+    setCountPlayedQuestions(prev => prev + 1);
+  };
+
+  const onClose = () => {
     setAnsweringTeam(null);
     setBlockedTeams([]);
-    setCountPlayedQuestions(prev => prev + 1);
   };
 
   const onStartRound = (res: StartRoundResponse) => {
@@ -136,6 +144,7 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     connection.on("Answer", onAnswer);
     connection.on("Accept", onAccept);
     connection.on("Reject", onReject);
+    connection.on("ReleaseAnswer", onRelease);
     connection.on("CloseQuestion", onClose);
     connection.on("StartRound", onStartRound);
     connection.on("TeamLeft", onTeamLeft);
@@ -143,6 +152,7 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
       connection.off("Answer", onAnswer);
       connection.off("Accept", onAccept);
       connection.off("Reject", onReject);
+      connection.off("ReleaseAnswer", onRelease);
       connection.off("CloseQuestion", onClose);
       connection.off("StartRound", onStartRound);
       connection.off("TeamLeft", onTeamLeft);

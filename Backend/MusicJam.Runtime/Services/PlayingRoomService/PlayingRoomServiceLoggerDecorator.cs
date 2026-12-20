@@ -101,12 +101,12 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, Cell cell)
+    public async Task<Result<AskQuestionResponse, IHubService.HubError>> AskQuestion(Guid gameId, Cell cell)
     {
         logger.LogInformation(
             "Ask Answer round. GameId: {gameId}",
             gameId);
-        var result = await roomService.AskAnswer(gameId, cell);
+        var result = await roomService.AskQuestion(gameId, cell);
         if (result.TryGetFault(out var error, out var response))
         {
             logger.LogInformation(
@@ -122,7 +122,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
+    public async Task<Result<ReleaseAnswerResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
     {
         logger.LogInformation(
             "Release answer round. GameId: {gameId}",
@@ -167,7 +167,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
+    public async Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         logger.LogInformation(
             "Close question. GameId: {gameId}",

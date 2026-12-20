@@ -47,9 +47,9 @@ const Process = () => {
     }
   });
 
-  const handleCellSelect = (cell: SelectedCell | null) => {
+  const handleCellSelect = (cell: SelectedCell | null, status : boolean) => {
     setSelectedCell(cell);
-    setPhase("idle");
+    setPhase(status ? "closed" : "idle");
   };
 
   const handleNextRound = async () => {
@@ -82,6 +82,7 @@ const Process = () => {
                   phase={phase}
                   onStart={() => setPhase("question")}
                   onSkip={() => setPhase("answer")}
+                  onClose={() => setPhase("closed")}
                 />
               )
               : (

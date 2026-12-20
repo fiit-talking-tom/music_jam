@@ -1,14 +1,15 @@
 import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewContext.tsx";
 import { useEffect, useState } from "react";
 import { useSignalR } from "@/features/signalr-connection";
-import type { AskAnswerResponse } from "@/features/game-process/api/useAskQuestion.ts";
 import { useParams } from "react-router-dom";
 import { useAnswer } from "@/features/game-process/api/useAnswer.ts";
 import { useCheckRole } from "@/features/auth/api/useCheckRole.ts";
 import type {
+  AskAnswerResponse,
   AcceptResponse,
   AnswerResponse,
-  CloseQuestionResponse, RejectResponse,
+  RejectResponse,
+  ReleaseAnswerResponse,
 } from "@/features/game-process/model/types.ts";
 import { useNavigate } from "react-router";
 
@@ -21,6 +22,12 @@ type ResultState = {
   score? : number;
 };
 
+type QuestionInfo = {
+  gameId: string;
+  cost: number;
+  category: string;
+}
+
 export const usePlayerGame = () => {
   const { gameId } = useParams();
   const navigate = useNavigate();
@@ -29,7 +36,7 @@ export const usePlayerGame = () => {
   const { data : role } = useCheckRole(gameId!);
   const { answer } = useAnswer(gameId!);
 
-  const [question, setQuestion] = useState<AskAnswerResponse | null>(null);
+  const [question, setQuestion] = useState<QuestionInfo | null>(null);
   const [answering, setAnswering] = useState<AnswerResponse | null>(null);
   const [resultQuestion, setResultQuestion] = useState<ResultState | null>(null);
   const [myScore, setMyScore] = useState<number>(0);
@@ -71,7 +78,7 @@ export const usePlayerGame = () => {
       setQuestion({ gameId : gameId!, cost: response.cost, category: response.category });
     }
 
-    const handleSkipQuestion = (response: CloseQuestionResponse) => {
+    const handleOpenAnswer = (response: ReleaseAnswerResponse) => {
       setResultQuestion({
         isCorrect: true,
         category: response.category,
@@ -80,26 +87,35 @@ export const usePlayerGame = () => {
         teamName : null,
       });
       setQuestion(null);
+      setAnswering(null);
+    }
+
+    const handleCloseQuestion = () => {
+      setQuestion(null);
+      setAnswering(null);
+      setResultQuestion(null);
     }
 
     const handleCloseGame = async () => {
       navigate("/");
     }
 
-    connection.on("AskAnswer", handleAskAnswer);
+    connection.on("AskQuestion", handleAskAnswer);
     connection.on("Answer", handleAnswer);
     connection.on("Accept", handleAccept);
     connection.on("Reject", handleReject);
-    connection.on("CloseQuestion", handleSkipQuestion);
+    connection.on("CloseQuestion", handleCloseQuestion);
+    connection.on("ReleaseAnswer", handleOpenAnswer);
     connection.on("CloseGame", handleCloseGame);
 
     return () => {
-      connection.off("AskAnswer", handleAskAnswer);
+      connection.off("AskQuestion", handleAskAnswer);
       connection.off("Answer", handleAnswer);
       connection.off("Accept", handleAccept);
       connection.off("Reject", handleReject);
-      connection.off("CloseQuestion", handleSkipQuestion);
+      connection.off("CloseQuestion", handleCloseQuestion);
       connection.off("CloseGame", handleCloseGame);
+      connection.off("ReleaseAnswer", handleOpenAnswer);
     };
   }, [connection]);
 

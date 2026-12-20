@@ -17,7 +17,7 @@ public sealed partial class GameHub
         return startRoundResponse;
     }
 
-    public async Task<AskAnswerResponse> AskAnswer(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<AskQuestionResponse> AskQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
         var cell = new Cell
         {
@@ -25,13 +25,13 @@ public sealed partial class GameHub
             Cost = cost,
             RoundIdx = roundIdx
         };
-        var result = await roomService.AskAnswer(gameId, cell);
+        var result = await roomService.AskQuestion(gameId, cell);
         if (result.TryGetFault(out var error, out var askAnswerResponse))
         {
             throw hubErrorFactory.Create(error);
         }
 
-        await Clients.Group(GroupName(gameId)).AskAnswer(askAnswerResponse);
+        await Clients.Group(GroupName(gameId)).AskQuestion(askAnswerResponse);
         return askAnswerResponse;
     }
 
@@ -103,7 +103,7 @@ public sealed partial class GameHub
         return rejectResponse;
     }
 
-    public async Task<ReleaseResponse> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<ReleaseAnswerResponse> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
     {
         var cell = new Cell
         {
@@ -121,7 +121,7 @@ public sealed partial class GameHub
         return releaseAnswerResponse;
     }
 
-    public async Task<CloseResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<CloseQuestionResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
         var cell = new Cell
         {
