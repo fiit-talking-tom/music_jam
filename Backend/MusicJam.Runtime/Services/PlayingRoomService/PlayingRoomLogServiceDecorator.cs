@@ -75,7 +75,7 @@ public class PlayingRoomLogServiceDecorator(
         return roomService.StartRound(gameId, roundIdx);
     }
 
-    public Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
+    public Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         return roomService.CloseQuestion(gameId, cell);
     }

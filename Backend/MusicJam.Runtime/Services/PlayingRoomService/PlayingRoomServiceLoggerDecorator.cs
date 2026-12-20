@@ -167,7 +167,7 @@ public class PlayingRoomServiceLoggerDecorator(
         return response;
     }
 
-    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
+    public async Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         logger.LogInformation(
             "Close question. GameId: {gameId}",

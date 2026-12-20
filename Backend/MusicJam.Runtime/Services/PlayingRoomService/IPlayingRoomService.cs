@@ -21,5 +21,5 @@ public interface IPlayingRoomService
 
     public Task<Result<StartRoundResponse, IHubService.HubError>> StartRound(Guid gameId, int roundIdx);
 
-    public Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell);
+    public Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell);
 }

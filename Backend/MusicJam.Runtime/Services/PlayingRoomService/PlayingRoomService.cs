@@ -197,7 +197,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         }
     }
 
-    public async Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
+    public async Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         var gameResult = await gameService.Get(gameId);
         var game = gameResult.GetValueOrThrow();
@@ -205,16 +205,15 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
         lock (game.Lock)
         {
             var questionResult = GetQuestion(game, cell);
-            var question = questionResult.GetValueOrThrow();
+            questionResult.EnsureSuccess();
 
             game.Blocked = [];
             game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
 
-            return new CloseResponse
+            return new CloseQuestionResponse
             {
                 GameId = gameId,
                 Category = cell.Category,
-                CorrectAnswer = question.CorrectAnswer,
                 Cost = cell.Cost
             };
         }

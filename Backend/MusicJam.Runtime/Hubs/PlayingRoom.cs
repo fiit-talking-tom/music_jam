@@ -121,7 +121,7 @@ public sealed partial class GameHub
         return releaseAnswerResponse;
     }
 
-    public async Task<CloseResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
+    public async Task<CloseQuestionResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
         var cell = new Cell
         {
