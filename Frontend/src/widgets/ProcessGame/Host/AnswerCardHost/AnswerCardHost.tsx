@@ -65,10 +65,6 @@ const AnswerCardHost = ({
     onRejected();
   };
 
-  const handleReset = () => {
-    setScore(0);
-  }
-
   return (
     <section className={styles.card}>
       <div className={styles.content}>
@@ -131,7 +127,7 @@ const AnswerCardHost = ({
             <div className={styles.actions}>
               <button
                 type="button"
-                className={`${styles.button} ${styles.buttonRaised}`}
+                className={`${styles.button} ${styles.buttonAccept}`}
                 onClick={handleSuccessAnswer}
                 disabled={isAccepting || isRejecting}
               >
@@ -139,13 +135,10 @@ const AnswerCardHost = ({
               </button>
               <button
                 type="button"
-                className={`${styles.button} ${styles.buttonRaised}`}
+                className={`${styles.button} ${styles.buttonReject}`}
                 onClick={handleWrongAnswer}
               >
                 Неправильный ответ
-              </button>
-              <button type="button" className={styles.button} onClick={handleReset}>
-                Сбросить
               </button>
             </div>
           </div>
