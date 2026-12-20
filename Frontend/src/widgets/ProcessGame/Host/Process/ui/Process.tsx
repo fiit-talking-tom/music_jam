@@ -24,7 +24,7 @@ export type SelectedCell = {
 const Process = () => {
   const { gameId } = useParams();
   const navigate = useNavigate();
-  const { selectedRoundIdx, allRounds, playedRounds, isLiveRoundView, isSelectedRoundPlayed, onStartRound } = usePackViewContext();
+  const { selectedRoundIdx, isLiveRoundView, canStartNextRound, isSelectedRoundPlayed, onStartRound } = usePackViewContext();
   const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
   const [answering, setAnswering] = useState<AnswerResponse | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -52,12 +52,8 @@ const Process = () => {
     setPhase(status ? "closed" : "idle");
   };
 
-  const nextRound = isLiveRoundView
-    ? allRounds.findIndex((_, i) => !playedRounds.includes(i))
-    : selectedRoundIdx;
-
   const handleNextRound = async () => {
-    const res = await startRound(nextRound);
+    const res = await startRound(selectedRoundIdx);
     if (res) onStartRound(res);
   };
 
@@ -71,10 +67,6 @@ const Process = () => {
       setIsCloseDialogOpen(false);
     }
   };
-
-  const canStartRound = isLiveRoundView
-    ? nextRound !== -1
-    : !isSelectedRoundPlayed;
 
   return (
     <>
@@ -102,9 +94,8 @@ const Process = () => {
           </div>
           <div className={styles.tableAndNextRound}>
             <Table onCellSelect={handleCellSelect} />
-            <div className={styles.spacer} />
             <div className={styles.gameOptions}>
-              {canStartRound && (
+              {(!isLiveRoundView && canStartNextRound && !isSelectedRoundPlayed) && (
                 <div className={styles.wrapper}>
                   <button
                     type="button"
@@ -113,7 +104,7 @@ const Process = () => {
                     disabled={isLoading}
                   >
                   <span className={styles.content}>
-                    {!isLiveRoundView ? "Начать этот раунд" : "Начать следующий раунд" }
+                    Начать этот раунд
                   </span>
                   </button>
                 </div>
