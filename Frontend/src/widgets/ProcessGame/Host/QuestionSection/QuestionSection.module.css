@@ -70,6 +70,39 @@
 .launch:hover:not(:disabled) { background: rgba(50, 199, 106, 0.8); }
 .launch:disabled { opacity: 0.5; cursor: default; }
 
+.playedQuestion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font: 400 26px Montserrat, sans-serif;
+
+    height: 48px;
+    border: 0;
+    border-radius: 17px;
+    background: #303030;
+    cursor: pointer;
+}
+
+.showAnswer {
+    background: #303030;
+    border: 1px solid #bab9d6;
+}
+
+.showAnswer:hover:not(:disabled) {
+    background: #3b3b3b;
+    border-color: #ffffff;
+}
+
+.finish {
+    background: rgba(190, 65, 65, 0.2);
+    border: 1px solid rgba(220, 90, 90, 0.6);
+}
+
+.finish:hover:not(:disabled) {
+    background: rgba(190, 65, 65, 0.35);
+    border-color: rgba(255, 110, 110, 0.9);
+}
+
 .skip {
     height: 48px;
     border: 1px solid white;

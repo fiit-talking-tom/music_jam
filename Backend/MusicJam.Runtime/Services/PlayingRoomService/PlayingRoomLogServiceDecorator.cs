@@ -60,12 +60,12 @@ public class PlayingRoomLogServiceDecorator(
         return response;
     }
 
-    public Task<Result<AskAnswerResponse, IHubService.HubError>> AskAnswer(Guid gameId, Cell cell)
+    public Task<Result<AskQuestionResponse, IHubService.HubError>> AskQuestion(Guid gameId, Cell cell)
     {
-        return roomService.AskAnswer(gameId, cell);
+        return roomService.AskQuestion(gameId, cell);
     }
 
-    public Task<Result<ReleaseResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
+    public Task<Result<ReleaseAnswerResponse, IHubService.HubError>> ReleaseAnswer(Guid gameId, Cell cell)
     {
         return roomService.ReleaseAnswer(gameId, cell);
     }
@@ -75,7 +75,7 @@ public class PlayingRoomLogServiceDecorator(
         return roomService.StartRound(gameId, roundIdx);
     }
 
-    public Task<Result<CloseResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
+    public Task<Result<CloseQuestionResponse, IHubService.HubError>> CloseQuestion(Guid gameId, Cell cell)
     {
         return roomService.CloseQuestion(gameId, cell);
     }
@@ -88,14 +88,9 @@ public class PlayingRoomLogServiceDecorator(
             return IHubService.HubError.GameNotFound;
         }
 
-        await game.SyncLock.WaitAsync();
-        try
+        lock (game.Lock)
         {
             game.Logs.AddLog(message);
-        }
-        finally
-        {
-            game.SyncLock.Release();
         }
 
         return Result<IHubService.HubError>.Success();

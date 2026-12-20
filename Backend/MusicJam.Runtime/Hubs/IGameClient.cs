@@ -11,11 +11,11 @@ public interface IGameClient
     Task Reject(RejectResponse rejectResponse);
     Task StartRound(StartRoundResponse startRoundResponse);
     Task Accept(AcceptResponse acceptResponse);
-    Task AskAnswer(AskAnswerResponse askAnswerResponse);
+    Task AskQuestion(AskQuestionResponse askQuestionResponse);
     Task Answer(AnswerResponse answerResponse);
     Task EditScoreTeamPlus(EditScoreResponse editScoreResponse);
-    Task CloseQuestion(CloseResponse closeResponse);
+    Task CloseQuestion(CloseQuestionResponse closeQuestionResponse);
     Task CloseGame(CloseGameResponse closeGameResponse);
-    Task ReleaseAnswer(ReleaseResponse releaseResponse);
+    Task ReleaseAnswer(ReleaseAnswerResponse releaseAnswerResponse);
     Task Kicked();
 }

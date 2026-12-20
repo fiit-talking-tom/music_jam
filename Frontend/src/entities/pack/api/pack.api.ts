@@ -14,5 +14,9 @@ export const packApi = {
   getAllInfo: async ({ skip = 0, take = 20 }: PageParams = {}) => {
     const { data } = await http.get<PackShort[]>(`/packs/short?skip=${skip}&take=${take}`);
     return data;
+  },
+  getCheckIsFull: async (id : string) => {
+    const { data } = await http.get<boolean>(`/packs/${id}/is-full`);
+    return data;
   }
 }

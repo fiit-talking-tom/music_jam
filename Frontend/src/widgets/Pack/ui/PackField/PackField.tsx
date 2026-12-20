@@ -6,9 +6,9 @@ import { usePackDraftContext } from "@/widgets/Pack/model/PackDraftContext.tsx";
 import clsx from "clsx";
 import { useState } from "react";
 import { packSchema, useUpsertPack } from "@/features/pack";
-import { DeleteButton } from "@/features/pack/ui/DeleteButton/DeleteButton.tsx";
 import { InlineInput } from "@/shared/ui/InlineInput/InlineInput.tsx";
 import toast from "react-hot-toast";
+import { RoundMenu } from "@/widgets/Pack/ui/RoundMenu/RoundMenu.tsx";
 
 const PackField = () => {
   const draft  = usePackDraftContext();
@@ -52,21 +52,19 @@ const PackField = () => {
                       <div
                         className={clsx(styles.roundTab, isActive && styles.roundTabActive)}
                       >
-                        <img src="/Edit.svg" alt="Переименовать раунд" onClick={() => setEditingIndex(index)}/>
                         <button
                           className={styles.roundName}
                           type="button"
                           role="tab"
                           aria-selected={isActive}
+                          title={round.name}
                           onClick={() => draft.setRoundIndex(index)}
                         >
                           {round.name}
                         </button>
-                        <DeleteButton
-                          isRound={true}
-                          ariaLabel="Удалить раунд"
-                          title="Удалить раунд?"
-                          description={`Раунд «${round.name}» будет удалён вместе со всеми вопросами.`}
+                        <RoundMenu
+                          roundName={round.name}
+                          onEdit={() => setEditingIndex(index)}
                           onDelete={() => draft.deleteRound(index)}
                         />
                       </div>

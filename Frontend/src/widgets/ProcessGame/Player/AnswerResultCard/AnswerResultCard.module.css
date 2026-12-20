@@ -3,7 +3,7 @@
     --accent-text: #32C76A;
 
     width: 100%;
-    min-width: 54.5rem;
+    min-width: min(54.5rem, 100%);
     box-sizing: border-box;
     padding: 2.5rem 3.25rem;
     border-radius: 1.25rem;
@@ -128,9 +128,22 @@
 }
 
 @media (max-width: 40rem) {
-    .result { padding: 1.5rem; gap: 1.75rem; }
-    .category { font-size: 1.125rem; }
-    .cost { width: auto; font-size: 1.5rem; }
+    .result {
+        min-width: 0;
+        padding: 1.5rem 1rem;
+        gap: 1.5rem;
+        border-radius: 1rem;
+    }
+
+    .header { gap: 0.75rem; }
+    .category { font-size: 1.125rem; padding: 0.5rem 0.75rem; }
+    .cost { flex-basis: auto; font-size: 1.5rem; }
+
+    .question { gap: 1.5rem; }
     .requested { font-size: 1rem; }
+
+    .outcome { gap: 1.5rem; }
+    .outcomeText span { font-size: 0.875rem; }
     .outcomeText strong { font-size: 1.25rem; }
+    .score { font-size: 1.5rem; }
 }

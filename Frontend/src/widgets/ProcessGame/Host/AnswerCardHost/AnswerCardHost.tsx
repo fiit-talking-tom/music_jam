@@ -53,7 +53,6 @@ const AnswerCardHost = ({
   const handleSuccessAnswer = async () => {
     const result = await acceptAnswer(teamId, roundIdx, cost, category, score);
     if (!result) return;
-    console.log(score);
     await editScore(teamId, score);
 
     onAccepted();
@@ -65,10 +64,6 @@ const AnswerCardHost = ({
     await editScore(teamId, -cost);
     onRejected();
   };
-
-  const handleReset = () => {
-    setScore(0);
-  }
 
   return (
     <section className={styles.card}>
@@ -132,7 +127,7 @@ const AnswerCardHost = ({
             <div className={styles.actions}>
               <button
                 type="button"
-                className={`${styles.button} ${styles.buttonRaised}`}
+                className={`${styles.button} ${styles.buttonAccept}`}
                 onClick={handleSuccessAnswer}
                 disabled={isAccepting || isRejecting}
               >
@@ -140,13 +135,10 @@ const AnswerCardHost = ({
               </button>
               <button
                 type="button"
-                className={`${styles.button} ${styles.buttonRaised}`}
+                className={`${styles.button} ${styles.buttonReject}`}
                 onClick={handleWrongAnswer}
               >
                 Неправильный ответ
-              </button>
-              <button type="button" className={styles.button} onClick={handleReset}>
-                Сбросить
               </button>
             </div>
           </div>

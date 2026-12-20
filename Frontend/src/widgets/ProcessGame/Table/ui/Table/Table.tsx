@@ -2,16 +2,16 @@ import { usePackViewContext } from "@/widgets/ProcessGame/Table/modal/PackViewCo
 import styles from "./Table.module.css"
 import CellViewTable from "@/widgets/ProcessGame/Table/ui/CellViewTable/CellViewTable.tsx";
 import clsx from "clsx";
-import type { SelectedCell } from "@/widgets/ProcessGame/Process/ui/Process.tsx";
+import type { SelectedCell } from "@/widgets/ProcessGame/Host/Process/ui/Process.tsx";
 
 type TableProps = {
-  onCellSelect?: (cell: SelectedCell) => void;
+  onCellSelect?: (cell: SelectedCell, status : boolean) => void;
 };
 
 const Table = ({ onCellSelect } : TableProps) => {
   const { round, allRounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
   return (
-    <div>
+    <div className={styles.table}>
       <div className={styles.roundSwitcher} role="tablist">
         {allRounds.map((r, i) => (
           <button
@@ -69,8 +69,8 @@ const Table = ({ onCellSelect } : TableProps) => {
                       status: cell.state,
                     }}
                     onSelect={
-                      onCellSelect && cell.questionId && cell.correctAnswer === null
-                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost })
+                      onCellSelect && cell.questionId
+                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost }, cell.state === 'played')
                         : undefined
                     }
                   />

@@ -2,32 +2,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AcceptResponse,
   AnswerResponse,
-  CloseQuestionResponse,
-  RejectResponse, StartRoundResponse
+  RejectResponse,
+  ReleaseAnswerResponse,
+  StartRoundResponse
 } from "@/features/game-process/model/types.ts";
 import type { CellPatch, PackRole } from "@/widgets/ProcessGame/Table/modal/types.ts";
 import { useSignalR } from "@/features/signalr-connection";
 import { useCheckHost } from "@/features/auth/api/useCheckHost.ts";
 import type { GameState } from "@/entities/game";
+import type { TeamRating } from "@/entities/team";
 
-export const usePackView = (gameId: string, initialGameState : GameState, allRounds : string[], role: PackRole) => {
+export const usePackView = (gameId: string, initialGameState : GameState, allRounds : string[], initialRating : TeamRating[] = [], role: PackRole) => {
   const { connection, state } = useSignalR();
   const [game, setGame] = useState<GameState>(initialGameState);
-  const [currentRound, setCurrentRound] = useState(0);
-  const [selectedRoundIdx, setSelectedRoundIdx] = useState(0);
+  const initialLive = initialGameState.playedRounds.at(-1) ?? 0;
+  const [currentRound, setCurrentRound] = useState(initialLive);
+  const [selectedRoundIdx, setSelectedRoundIdx] = useState(initialLive);
   const [answeringTeam, setAnsweringTeam] = useState<string | null>(null);
   const [blockedTeams, setBlockedTeams] = useState(initialGameState.blocked);
   const [playedRounds, setPlayedRounds] = useState(initialGameState.playedRounds);
-  const [countPlayedQuestions, setCountPlayedQuestions] = useState<number>(
-    game.rounds
-      .flatMap((r) => r.questions.flat())
-      .filter((q) => q.state === 'played')
-      .length
-  );
+  const [rating, setRating] = useState<TeamRating[]>(initialRating);
 
   const { data : isHost } = useCheckHost(gameId);
 
-  const liveRoundRef = useRef(0);
+  const liveRoundRef = useRef(initialLive);
 
   const isRoundLocked = (i: number) => !isHost && !playedRounds.includes(i);
 
@@ -40,6 +38,27 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     if (isRoundLocked(i)) return;
     setSelectedRoundIdx(i);
   };
+
+  const updateTeamScore = useCallback(
+    (teamId: string, delta: number) => {
+      setRating(prev =>
+        prev
+          .map(team =>
+            team.teamId === teamId
+              ? { ...team, score: team.score + delta }
+              : team
+          )
+          .sort((a, b) => b.score - a.score)
+      );
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (initialRating.length > 0) {
+      setRating(initialRating);
+    }
+  }, [initialRating]);
 
   const isLiveRoundView = selectedRoundIdx === currentRound;
 
@@ -68,7 +87,6 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     patchCell(res.cost, res.category, { state: "played", correctAnswer: res.correctAnswer });
     setAnsweringTeam(null);
     setBlockedTeams([]);
-    setCountPlayedQuestions(prev => prev + 1);
   };
 
   const onReject = (res: RejectResponse) => {
@@ -76,11 +94,16 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setBlockedTeams((b) => [...b, res.teamId]);
   };
 
-  const onClose = (res: CloseQuestionResponse) => {
-    patchCell(res.cost, res.category, { state: "played", correctAnswer: res.correctAnswer });
+  const onRelease = (res: ReleaseAnswerResponse) => {
+    patchCell(res.cost, res.category, {
+      state: "played",
+      correctAnswer: res.correctAnswer,
+    });
+  };
+
+  const onClose = () => {
     setAnsweringTeam(null);
     setBlockedTeams([]);
-    setCountPlayedQuestions(prev => prev + 1);
   };
 
   const onStartRound = (res: StartRoundResponse) => {
@@ -90,7 +113,10 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setPlayedRounds((prev) => prev.includes(res.roundIdx) ? prev : [...prev, res.roundIdx]);
     setAnsweringTeam(null);
     setBlockedTeams([]);
-    setCountPlayedQuestions(0);
+  };
+
+  const onTeamLeft = (teamId: string) => {
+    setRating(prev => prev.filter(team => team.teamId !== teamId));
   };
 
   const replaceGameState = useCallback((next: GameState) => {
@@ -98,8 +124,6 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     setBlockedTeams(next.blocked);
     setAnsweringTeam(null);
   }, []);
-
-  let canStartNextRound = countPlayedQuestions === game.rounds[currentRound].categories.length * game.rounds[currentRound].costs.length;
 
   const isRoundPlayed = (i: number) => playedRounds.includes(i);
   const isSelectedRoundPlayed = isRoundPlayed(selectedRoundIdx);
@@ -109,14 +133,18 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     connection.on("Answer", onAnswer);
     connection.on("Accept", onAccept);
     connection.on("Reject", onReject);
+    connection.on("ReleaseAnswer", onRelease);
     connection.on("CloseQuestion", onClose);
     connection.on("StartRound", onStartRound);
+    connection.on("TeamLeft", onTeamLeft);
     return () => {
       connection.off("Answer", onAnswer);
       connection.off("Accept", onAccept);
       connection.off("Reject", onReject);
+      connection.off("ReleaseAnswer", onRelease);
       connection.off("CloseQuestion", onClose);
       connection.off("StartRound", onStartRound);
+      connection.off("TeamLeft", onTeamLeft);
     };
   }, [connection, state]);
 
@@ -124,12 +152,16 @@ export const usePackView = (gameId: string, initialGameState : GameState, allRou
     gameId, role, game, allRounds, selectedRoundIdx, round: game.rounds[selectedRoundIdx],
     answeringTeam, blockedTeams,
     currentRound, isLiveRoundView,
-    canStartNextRound,
     isRoundLocked, lockedRounds, isSelectedRoundPlayed,
     selectRound,
+    playedRounds,
 
     onAnswer, onAccept, onReject, onClose, onStartRound,
     replaceGameState,
+
+    rating,
+    setRating,
+    updateTeamScore,
   };
 };
 

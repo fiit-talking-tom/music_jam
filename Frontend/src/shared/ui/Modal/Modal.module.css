@@ -1,11 +1,13 @@
 .overlay {
     position: fixed;
     inset: 0;
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
     backdrop-filter: blur(0.5rem);
+    overflow: hidden;
 }
 .modal {
     display: flex;
@@ -13,10 +15,13 @@
     justify-content: center;
     align-items: center;
 
-    /*background: black;*/
-    border: 1px solid #29292c;
-    /*padding: 24px;*/
-    border-radius: 12px;
-    max-height: 90vh;
+    width: 100%;
+    max-width: 54.5rem;
+    border-radius: 0.75rem;
+
+    max-height: 90dvh;
     overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
