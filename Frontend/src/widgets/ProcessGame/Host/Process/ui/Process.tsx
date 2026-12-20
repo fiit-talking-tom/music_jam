@@ -101,6 +101,7 @@ const Process = () => {
           </div>
           <div className={styles.tableAndNextRound}>
             <Table onCellSelect={handleCellSelect} />
+            <div className={styles.spacer} />
             <div className={styles.gameOptions}>
               {canStartRound && (
                 <div className={styles.wrapper}>
