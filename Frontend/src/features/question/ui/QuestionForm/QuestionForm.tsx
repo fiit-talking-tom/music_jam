@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { getQuestionSchema, type QuestionFormValues } from '../../model/schema.ts';
 import { zodResolver } from "@hookform/resolvers/zod";
 import Input from "@/shared/ui/Input/Input.tsx";
@@ -9,6 +9,7 @@ import { useUpdateQuestion } from "@/features/question";
 import { useDeleteQuestion } from "@/features/question";
 import type { Track } from "@/features/song/model/types.ts";
 import FileField from "@/widgets/Question/ui/FileField/FileField.tsx";
+import { RequestedSelect } from "@/features/question/ui/RequestedSelect/RequestedSelect.tsx";
 
 type QuestionFormProps = {
   question?: QuestionDtoCard;
@@ -19,13 +20,14 @@ type QuestionFormProps = {
 
 export const QuestionForm = ( { question, onSuccess, tracks = [], onRemove } : QuestionFormProps) => {
   const isEdit = !!question;
-  const { register, handleSubmit, reset, formState : { errors } } = useForm<QuestionFormValues>({
+  const { register, control, handleSubmit, reset, formState : { errors } } = useForm<QuestionFormValues>({
     resolver: zodResolver(getQuestionSchema(isEdit)),
     defaultValues: {
       requested: question?.requested ?? '',
       correctAnswer: question?.correctAnswer ?? '',
     },
   })
+  const { field: requested } = useController({ name: "requested", control });
   const create = useCreateQuestion();
   const update = useUpdateQuestion();
   const deleteFn = useDeleteQuestion();
@@ -70,11 +72,7 @@ export const QuestionForm = ( { question, onSuccess, tracks = [], onRemove } : Q
 
           <div>
             <div className={styles.field}>
-              <Input
-                id="q-requested"
-                placeholder={"Что нужно назвать"}
-                {...register("requested")}
-              />
+              <RequestedSelect value={requested.value} onChange={requested.onChange} />
             </div>
             {errors.requested && <span className={styles.error}>{errors.requested.message}</span>}
           </div>
