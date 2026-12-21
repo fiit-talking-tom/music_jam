@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using MusicJam.Studio.Infrastructure.Entities;
-using MusicJam.Studio.Services.QuestionsService;
+using MusicJam.Studio.Services.Questions.QuestionsService;
 using Tests.FunctionalTests.Fixtures;
 
 namespace Tests.FunctionalTests.Tests.QuestionsServiceTests;

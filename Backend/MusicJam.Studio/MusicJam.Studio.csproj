@@ -55,12 +55,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Responses\Packs\" />
         <EmbeddedResource Include="Infrustructure\Data\Seeders\*.txt" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Responses\Packs\" />
     </ItemGroup>
 
 </Project>

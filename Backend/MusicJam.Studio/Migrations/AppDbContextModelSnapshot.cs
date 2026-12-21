@@ -311,6 +311,31 @@ namespace MusicJam.Studio.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("MusicJam.Studio.Infrustructure.Entities.RequestedItemDto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_requested_items");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_requested_items_user_id");
+
+                    b.ToTable("requested_items", (string)null);
+                });
+
             modelBuilder.Entity("MusicJam.Studio.Models.Agreements.Agreement", b =>
                 {
                     b.Property<Guid>("Id")

@@ -1,6 +1,4 @@
-﻿using MusicJam.Studio.Models.Tracks;
-using MusicJam.Studio.Requests.Questions;
-using MusicJam.Studio.Services.QuestionsService;
+﻿using MusicJam.Studio.Services.Questions.QuestionsService;
 using Shared.CommonModels.Tracks;
 using Shouldly;
 using Tests.FunctionalTests.Fixtures;

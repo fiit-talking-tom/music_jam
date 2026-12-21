@@ -1,5 +1,6 @@
 import { type QuestionFormValues } from "@/features/question";
 import { http } from "@/shared/api/axios.ts";
+import type { RequestedItem } from "@/entities/question/model/state.ts";
 
 const toFormData = (data: QuestionFormValues) => {
   const form = new FormData();
@@ -22,5 +23,9 @@ export const questionMutations = {
   delete: async (id: string) => {
     const { data } = await http.delete(`/questions/${id}`);
     return data;
-  }
+  },
+  saveRequested: async (items: RequestedItem[]) => {
+    const { data } = await http.patch<RequestedItem[]>("/requested-items", items);
+    return data;
+  },
 }

@@ -1,7 +1,6 @@
-﻿using MusicJam.Studio.Models.Packs;
-using Shared.CommonModels.Packs;
+﻿using Shared.CommonModels.Packs;
 
-namespace MusicJam.Studio.Storages.QuestionStorage;
+namespace MusicJam.Studio.Storages.Questions.QuestionStorage;
 
 public interface IQuestionStorage
 {
