@@ -20,7 +20,26 @@ internal class RequestedItemsStorage(AppDbContext db) : IRequestedItemsStorage
             return;
         }
 
-        db.RequestedItems.AddRange(requestedItems);
+        var userId = requestedItems[0].UserId;
+
+        var existingValues =
+            (await db.RequestedItems
+                .Where(item => item.UserId == userId)
+                .Select(item => item.Value)
+                .ToListAsync())
+            .ToHashSet();
+
+        var newItems = requestedItems
+            .Where(item => !existingValues.Contains(item.Value))
+            .DistinctBy(item => item.Value)
+            .ToArray();
+
+        if (newItems.Length == 0)
+        {
+            return;
+        }
+
+        db.RequestedItems.AddRange(newItems);
         await db.SaveChangesAsync();
     }
 }
