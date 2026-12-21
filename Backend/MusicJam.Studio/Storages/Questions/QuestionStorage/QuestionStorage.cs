@@ -4,7 +4,7 @@ using MusicJam.Studio.Infrastructure.Data;
 using DbQuestion = MusicJam.Studio.Infrastructure.Entities.Question;
 using Question = Shared.CommonModels.Packs.Question;
 
-namespace MusicJam.Studio.Storages.QuestionStorage;
+namespace MusicJam.Studio.Storages.Questions.QuestionStorage;
 
 public class QuestionStorage(AppDbContext db) : IQuestionStorage
 {

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { questionApi } from "@/entities/question";
+import { questionApi, requestedItemKeys } from "@/entities/question";
 
 const QUESTIONS_PAGE = 20;
 
@@ -26,3 +26,11 @@ export const useQuestion = (id?: string) => {
     enabled: !!id
   });
 };
+
+
+export const useRequestedItems = () => {
+  return useQuery({
+    queryKey: requestedItemKeys.all,
+    queryFn: questionApi.gelAllRequested
+  });
+}

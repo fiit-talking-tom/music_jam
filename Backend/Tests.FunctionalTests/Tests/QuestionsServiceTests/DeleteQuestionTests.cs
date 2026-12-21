@@ -1,4 +1,4 @@
-﻿using MusicJam.Studio.Services.QuestionsService;
+﻿using MusicJam.Studio.Services.Questions.QuestionsService;
 using Shouldly;
 using Tests.FunctionalTests.Fixtures;
 

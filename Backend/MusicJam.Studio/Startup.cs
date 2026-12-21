@@ -18,6 +18,7 @@ public class Startup(
         services
             .AddHttpContextAccessor()
             .ConfigureSettings(configuration)
+            .AddMemoryCache()
             .AddMassTransit()
             .AddObjectStorage()
             .AddServices()

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MusicJam.Studio.Infrastructure.Entities;
+using MusicJam.Studio.Infrustructure.Entities;
 using MusicJam.Studio.Models.Agreements;
 
 namespace MusicJam.Studio.Infrastructure.Data;
@@ -18,6 +19,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Token> Tokens => Set<Token>();
     public DbSet<Agreement> Agreements => Set<Agreement>();
     public DbSet<UserAgreementAcceptance> UserAgreementAcceptances => Set<UserAgreementAcceptance>();
+    public DbSet<RequestedItemDto> RequestedItems => Set<RequestedItemDto>();
 
     protected override void OnModelCreating(ModelBuilder b) =>
         b.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

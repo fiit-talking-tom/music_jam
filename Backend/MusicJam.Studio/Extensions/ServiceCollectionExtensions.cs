@@ -12,13 +12,15 @@ using Microsoft.Extensions.Options;
 using MusicJam.Studio.Services.AgreementsService;
 using MusicJam.Studio.Services.AuthService;
 using MusicJam.Studio.Services.PacksService;
-using MusicJam.Studio.Services.QuestionsService;
+using MusicJam.Studio.Services.Questions.QuestionsService;
+using MusicJam.Studio.Services.Questions.RequestedItemsService;
 using MusicJam.Studio.Services.TokensService;
 using MusicJam.Studio.Services.TracksService;
 using MusicJam.Studio.Storages;
 using MusicJam.Studio.Storages.AgreementsStorage;
 using MusicJam.Studio.Storages.PackStorage;
-using MusicJam.Studio.Storages.QuestionStorage;
+using MusicJam.Studio.Storages.Questions.QuestionStorage;
+using MusicJam.Studio.Storages.Questions.RequestedItemsStorage;
 using MusicJam.Studio.Storages.RoundStorage;
 using MusicJam.Studio.Storages.TokensStorage;
 using MusicJam.Studio.Storages.TrackStorage;
@@ -54,7 +56,9 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITracksService, TracksService>()
             .Decorate<ITracksService, TracksServiceLoggingDecorator>()
             .AddScoped<IAgreementsService, AgreementsService>()
-            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>();
+            .Decorate<IAgreementsService, AgreementsServiceLoggingDecorator>()
+            .AddScoped<IRequestedItemsService, RequestedItemsService>()
+            .Decorate<IRequestedItemsService, CachedRequestedItemsService>();
         return services;
     }
 
@@ -67,7 +71,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IRoundStorage, RoundStorage>()
             .AddScoped<IPackStorage, PackStorage>()
             .AddScoped<ITokensStorage, RefreshTokensStorage>()
-            .AddScoped<IAgreementsStorage, AgreementsStorage>();
+            .AddScoped<IAgreementsStorage, AgreementsStorage>()
+            .AddScoped<IRequestedItemsStorage, RequestedItemsStorage>();
         return services;
     }
 

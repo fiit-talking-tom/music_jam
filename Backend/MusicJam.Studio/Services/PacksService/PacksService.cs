@@ -5,7 +5,7 @@ using MusicJam.Studio.Requests;
 using MusicJam.Studio.Requests.Packs;
 using MusicJam.Studio.Responses.Packs;
 using MusicJam.Studio.Storages;
-using MusicJam.Studio.Storages.QuestionStorage;
+using MusicJam.Studio.Storages.Questions.QuestionStorage;
 using Shared;
 using Shared.CommonModels.Packs;
 using Shared.Extensions;
