@@ -190,7 +190,12 @@ export const RequestedSelect = ({ value, onChange }: Props) => {
                 onKeyDown={onEnter(rename)}
                 onBlur={rename}
               />
-              <button type="button" className={s.action} onMouseDown={(e) => e.preventDefault()} onClick={remove}>
+              <button
+                type="button"
+                className={`${s.action} ${s.danger}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={remove}
+              >
                 Удалить
               </button>
             </div>

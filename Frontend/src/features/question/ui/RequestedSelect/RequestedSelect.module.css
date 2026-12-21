@@ -95,6 +95,14 @@
     cursor: pointer;
 }
 
+.root button.danger {
+    color: #e5645f;
+}
+
+.root button.danger:hover {
+    background: rgb(229 100 95 / 15%);
+}
+
 .option {
     flex: 1;
     text-align: left;
@@ -107,7 +115,7 @@
     gap: 0.25rem;
     padding: 0.0625rem 0.5rem;
     border-radius: 0.25rem;
-    background: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 .chip button {
