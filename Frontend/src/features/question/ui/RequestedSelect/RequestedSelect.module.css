@@ -103,6 +103,10 @@
     background: rgb(229 100 95 / 15%);
 }
 
+.list {
+    scrollbar-color: #555 transparent;
+}
+
 .option {
     flex: 1;
     text-align: left;
