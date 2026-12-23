@@ -34,6 +34,7 @@ const PlayerProcess = () => {
         isOpen={!!answering}
         title="Отвечает команда"
         onClose={closeModal}
+        canClose={false}
       >
         {answering && (
           <AnswerCardPlayer

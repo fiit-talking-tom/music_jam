@@ -28,7 +28,7 @@ const ViewerProcess = () => {
         isOpen={!!answering}
         title="Отвечает команда"
         onClose={closeModal}
-        canClose={true}
+        canClose={false}
       >
         {answering && (
           <AnswerCardPlayer
