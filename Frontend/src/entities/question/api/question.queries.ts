@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { questionApi, requestedItemKeys } from "@/entities/question";
 
-const QUESTIONS_PAGE = 20;
+const QUESTIONS_PAGE = 150;
 
 export const questionKeys = {
   all: ['questions'] as const,
