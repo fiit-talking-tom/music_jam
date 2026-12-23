@@ -1,6 +1,7 @@
 import { useAudioPlayer } from "@/shared/lib/audio";
 import { AudioToolbar } from "@/shared/ui/AudioToolBar/AudioToolBar.tsx";
 import { useEffect } from "react";
+import { useAudio } from "@/entities/song/api/audio.queries.ts";
 
 type Props = {
   title: string;
@@ -12,6 +13,8 @@ type Props = {
 export function SongPlayer({ title, songUrl, playing, onReadyChange }: Props) {
   const { audioProps, isPlaying, currentTime, duration, toggle, seek, play, pause } =
     useAudioPlayer();
+  const audioSrc = useAudio(songUrl);
+  const ready = !!duration;
 
   useEffect(() => {
     onReadyChange?.(!!duration);
@@ -20,13 +23,13 @@ export function SongPlayer({ title, songUrl, playing, onReadyChange }: Props) {
 
   useEffect(() => {
     if (playing === undefined) return;
-    if (playing) play();
-    else pause();
-  }, [playing, play, pause]);
+    if (!playing) pause();
+    else if (ready) play();
+  }, [playing, ready, play, pause]);
 
   return (
     <>
-      <audio {...audioProps} src={songUrl} preload="metadata" />
+      <audio {...audioProps} src={audioSrc} />
       <AudioToolbar
         title={title}
         isPlaying={isPlaying}
