@@ -54,7 +54,6 @@ public class GameService(
     public async Task<Result<Game, IHubService.HubError>> Get(Guid gameId)
     {
         var game = await gameStorage.Get(gameId);
-
         if (game is null)
         {
             return IHubService.HubError.GameNotFound;
@@ -73,7 +72,10 @@ public class GameService(
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
         {
-            return IHubService.HubError.GameNotFound;
+            // если биндинг есть, но такой игры нет - странный кейс, лучше удалить биндинг
+            await bindingsStorage.DeleteBinding(binding.SessionId);
+
+            return Result<ActiveGameInfo?, IHubService.HubError>.Success(null);
         }
 
         return new ActiveGameInfo
