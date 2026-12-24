@@ -86,8 +86,13 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
-            game.Blocked = [];
+            if (!game.FieldState.IsCellTeamResponding(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             game.FieldState.SetCellReleasingAnswerState(cell);
+            game.Blocked = [];
 
             return new AcceptResponse
             {
@@ -118,6 +123,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
+            if (!game.FieldState.IsCellTeamResponding(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
+            game.FieldState.SetCellPlayingState(cell);
             game.Blocked.Add(teamId);
 
             return new RejectResponse
@@ -168,9 +179,10 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (game.FieldState.IsCellAlreadyPlayed(cell))
+            // todo статусы нужно уточнить. написал так, чтобы точно не возникло проблем с поведением фронтенда
+            if (game.FieldState.IsCellNotPlayed(cell) || game.FieldState.IsCellAlreadyPlayed(cell))
             {
-                return IHubService.HubError.QuestionAlreadyPlayed;
+                return IHubService.HubError.CellNotAvailable;
             }
 
             game.FieldState.SetCellReleasingAnswerState(cell);
