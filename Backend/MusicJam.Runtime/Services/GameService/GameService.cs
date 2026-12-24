@@ -41,9 +41,10 @@ public class GameService(
             GameId = gameId,
             HostId = hostId,
             Pack = pack,
-            Invite = invite
+            Invite = invite,
+            FieldState = new FieldState(pack)
         };
-        newGame.InitState(pack);
+
         await gameStorage.Add(newGame);
 
         return newGame;
