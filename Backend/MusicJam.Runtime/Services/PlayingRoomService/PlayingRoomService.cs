@@ -134,12 +134,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (game.FieldState.IsCellAlreadyPlayed(cell))
+            if (game.FieldState.IsCellNotPlayed(cell))
             {
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
 
-            game.FieldState.SetCellPlayingState(cell);            
+            game.FieldState.SetCellPlayingState(cell);
 
             return new AskQuestionResponse
             {

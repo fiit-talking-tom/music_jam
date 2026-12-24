@@ -5,7 +5,7 @@ namespace MusicJam.Runtime.Models;
 
 public class FieldState
 {
-    private List<Dictionary<string, Dictionary<int, CellState>>> _state { get; set; }
+    private readonly List<Dictionary<string, Dictionary<int, CellState>>> _state;
 
     public FieldState(Pack pack)
     {
@@ -22,9 +22,19 @@ public class FieldState
 
     public void SetCellPlayingState(Cell cell) => SetCellState(cell, CellState.Playing);
 
+    public void SetCellTeamRespondingState(Cell cell) => SetCellState(cell, CellState.TeamResponding);
+
     public void SetCellReleasingAnswerState(Cell cell) => SetCellState(cell, CellState.ReleasingAnswer);
 
     public void SetCellPlayedState(Cell cell) => SetCellState(cell, CellState.Played);
+
+    public bool IsCellNotPlayed(Cell cell) => GetCellState(cell) == CellState.NotPlayed;
+
+    public bool IsCellPlaying(Cell cell) => GetCellState(cell) == CellState.Playing;
+
+    public bool IsCellTeamResponding(Cell cell) => GetCellState(cell) == CellState.TeamResponding;
+
+    public bool IsCellReleasingAnswer(Cell cell) => GetCellState(cell) == CellState.ReleasingAnswer;
 
     public bool IsCellAlreadyPlayed(Cell cell) => GetCellState(cell) == CellState.Played;
 
