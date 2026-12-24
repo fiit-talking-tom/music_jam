@@ -122,6 +122,17 @@ public class GameService(
         return response;
     }
 
+    public async Task<Result<ActiveCellResponse?, IHubService.HubError>> GetActiveCell(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out _, out var game))
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        return game.FieldState.GetActiveCellWithState();
+    }
+
     public async Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId)
     {
         var result = await Get(gameId);

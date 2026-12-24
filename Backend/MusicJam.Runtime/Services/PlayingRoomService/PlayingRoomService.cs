@@ -52,12 +52,10 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.YouHaveAlreadyTried;
             }
 
-            if (!game.FieldState.IsCellPlaying(cell))
+            if (!game.FieldState.TrySetCellTeamRespondingState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
-
-            game.FieldState.SetCellTeamRespondingState(cell);
 
             return new AnswerResponse
             {
@@ -86,12 +84,11 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
-            if (!game.FieldState.IsCellTeamResponding(cell))
+            if (!game.FieldState.TrySetCellReleasingAnswerState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
 
-            game.FieldState.SetCellReleasingAnswerState(cell);
             game.Blocked = [];
 
             return new AcceptResponse
@@ -123,12 +120,11 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
-            if (!game.FieldState.IsCellTeamResponding(cell))
+            if (!game.FieldState.TrySetCellPlayingState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
 
-            game.FieldState.SetCellPlayingState(cell);
             game.Blocked.Add(teamId);
 
             return new RejectResponse
@@ -152,12 +148,10 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (!game.FieldState.IsCellNotPlayed(cell))
+            if (!game.FieldState.TrySetCellPlayingState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
-
-            game.FieldState.SetCellPlayingState(cell);
 
             return new AskQuestionResponse
             {
@@ -179,13 +173,10 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            // todo статусы нужно уточнить. написал так, чтобы точно не возникло проблем с поведением фронтенда
-            if (game.FieldState.IsCellNotPlayed(cell) || game.FieldState.IsCellAlreadyPlayed(cell))
+            if (!game.FieldState.TrySetCellReleasingAnswerState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
-
-            game.FieldState.SetCellReleasingAnswerState(cell);
 
             return new ReleaseAnswerResponse
             {
@@ -230,12 +221,11 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             questionResult.EnsureSuccess();
 
-            if (!game.FieldState.IsCellReleasingAnswer(cell))
+            if (!game.FieldState.TrySetCellPlayedState(cell))
             {
                 return IHubService.HubError.CellNotAvailable;
             }
 
-            game.FieldState.SetCellPlayedState(cell);
             game.Blocked = [];
 
             return new CloseQuestionResponse

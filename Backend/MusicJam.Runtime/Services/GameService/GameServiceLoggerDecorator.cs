@@ -137,6 +137,11 @@ public class GameServiceLoggerDecorator(
         return state;
     }
 
+    public Task<Result<ActiveCellResponse?, IHubService.HubError>> GetActiveCell(Guid gameId)
+    {
+        return gameService.GetActiveCell(gameId);
+    }
+
     public async Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId)
     {
         logger.LogInformation(
