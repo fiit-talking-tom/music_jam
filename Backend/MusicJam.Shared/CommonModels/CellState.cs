@@ -6,6 +6,7 @@ public enum CellState
 {
     NotPlayed,
     Playing,
+    TeamResponding,
     ReleasingAnswer,
     Played,
 }
