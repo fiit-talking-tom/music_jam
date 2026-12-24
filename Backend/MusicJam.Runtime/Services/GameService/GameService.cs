@@ -89,7 +89,6 @@ public class GameService(
     public async Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId)
     {
         var game = await gameStorage.Get(gameId);
-
         if (game is null)
         {
             return IHubService.HubError.GameNotFound;
@@ -211,7 +210,6 @@ public class GameService(
             .Distinct()
             .Order()
             .ToList();
-
 
         return new RoundResponse
         {
