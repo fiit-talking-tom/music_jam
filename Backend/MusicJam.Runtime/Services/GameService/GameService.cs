@@ -7,6 +7,7 @@ using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using Shared;
+using Shared.CommonModels.Packs;
 using Shared.Extensions;
 using Shared.Responses;
 using Game = MusicJam.Runtime.Models.Game;
@@ -114,8 +115,7 @@ public class GameService(
                 .Select(x => x.Index)
                 .ToList(),
             Rounds = game.Pack.Rounds
-                .Select((x, i) => new { Round = x, RoundIdx = i })
-                .Select(x => x.Round.ToState(game.FieldState, x.RoundIdx))
+                .Select((x, i) => ConvertToRoundResponse(x, game.FieldState, i))
                 .ToList()
         };
         return response;
@@ -194,5 +194,53 @@ public class GameService(
         }
 
         return IHubService.HubError.AlreadyInAnotherRoom;
+    }
+
+    private static RoundResponse ConvertToRoundResponse(Round round, FieldState fieldState, int roundIdx)
+    {
+        var field = round.Field ?? [];
+        var categories = (round.Categories ?? [])
+            .Concat(field.Keys)
+            .Distinct()
+            .ToList();
+
+        var costs = field.Values
+            .SelectMany(row => row.Keys)
+            .Distinct()
+            .Order()
+            .ToList();
+
+
+        return new RoundResponse
+        {
+            Categories = categories,
+            Costs = costs,
+            Questions = categories
+                .Select(category => costs
+                    .Select(cost =>
+                    {
+                        Question? question = null;
+                        if (field.TryGetValue(category, out var row))
+                            row.TryGetValue(cost, out question);
+
+                        var cell = new Cell
+                        {
+                            RoundIdx = roundIdx,
+                            Category = category,
+                            Cost = cost,
+                        };
+
+                        return new QuestionCellResponse
+                        {
+                            QuestionId = question?.Id,
+                            Category = category,
+                            Cost = cost,
+                            State = fieldState.GetCellState(cell),
+                            CorrectAnswer = fieldState.IsCellAlreadyPlayed(cell) ? question?.CorrectAnswer : null,
+                        };
+                    })
+                    .ToList())
+                .ToList()
+        };
     }
 }

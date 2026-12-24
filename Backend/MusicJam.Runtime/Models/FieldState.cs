@@ -26,12 +26,12 @@ public class FieldState
 
     public void SetCellPlayedState(Cell cell) => SetCellState(cell, CellState.Played);
 
-    public bool IsCellAlreadyPlayed(Cell cell) => GetCellState(cell) != CellState.NotPlayed;
+    public bool IsCellAlreadyPlayed(Cell cell) => GetCellState(cell) == CellState.Played;
+
+    public CellState GetCellState(Cell cell) => _state[cell.RoundIdx][cell.Category][cell.Cost];
 
     private void SetCellState(Cell cell, CellState state)
     {
         _state[cell.RoundIdx][cell.Category][cell.Cost] = state;
     }
-
-    private CellState GetCellState(Cell cell) => _state[cell.RoundIdx][cell.Category][cell.Cost];
 }

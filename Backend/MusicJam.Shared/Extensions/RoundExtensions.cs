@@ -22,46 +22,6 @@ public static class RoundExtensions
                 .ToList()
         };
     }
-    
-    public static RoundResponse ToState(this Round round, List<Dictionary<string, Dictionary<int, bool>>> fieldState, int roundIdx)
-    {
-        var field = round.Field ?? [];
-        var categories = (round.Categories ?? [])
-            .Concat(field.Keys)
-            .Distinct()
-            .ToList();
-        
-        var costs = field.Values
-            .SelectMany(row => row.Keys)
-            .Distinct()
-            .Order()
-            .ToList();
-
-        
-        return new RoundResponse
-        {
-            Categories = categories,
-            Costs = costs,
-            Questions = categories
-                .Select(category => costs
-                    .Select(cost =>
-                    {
-                        Question? question = null;
-                        if (field.TryGetValue(category, out var row))
-                            row.TryGetValue(cost, out question);
-                        return new QuestionCellResponse
-                        {
-                            QuestionId = question?.Id,
-                            Category = category,
-                            Cost = cost,
-                            State = fieldState[roundIdx][category][cost],
-                            CorrectAnswer = fieldState[roundIdx][category][cost] ? question?.CorrectAnswer : null,
-                        };
-                    })
-                    .ToList())
-                .ToList()
-        };
-    }
 
     private static List<string> GetCategories(Round round)
     {
@@ -71,7 +31,7 @@ public static class RoundExtensions
             .Distinct()
             .ToList();
     }
-    
+
     private static List<int> GetCosts(Round round)
     {
         var field = round.Field ?? [];
@@ -81,7 +41,7 @@ public static class RoundExtensions
             .Order()
             .ToList();
     }
-    
+
     private static QuestionCellResponse GetQuestion(Round round, string category, int cost, bool showAnswer)
     {
         Question? question = null;
@@ -96,5 +56,4 @@ public static class RoundExtensions
             CorrectAnswer = showAnswer ? question?.CorrectAnswer : null,
         };
     }
-    
 }
