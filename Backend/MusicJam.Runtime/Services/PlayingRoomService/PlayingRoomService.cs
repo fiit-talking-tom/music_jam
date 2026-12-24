@@ -80,7 +80,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             }
 
             game.Blocked = [];
-            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
+            game.FieldState.SetCellReleasingAnswerState(cell);
 
             return new AcceptResponse
             {
@@ -134,10 +134,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (IsQuestionAlreadyPlayed(game, cell))
+            if (game.FieldState.IsCellAlreadyPlayed(cell))
             {
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
+
+            game.FieldState.SetCellPlayingState(cell);            
 
             return new AskQuestionResponse
             {
@@ -159,10 +161,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (IsQuestionAlreadyPlayed(game, cell))
+            if (game.FieldState.IsCellAlreadyPlayed(cell))
             {
                 return IHubService.HubError.QuestionAlreadyPlayed;
             }
+
+            game.FieldState.SetCellReleasingAnswerState(cell);
 
             return new ReleaseAnswerResponse
             {
@@ -208,7 +212,7 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             questionResult.EnsureSuccess();
 
             game.Blocked = [];
-            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
+            game.FieldState.SetCellPlayedState(cell);
 
             return new CloseQuestionResponse
             {
@@ -241,10 +245,5 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
     private static bool IsValidRoundIdx(int roundIdx, Game game)
     {
         return roundIdx >= 0 && roundIdx < game.Pack.Rounds.Count;
-    }
-
-    private static bool IsQuestionAlreadyPlayed(Game game, Cell cell)
-    {
-        return game.FieldState[cell.RoundIdx][cell.Category][cell.Cost];
     }
 }

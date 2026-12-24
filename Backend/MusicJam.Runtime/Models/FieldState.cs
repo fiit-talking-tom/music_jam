@@ -33,8 +33,12 @@ public class FieldState
 
     public void SetCellPlayedState(Cell cell) => SetCellState(cell, State.Played);
 
+    public bool IsCellAlreadyPlayed(Cell cell) => GetCellState(cell) != State.NotPlayed;
+
     private void SetCellState(Cell cell, State state)
     {
         _state[cell.RoundIdx][cell.Category][cell.Cost] = state;
     }
+
+    private State GetCellState(Cell cell) => _state[cell.RoundIdx][cell.Category][cell.Cost];
 }
