@@ -52,6 +52,13 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.YouHaveAlreadyTried;
             }
 
+            if (!game.FieldState.IsCellPlaying(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
+            game.FieldState.SetCellTeamRespondingState(cell);
+
             return new AnswerResponse
             {
                 Category = cell.Category,
@@ -134,9 +141,9 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (game.FieldState.IsCellNotPlayed(cell))
+            if (!game.FieldState.IsCellNotPlayed(cell))
             {
-                return IHubService.HubError.QuestionAlreadyPlayed;
+                return IHubService.HubError.CellNotAvailable;
             }
 
             game.FieldState.SetCellPlayingState(cell);
