@@ -19,12 +19,7 @@ public sealed partial class GameHub
 
     public async Task<AskQuestionResponse> AskQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.AskQuestion(gameId, cell);
         if (result.TryGetFault(out var error, out var askAnswerResponse))
         {
@@ -49,12 +44,7 @@ public sealed partial class GameHub
 
     public async Task<AnswerResponse> Answer(Guid gameId, Guid teamId, int roundIdx, int cost, string category)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.Answer(gameId, teamId, cell);
         if (result.TryGetFault(out var error, out var answerResponse))
         {
@@ -68,12 +58,7 @@ public sealed partial class GameHub
     public async Task<AcceptResponse> Accept(Guid gameId, Guid teamId, int roundIdx, int cost, string category,
         int score)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.Accept(gameId, teamId, cell, score);
         if (result.TryGetFault(out var error, out var acceptResponse))
         {
@@ -87,12 +72,7 @@ public sealed partial class GameHub
     public async Task<RejectResponse> Reject(Guid gameId, Guid teamId, int roundIdx, int cost, string category,
         int score)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.Reject(gameId, teamId, cell, score);
         if (result.TryGetFault(out var error, out var rejectResponse))
         {
@@ -105,12 +85,7 @@ public sealed partial class GameHub
 
     public async Task<ReleaseAnswerResponse> ReleaseAnswer(Guid gameId, int roundIdx, int cost, string category)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.ReleaseAnswer(gameId, cell);
         if (result.TryGetFault(out var error, out var releaseAnswerResponse))
         {
@@ -123,12 +98,7 @@ public sealed partial class GameHub
 
     public async Task<CloseQuestionResponse> CloseQuestion(Guid gameId, int roundIdx, int cost, string category)
     {
-        var cell = new Cell
-        {
-            Category = category,
-            Cost = cost,
-            RoundIdx = roundIdx
-        };
+        var cell = new Cell(roundIdx, category, cost);
         var result = await roomService.CloseQuestion(gameId, cell);
         if (result.TryGetFault(out var error, out var closeResponse))
         {

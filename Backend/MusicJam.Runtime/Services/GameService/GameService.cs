@@ -223,13 +223,7 @@ public class GameService(
                         if (field.TryGetValue(category, out var row))
                             row.TryGetValue(cost, out question);
 
-                        var cell = new Cell
-                        {
-                            RoundIdx = roundIdx,
-                            Category = category,
-                            Cost = cost,
-                        };
-
+                        var cell = new Cell(roundIdx, category, cost);
                         return new QuestionCellResponse
                         {
                             QuestionId = question?.Id,
