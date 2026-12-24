@@ -230,8 +230,13 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             questionResult.EnsureSuccess();
 
-            game.Blocked = [];
+            if (!game.FieldState.IsCellReleasingAnswer(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             game.FieldState.SetCellPlayedState(cell);
+            game.Blocked = [];
 
             return new CloseQuestionResponse
             {
