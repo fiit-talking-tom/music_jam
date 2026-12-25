@@ -28,7 +28,7 @@ const RoundField = ( { idx } : { idx : number }) => {
                       deleteDescription={`Стоимость ${cost} будет удалена вместе со всеми вопросами в столбце.`}
                       onRename={(v) => {
                         const n = Number(v);
-                        if (Number.isFinite(n) && n > 0) draft.renameCost(cIdx, n);
+                        if (Number.isFinite(n) && n >= 0) draft.renameCost(cIdx, n);
                       }}
                       onDelete={() => draft.deleteCost(cIdx)}
                     />
@@ -41,7 +41,7 @@ const RoundField = ( { idx } : { idx : number }) => {
                   inputType="number"
                   onSubmit={(value) => {
                     const n = Number(value);
-                    if (Number.isFinite(n) && n > 0) draft.addCost(n);
+                    if (Number.isFinite(n) && n >= 0) draft.addCost(n);
                   }}
                   className={styles.inputCost}
                 />
