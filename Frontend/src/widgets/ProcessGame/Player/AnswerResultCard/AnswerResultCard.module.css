@@ -19,6 +19,10 @@
     --accent-text: #FF5555;
 }
 
+.noAnswer {
+    --accent: 170, 168, 177;
+}
+
 .header {
     display: flex;
     justify-content: center;
@@ -127,6 +131,12 @@
     overflow-wrap: anywhere;
 }
 
+.noAnswer .outcomeText span {
+    color: #F8F8F8;
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
 @media (max-width: 40rem) {
     .result {
         min-width: 0;
@@ -146,4 +156,7 @@
     .outcomeText span { font-size: 0.875rem; }
     .outcomeText strong { font-size: 1.25rem; }
     .score { font-size: 1.5rem; }
+    .noAnswer .outcomeText span {
+        font-size: 1.25rem;
+    }
 }

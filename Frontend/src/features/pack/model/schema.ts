@@ -1,7 +1,7 @@
 import z from "zod";
 
 const cellSchema = z.object({
-  cost: z.number().positive(),
+  cost: z.number().nonnegative(),
   category: z.string(),
   questionId: z.string().nullable(),
 });

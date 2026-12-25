@@ -3,6 +3,8 @@ import styles from "./Table.module.css"
 import CellViewTable from "@/widgets/ProcessGame/Table/ui/CellViewTable/CellViewTable.tsx";
 import clsx from "clsx";
 import type { SelectedCell } from "@/widgets/ProcessGame/Host/Process/ui/Process.tsx";
+import { usePlayerGame } from "@/features/game-process/api/usePlayerGame.ts";
+import ActiveCellView from "@/widgets/ProcessGame/Table/ui/ActiveCellView/ActiveCellView.tsx";
 
 type TableProps = {
   onCellSelect?: (cell: SelectedCell, status : boolean) => void;
@@ -10,6 +12,7 @@ type TableProps = {
 
 const Table = ({ onCellSelect } : TableProps) => {
   const { round, allRounds, selectedRoundIdx, selectRound, isRoundLocked } = usePackViewContext();
+  const { question } = usePlayerGame();
   return (
     <div className={styles.table}>
       <div className={styles.roundSwitcher} role="tablist">
@@ -60,20 +63,25 @@ const Table = ({ onCellSelect } : TableProps) => {
               const cell = round.questions[row][col];
               return (
                 <td key={col} className={styles.cellTd}>
-                  <CellViewTable
-                    cell={{
-                      cost,
-                      category,
-                      questionId: cell.questionId ?? null,
-                      correctAnswer: cell.correctAnswer ?? null,
-                      status: cell.state,
-                    }}
-                    onSelect={
-                      onCellSelect && cell.questionId
-                        ? () => onCellSelect({ questionId: cell.questionId!, category, cost }, cell.state === 'played')
-                        : undefined
-                    }
-                  />
+                  {!(question !== null && cost === question.cost && question.category === category)
+                    ?
+                      <CellViewTable
+                        cell={{
+                          cost,
+                          category,
+                          questionId: cell.questionId ?? null,
+                          correctAnswer: cell.correctAnswer ?? null,
+                          status: cell.state,
+                        }}
+                        onSelect={
+                          onCellSelect && cell.questionId
+                            ? () => onCellSelect({ questionId: cell.questionId!, category, cost }, cell.state === 'played')
+                            : undefined
+                        }
+                      />
+                    :
+                      <ActiveCellView />
+                  }
                 </td>
               );
             })}

@@ -202,13 +202,23 @@ public static class ServiceCollectionExtensions
                 options.OutputFormatters.Insert(0, new
                     NewtonsoftJsonOutputFormatter(new JsonSerializerSettings
                     {
-                        ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                        ContractResolver = new DefaultContractResolver
+                        {
+                            NamingStrategy = new CamelCaseNamingStrategy
+                            {
+                                ProcessDictionaryKeys = false,
+                                OverrideSpecifiedNames = false
+                            }
+                        },
                         Converters = { new StringEnumConverter() }
                     }, ArrayPool<char>.Shared, options));
                 options.RespectBrowserAcceptHeader = true;
             })
             .AddJsonOptions(options =>
-                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+            {
+                options.JsonSerializerOptions.DictionaryKeyPolicy = null;
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
         return services;
     }
 }
