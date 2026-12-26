@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MusicJam.Runtime.Extensions;
+using MusicJam.Runtime.Models;
 using MusicJam.Runtime.Requests;
 using MusicJam.Runtime.Responses.AddToGame;
 using MusicJam.Runtime.Responses.Games;
+using MusicJam.Runtime.Responses.ProcessGame;
 using MusicJam.Runtime.Services.GameService;
 using MusicJam.Runtime.Services.HubService;
 using MusicJam.Runtime.Services.TeamService;
@@ -157,6 +159,23 @@ public class GamesController(
     public async Task<ActionResult<CheckStateResponse>> GetState([FromRoute] Guid gameId)
     {
         var result = await gameService.GetState(gameId);
+        if (result.TryGetFault(out var error, out var response))
+        {
+            return ErrorResponse(error);
+        }
+
+        return response;
+    }
+
+    // в идеале, передавать в State, но из-за протечек абстракций проще сделать так, иначе - сильно сложнее
+    [HttpGet("{gameId:guid}/active-cell")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<ActiveCellResponse?>> GetActiveCell([FromRoute] Guid gameId)
+    {
+        var result = await gameService.GetActiveCell(gameId);
         if (result.TryGetFault(out var error, out var response))
         {
             return ErrorResponse(error);

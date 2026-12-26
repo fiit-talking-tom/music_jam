@@ -19,9 +19,11 @@ public interface IGameService
 
     public Task<Result<CheckStateResponse, IHubService.HubError>> GetState(Guid gameId);
 
+    public Task<Result<ActiveCellResponse?, IHubService.HubError>> GetActiveCell(Guid gameId);
+
     public Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId);
 
     public Task<Result<EditPackResponse, IHubService.HubError>> GetPack(Guid gameId);
-    
+
     public Task<Result<CloseGameResponse, IHubService.HubError>> Close(Guid gameId);
 }

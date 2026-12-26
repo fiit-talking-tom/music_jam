@@ -52,6 +52,11 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.YouHaveAlreadyTried;
             }
 
+            if (!game.FieldState.TrySetCellTeamRespondingState(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             return new AnswerResponse
             {
                 Category = cell.Category,
@@ -79,8 +84,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
+            if (!game.FieldState.TrySetCellReleasingAnswerState(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             game.Blocked = [];
-            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
 
             return new AcceptResponse
             {
@@ -111,6 +120,11 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
                 return IHubService.HubError.TeamNotFound;
             }
 
+            if (!game.FieldState.TrySetCellPlayingState(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             game.Blocked.Add(teamId);
 
             return new RejectResponse
@@ -134,9 +148,9 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (IsQuestionAlreadyPlayed(game, cell))
+            if (!game.FieldState.TrySetCellPlayingState(cell))
             {
-                return IHubService.HubError.QuestionAlreadyPlayed;
+                return IHubService.HubError.CellNotAvailable;
             }
 
             return new AskQuestionResponse
@@ -159,9 +173,9 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             var question = questionResult.GetValueOrThrow();
 
-            if (IsQuestionAlreadyPlayed(game, cell))
+            if (!game.FieldState.TrySetCellReleasingAnswerState(cell))
             {
-                return IHubService.HubError.QuestionAlreadyPlayed;
+                return IHubService.HubError.CellNotAvailable;
             }
 
             return new ReleaseAnswerResponse
@@ -207,8 +221,12 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
             var questionResult = GetQuestion(game, cell);
             questionResult.EnsureSuccess();
 
+            if (!game.FieldState.TrySetCellPlayedState(cell))
+            {
+                return IHubService.HubError.CellNotAvailable;
+            }
+
             game.Blocked = [];
-            game.FieldState[cell.RoundIdx][cell.Category][cell.Cost] = true;
 
             return new CloseQuestionResponse
             {
@@ -241,10 +259,5 @@ public class PlayingRoomService(IGameService gameService) : IPlayingRoomService
     private static bool IsValidRoundIdx(int roundIdx, Game game)
     {
         return roundIdx >= 0 && roundIdx < game.Pack.Rounds.Count;
-    }
-
-    private static bool IsQuestionAlreadyPlayed(Game game, Cell cell)
-    {
-        return game.FieldState[cell.RoundIdx][cell.Category][cell.Cost];
     }
 }

@@ -22,6 +22,7 @@ public interface IHubService
         QuestionAlreadyPlayed,
         Forbidden,
         BindingNotFound,
-        YouHaveAlreadyTried
+        YouHaveAlreadyTried,
+        CellNotAvailable // общая ошибка для действий с вопросом в неподходящем состоянии
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace Shared.Responses;
+﻿using Shared.CommonModels;
+
+namespace Shared.Responses;
 
 public class QuestionCellResponse
 {
@@ -10,5 +12,5 @@ public class QuestionCellResponse
 
     public string? CorrectAnswer { get; set; }
 
-    public bool State { get; set; } = false;
+    public CellState State { get; set; }
 }

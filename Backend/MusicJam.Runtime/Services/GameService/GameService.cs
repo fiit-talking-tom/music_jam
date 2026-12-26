@@ -7,6 +7,7 @@ using MusicJam.Runtime.Services.InvitesService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using Shared;
+using Shared.CommonModels.Packs;
 using Shared.Extensions;
 using Shared.Responses;
 using Game = MusicJam.Runtime.Models.Game;
@@ -41,9 +42,10 @@ public class GameService(
             GameId = gameId,
             HostId = hostId,
             Pack = pack,
-            Invite = invite
+            Invite = invite,
+            FieldState = new FieldState(pack)
         };
-        newGame.InitState(pack);
+
         await gameStorage.Add(newGame);
 
         return newGame;
@@ -52,7 +54,6 @@ public class GameService(
     public async Task<Result<Game, IHubService.HubError>> Get(Guid gameId)
     {
         var game = await gameStorage.Get(gameId);
-
         if (game is null)
         {
             return IHubService.HubError.GameNotFound;
@@ -71,7 +72,10 @@ public class GameService(
         var game = await gameStorage.Get(binding.GameId);
         if (game is null)
         {
-            return IHubService.HubError.GameNotFound;
+            // если биндинг есть, но такой игры нет - странный кейс, лучше удалить биндинг
+            await bindingsStorage.DeleteBinding(binding.SessionId);
+
+            return Result<ActiveGameInfo?, IHubService.HubError>.Success(null);
         }
 
         return new ActiveGameInfo
@@ -85,7 +89,6 @@ public class GameService(
     public async Task<Result<List<string>, IHubService.HubError>> GetRounds(Guid gameId)
     {
         var game = await gameStorage.Get(gameId);
-
         if (game is null)
         {
             return IHubService.HubError.GameNotFound;
@@ -113,11 +116,21 @@ public class GameService(
                 .Select(x => x.Index)
                 .ToList(),
             Rounds = game.Pack.Rounds
-                .Select((x, i) => new { Round = x, RoundIdx = i })
-                .Select(x => x.Round.ToState(game.FieldState, x.RoundIdx))
+                .Select((x, i) => ConvertToRoundResponse(x, game.FieldState, i))
                 .ToList()
         };
         return response;
+    }
+
+    public async Task<Result<ActiveCellResponse?, IHubService.HubError>> GetActiveCell(Guid gameId)
+    {
+        var result = await Get(gameId);
+        if (result.TryGetFault(out _, out var game))
+        {
+            return IHubService.HubError.GameNotFound;
+        }
+
+        return game.FieldState.GetActiveCellWithState();
     }
 
     public async Task<Result<List<string>, IHubService.HubError>> GetLogs(Guid gameId)
@@ -193,5 +206,46 @@ public class GameService(
         }
 
         return IHubService.HubError.AlreadyInAnotherRoom;
+    }
+
+    private static RoundResponse ConvertToRoundResponse(Round round, FieldState fieldState, int roundIdx)
+    {
+        var field = round.Field ?? [];
+        var categories = (round.Categories ?? [])
+            .Concat(field.Keys)
+            .Distinct()
+            .ToList();
+
+        var costs = field.Values
+            .SelectMany(row => row.Keys)
+            .Distinct()
+            .Order()
+            .ToList();
+
+        return new RoundResponse
+        {
+            Categories = categories,
+            Costs = costs,
+            Questions = categories
+                .Select(category => costs
+                    .Select(cost =>
+                    {
+                        Question? question = null;
+                        if (field.TryGetValue(category, out var row))
+                            row.TryGetValue(cost, out question);
+
+                        var cell = new Cell(roundIdx, category, cost);
+                        return new QuestionCellResponse
+                        {
+                            QuestionId = question?.Id,
+                            Category = category,
+                            Cost = cost,
+                            State = fieldState.GetCellState(cell),
+                            CorrectAnswer = fieldState.IsCellAlreadyPlayed(cell) ? question?.CorrectAnswer : null,
+                        };
+                    })
+                    .ToList())
+                .ToList()
+        };
     }
 }

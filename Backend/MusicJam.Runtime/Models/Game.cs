@@ -25,7 +25,7 @@ public sealed class Game
 
     public List<Guid> Viewers { get; } = new();
 
-    public List<Dictionary<string, Dictionary<int, bool>>> FieldState { get; set; } = new();
+    public FieldState FieldState { get; set; }    
 
     public Team? FindTeamBySession(Guid sessionId)
     {
@@ -43,16 +43,5 @@ public sealed class Game
         {
             return Viewers.Contains(sessionId);
         }
-    }
-
-    public void InitState(Pack pack)
-    {
-        FieldState = pack.Rounds
-            .Select(round => round.Field.ToDictionary(
-                category => category.Key,
-                category => category.Value.ToDictionary(
-                    question => question.Key,
-                    question => false)))
-            .ToList();
     }
 }
