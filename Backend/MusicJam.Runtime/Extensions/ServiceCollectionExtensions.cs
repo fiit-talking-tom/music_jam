@@ -17,6 +17,7 @@ using MusicJam.Runtime.Services.WaitingRoomService;
 using MusicJam.Runtime.Storages.BindingsStorage;
 using MusicJam.Runtime.Storages.GameStorage;
 using MusicJam.Runtime.Storages.InvitesStorage;
+using MusicJam.Runtime.Storages.SessionsStorage;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -56,7 +57,8 @@ public static class ServiceCollectionExtensions
         services
             .AddSingleton<IGameStorage, GameStorage>()
             .AddSingleton<IBindingsStorage, InMemoryBindingsStorage>()
-            .AddSingleton<IInvitesStorage, InMemoryInvitesStorage>();
+            .AddSingleton<IInvitesStorage, InMemoryInvitesStorage>()
+            .AddSingleton<ISessionsStorage, SessionsStorage>();
         return services;
     }
 
