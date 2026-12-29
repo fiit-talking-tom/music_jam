@@ -15,6 +15,6 @@ internal class SessionsStorage : ISessionsStorage
     public async Task<Guid> AddOrUpdate(Guid userId, Guid sessionId)
     {
         await Task.CompletedTask;
-        return _sessions.AddOrUpdate(userId, sessionId, (_, _) => sessionId);
+        return _sessions.GetOrAdd(userId, sessionId);
     }
 }

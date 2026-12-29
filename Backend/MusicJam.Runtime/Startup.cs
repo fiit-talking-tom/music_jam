@@ -40,10 +40,10 @@ public class Startup(
     {
         app
             .UseSerilogRequestLogging()
+            .UseAuthentication()
             .UseMiddleware<SessionMiddleware>()
             .UseMiddleware<EnrichBindingContextMiddleware>()
             .UseRouting()
-            .UseAuthentication()
             .UseAuthorization()
             .UseEndpoints(endpoints =>
             {
